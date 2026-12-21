@@ -1,3 +1,4 @@
+import type { Place } from './shelves.js';
 import { z } from 'zod';
 
 export const FORMATS = ['dvd', 'bluray', 'uhd4k'] as const;
@@ -22,6 +23,9 @@ export const apiErrorSchema = z.object({
   error: z.object({ code: z.string(), message: z.string() }),
 });
 export type ApiError = z.infer<typeof apiErrorSchema>;
+
+export * from './shelves.js';
+export * from './text.js';
 
 // Codes-barres ------------------------------------------------------------------
 
@@ -165,6 +169,8 @@ export const copyInputSchema = z.strictObject({
   notes: text(5000).nullish(),
   audio: languages.optional(),
   subtitles: languages.optional(),
+  /** Rangée où le ranger ; « auto » : à côté de son voisin alphabétique. */
+  row: z.union([id, z.literal('auto')]).nullish(),
 });
 export type CopyInput = z.infer<typeof copyInputSchema>;
 
@@ -192,6 +198,7 @@ export interface Copy {
   notes: string | null;
   audio: string[];
   subtitles: string[];
+  place: Place | null;
   addedAt: string;
   updatedAt: string;
 }

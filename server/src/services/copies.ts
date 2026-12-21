@@ -6,8 +6,9 @@ import { HttpError } from '../errors.js';
 import { fold } from '../text.js';
 import type { EanService } from './ean.js';
 import { SUMMARY_COLUMNS, type FilmService, type LoadedRef } from './films.js';
+import type { ShelfService } from './shelves.js';
 
-type CopyRow = Omit<Copy, 'films' | 'displayTitle' | 'isSteelbook' | 'audio' | 'subtitles'> & {
+type CopyRow = Omit<Copy, 'films' | 'displayTitle' | 'isSteelbook' | 'audio' | 'subtitles' | 'place'> & {
   isSteelbook: 0 | 1;
 };
 
@@ -34,6 +35,7 @@ export class CopyService {
     private readonly db: Db,
     private readonly films: FilmService,
     private readonly eans: EanService,
+    private readonly shelves: ShelfService,
   ) {}
 
   async create(input: CopyInput): Promise<Copy> {
@@ -61,7 +63,9 @@ export class CopyService {
 
   remove(id: number): void {
     this.db.transaction(() => {
-      if (this.db.prepare('DELETE FROM copies WHERE id = ?').run(id).changes === 0) throw notFound();
+      const { place } = this.get(id);
+      this.db.prepare('DELETE FROM copies WHERE id = ?').run(id);
+      if (place) this.shelves.closeGaps(place.rowId);
       this.films.removeUnused();
     })();
   }
@@ -173,6 +177,7 @@ export class CopyService {
       const insert = this.db.prepare('INSERT INTO copy_films (copy_id, film_id, position) VALUES (?, ?, ?)');
       [...filmIds].forEach((filmId, i) => insert.run(id, filmId, i));
     }
+    if (input.row !== undefined) this.shelves.place(id, input.row);
   }
 
   private hydrate(rows: CopyRow[]): Copy[] {
@@ -196,6 +201,7 @@ export class CopyService {
         .all(ids) as { copyId: number; kind: string; language: string }[],
       (l) => l.copyId,
     );
+    const places = this.shelves.places(ids);
     return rows.map((row) => {
       const copyFilms = (films.get(row.id) ?? []).map(({ copyId: _, ...f }) => f);
       const spoken = (kind: string) =>
@@ -207,6 +213,7 @@ export class CopyService {
         displayTitle: row.title ?? copyFilms[0]?.title ?? 'Sans titre',
         audio: spoken('audio'),
         subtitles: spoken('subtitle'),
+        place: places.get(row.id) ?? null,
       };
     });
   }

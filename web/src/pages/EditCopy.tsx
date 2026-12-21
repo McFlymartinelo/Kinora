@@ -1,16 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { api } from '../api';
 import { CopyForm } from '../components/CopyForm';
+import { Modal } from '../components/Modal';
 import { ErrorMessage, Loading, PageTitle, primaryButton, secondaryButton } from '../components/ui';
+import { forgetCollection } from '../shelves';
 
 export function EditCopy() {
   const { id = '' } = useParams();
   const from = (useLocation().state as { filmId?: number } | null)?.filmId;
   const navigate = useNavigate();
   const client = useQueryClient();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [confirming, setConfirming] = useState(false);
   const { data: copy, error } = useQuery({
     queryKey: ['copy', id],
     queryFn: () => api.copy(id),
@@ -20,10 +22,8 @@ export function EditCopy() {
   });
   const remove = useMutation({
     mutationFn: () => api.deleteCopy(copy!.id),
-    onSuccess: () => {
-      client.removeQueries({ queryKey: ['copies'] });
-      client.removeQueries({ queryKey: ['film'] });
-      client.removeQueries({ queryKey: ['ean'] });
+    onSuccess: async () => {
+      await forgetCollection(client);
       navigate('/', { state: { notice: `« ${copy!.displayTitle} » a été supprimé.` } });
     },
   });
@@ -43,22 +43,20 @@ export function EditCopy() {
               else navigate(`/films/${saved.films[0]!.id}`, { replace: true });
             }}
             footer={
-              <button type="button" className="min-h-11 font-semibold text-danger" onClick={() => dialog.current?.showModal()}>
+              <button type="button" className="min-h-11 font-semibold text-danger" onClick={() => setConfirming(true)}>
                 Supprimer cet exemplaire
               </button>
             } />
-          <dialog ref={dialog} aria-labelledby="delete-title"
-            className="m-auto w-[min(26rem,calc(100%-2.5rem))] rounded-2xl border border-line bg-raised p-5 text-text backdrop:bg-black/70">
-            <div className="flex flex-col gap-4">
-              <h2 id="delete-title" className="font-display text-xl font-bold">Supprimer « {copy.displayTitle} » ?</h2>
+          {confirming && (
+            <Modal title={`Supprimer « ${copy.displayTitle} » ?`} onClose={() => setConfirming(false)}>
               <p className="text-muted">L'exemplaire et ses informations seront effacés. Cette action est définitive.</p>
               {remove.isError && <ErrorMessage error={remove.error} />}
-              <button type="button" className={secondaryButton} onClick={() => dialog.current?.close()}>Annuler</button>
+              <button type="button" className={secondaryButton} onClick={() => setConfirming(false)}>Annuler</button>
               <button type="button" className={`${primaryButton} bg-danger!`} disabled={remove.isPending} onClick={() => remove.mutate()}>
                 Supprimer
               </button>
-            </div>
-          </dialog>
+            </Modal>
+          )}
         </>
       )}
     </div>

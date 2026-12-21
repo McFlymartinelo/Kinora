@@ -16,6 +16,8 @@ import { Film } from './pages/Film';
 import { LinkFilm } from './pages/LinkFilm';
 import { Scanner } from './pages/Scanner';
 import { Settings } from './pages/Settings';
+import { Shelves } from './pages/Shelves';
+import { Shelves3D } from './pages/Shelves3D';
 
 z.config(z.locales.fr());
 
@@ -37,6 +39,8 @@ export function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Collection />} />
+          <Route path="etageres" element={<Shelves />} />
+          <Route path="etageres/3d" element={<Shelves3D />} />
           <Route path="scanner" element={<Scanner />} />
           <Route path="ajouter" element={<AddSearch />} />
           <Route path="ajouter/tmdb/:tmdbId" element={<AddTmdb />} />

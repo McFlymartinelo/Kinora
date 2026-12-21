@@ -6,6 +6,7 @@ import { CopyService } from './copies.js';
 import { EanService, UpcItemDb } from './ean.js';
 import { FilmService } from './films.js';
 import { ImageStore } from './images.js';
+import { ShelfService } from './shelves.js';
 import { type FetchFn, TmdbClient } from './tmdb.js';
 
 export function createServices(
@@ -17,9 +18,10 @@ export function createServices(
   const tmdb = new TmdbClient(db, cache, config.TMDB_TOKEN, fetchFn);
   const films = new FilmService(db, tmdb);
   const eans = new EanService(db, new UpcItemDb(db, cache, fetchFn), tmdb);
-  const copies = new CopyService(db, films, eans);
+  const shelves = new ShelfService(db);
+  const copies = new CopyService(db, films, eans, shelves);
   const images = new ImageStore(path.join(config.DATA_DIR, 'images'), fetchFn);
-  return { cache, tmdb, films, eans, copies, images };
+  return { cache, tmdb, films, eans, shelves, copies, images };
 }
 export type Services = ReturnType<typeof createServices>;
 

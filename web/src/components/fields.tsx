@@ -12,9 +12,11 @@ interface FieldProps {
   placeholder?: string;
   inputMode?: 'numeric';
   required?: boolean;
+  /** Valeurs suggérées. */
+  list?: string[];
   defaultValue?: string | number | null;
 }
-export function TextField({ name, label, errors, multiline, defaultValue, ...rest }: FieldProps) {
+export function TextField({ name, label, errors, multiline, defaultValue, list, ...rest }: FieldProps) {
   const id = useId();
   const error = errors[name];
   const props = {
@@ -27,7 +29,8 @@ export function TextField({ name, label, errors, multiline, defaultValue, ...res
   return (
     <div>
       <label htmlFor={id} className="mb-2 block text-sm text-muted">{label}</label>
-      {multiline ? <textarea {...props} rows={3} className={`${inputStyle} py-3`} /> : <input {...props} autoComplete="off" />}
+      {multiline ? <textarea {...props} rows={3} className={`${inputStyle} py-3`} /> : <input {...props} autoComplete="off" list={list && `${id}-list`} />}
+      {list && <datalist id={`${id}-list`}>{list.map((v) => <option key={v} value={v} />)}</datalist>}
       {error && <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">{error}</p>}
     </div>
   );

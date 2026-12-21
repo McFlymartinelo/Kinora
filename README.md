@@ -33,6 +33,10 @@ Toutes les routes sont sous `/api`. Les erreurs ont la forme `{ "error": { "code
 
 | Route | Rôle |
 |---|---|
+| `GET /shelves` | étagères, rangées et boîtiers, plus la pile « à ranger » |
+| `POST /shelves`, `PUT\|DELETE /shelves/:id` | décrire un meuble ; les boîtiers ne sont jamais supprimés |
+| `POST /shelves/move` | déplacer un boîtier (`copyId`, `rowId` ou `null`, `index`) |
+| `POST /shelves/:id/sort` | trier de A à Z (`addUnplaced` ajoute la pile « à ranger ») |
 | `GET /ean/:ean` | ce que l'on sait d'un code-barres |
 | `GET /tmdb/search?q=&year=` | recherche de films |
 | `GET /tmdb/movies/:id` | fiche TMDB à valider avant l'ajout |

@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router';
 import { api } from '../api';
 import { type FieldErrors, focusFirstError, manualFilmFrom, ManualFilmFields } from '../components/fields';
 import { ErrorMessage, Loading, PageTitle, primaryButton } from '../components/ui';
+import { forgetCollection } from '../shelves';
 
 /** Réservé aux films saisis à la main : les autres suivent TMDB. */
 export function EditFilm() {
@@ -16,8 +17,7 @@ export function EditFilm() {
   const saving = useMutation({
     mutationFn: (patch: FilmPatch) => api.updateFilm(film!.id, patch),
     onSuccess: async (saved) => {
-      client.removeQueries({ queryKey: ['copies'] });
-      await client.invalidateQueries({ queryKey: ['film'], refetchType: 'none' });
+      await forgetCollection(client);
       client.setQueryData(['film', id], saved);
       navigate(-1);
     },

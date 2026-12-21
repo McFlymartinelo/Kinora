@@ -1,14 +1,17 @@
 import { type ComponentType, useEffect, useLayoutEffect, useRef } from 'react';
-import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
 import { GridIcon, ScanIcon, SettingsIcon } from './icons';
 
-function Tab({ to, label, Icon }: { to: string; label: string; Icon: ComponentType }) {
+function Tab({ to, also, label, Icon }: { to: string; also?: string; label: string; Icon: ComponentType }) {
+  const { pathname } = useLocation();
+  const inside = also !== undefined && pathname.startsWith(also);
   return (
-    <NavLink to={to} end
-      className="flex min-h-14 w-20 flex-col items-center justify-center gap-1 text-xs font-medium text-muted aria-[current=page]:font-semibold aria-[current=page]:text-accent">
+    <Link to={to} aria-current={pathname === to ? 'page' : inside ? 'true' : undefined}
+      className={`flex min-h-14 w-20 flex-col items-center justify-center gap-1 text-xs ${
+        pathname === to || inside ? 'font-semibold text-accent' : 'font-medium text-muted'}`}>
       <Icon />
       {label}
-    </NavLink>
+    </Link>
   );
 }
 
@@ -44,7 +47,7 @@ export function Layout() {
         <nav aria-label="Navigation principale"
           className="fixed inset-x-0 bottom-0 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
           <div className="mx-auto flex h-20 max-w-md items-center justify-around px-3">
-            <Tab to="/" label="Collection" Icon={GridIcon} />
+            <Tab to="/" also="/etageres" label="Collection" Icon={GridIcon} />
             <NavLink to="/scanner" aria-label="Ajouter un film"
               className="-mt-8 grid size-15 place-items-center rounded-full border-4 border-bg bg-accent text-on-accent">
               <ScanIcon size={28} />

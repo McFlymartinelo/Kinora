@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import { api } from '../api';
 import { resultStyle, TmdbSearch } from '../components/TmdbSearch';
 import { ErrorMessage, Loading, PageTitle } from '../components/ui';
+import { forgetCollection } from '../shelves';
 
 /** Remplace une fiche saisie à la main par celle de TMDB, sans toucher aux exemplaires. */
 export function LinkFilm() {
@@ -13,8 +14,7 @@ export function LinkFilm() {
   const link = useMutation({
     mutationFn: (tmdbId: number) => api.refreshFilm(film!.id, tmdbId),
     onSuccess: async (saved) => {
-      client.removeQueries({ queryKey: ['copies'] });
-      await client.invalidateQueries({ queryKey: ['film'], refetchType: 'none' });
+      await forgetCollection(client);
       client.setQueryData(['film', id], saved);
       navigate(-1);
     },

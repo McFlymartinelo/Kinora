@@ -1,6 +1,7 @@
 import { apiErrorSchema } from '@kinora/shared';
 import type {
-  CollectionSummary, Copy, CopyInput, CopyList, CopyPatch, EanLookup, FilmDetail, FilmPatch, TmdbFilm, TmdbSearchResult,
+  CollectionSummary, Copy, CopyInput, CopyList, CopyPatch, EanLookup, FilmDetail, FilmPatch, Move, ShelfInput, Shelves,
+  TmdbFilm, TmdbSearchResult,
 } from '@kinora/shared';
 
 export class ApiError extends Error {
@@ -49,6 +50,12 @@ export const api = {
   film: (id: string) => call<FilmDetail>(`/films/${encodeURIComponent(id)}`),
   updateFilm: (id: number, patch: FilmPatch) => send<FilmDetail>('PATCH', `/films/${id}`, patch),
   refreshFilm: (id: number, tmdbId?: number) => send<FilmDetail>('POST', `/films/${id}/refresh`, { tmdbId }),
+  shelves: () => call<Shelves>('/shelves'),
+  addShelf: (input: ShelfInput) => send<Shelves & { id: number }>('POST', '/shelves', input),
+  updateShelf: (id: number, input: ShelfInput) => send<Shelves>('PUT', `/shelves/${id}`, input),
+  deleteShelf: (id: number) => call<Shelves>(`/shelves/${id}`, { method: 'DELETE' }),
+  sortShelf: (id: number, addUnplaced: boolean) => send<Shelves>('POST', `/shelves/${id}/sort`, { addUnplaced }),
+  moveCopy: (move: Move) => send<Shelves>('POST', '/shelves/move', move),
   ean: (ean: string) => call<EanLookup>(`/ean/${encodeURIComponent(ean)}`),
   searchTmdb: (q: string, signal: AbortSignal) =>
     call<{ results: TmdbSearchResult[] }>(`/tmdb/search?${new URLSearchParams({ q })}`, { signal }),

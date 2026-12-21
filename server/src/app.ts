@@ -9,6 +9,7 @@ import { copyRoutes } from './routes/copies.js';
 import { eanRoutes } from './routes/ean.js';
 import { filmRoutes } from './routes/films.js';
 import { imageRoutes } from './routes/images.js';
+import { shelfRoutes } from './routes/shelves.js';
 import { tmdbRoutes } from './routes/tmdb.js';
 import type { Services } from './services/index.js';
 
@@ -74,6 +75,7 @@ export function createApp({ db, services, webDir, auth }: AppDeps) {
   api.use('/tmdb', tmdbRoutes(services));
   api.use('/films', filmRoutes(services));
   api.use('/copies', copyRoutes(services));
+  api.use('/shelves', shelfRoutes(services));
   api.use('/ean', eanRoutes(services));
   api.use('/images', imageRoutes(services));
   api.use(apiNotFound);

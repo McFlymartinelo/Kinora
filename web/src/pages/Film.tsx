@@ -6,6 +6,7 @@ import { api } from '../api';
 import { EditIcon, PlayIcon } from '../components/icons';
 import { Poster, tint } from '../components/Poster';
 import { BackLink, ErrorMessage, Loading, PageTitle, secondaryButton, textButton } from '../components/ui';
+import { forgetCollection } from '../shelves';
 import { ageLabel, CONDITION_LABELS, duration, FORMAT_LABELS, languageName, REGIONS } from '../labels';
 
 const card = 'rounded-2xl border border-line bg-surface p-4';
@@ -177,6 +178,12 @@ function CopyCard({ copy, film, title }: { copy: Copy; film: FilmDetail; title: 
           className="flex min-h-11 items-center font-semibold text-accent">Modifier</Link>
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3">{main.filter(([, v]) => v).map(row)}</dl>
+      {copy.place && (
+        <div className="flex items-center justify-between gap-3">
+          <dl>{row(['Rangement', `${copy.place.shelf} · Rangée ${copy.place.row} · Position ${copy.place.position}`])}</dl>
+          <Link to={`/etageres?boitier=${copy.id}`} aria-label={`Voir sur l'étagère : ${title}`} className="flex min-h-11 items-center font-semibold text-accent">Voir</Link>
+        </div>
+      )}
       {others.length > 0 && (
         <div>
           <p className="text-xs text-muted">Coffret{copy.title && ` « ${copy.title} »`}, avec aussi</p>
@@ -209,8 +216,8 @@ function Source({ film }: { film: FilmDetail }) {
   const refresh = useMutation({
     mutationFn: () => api.refreshFilm(film.id),
     onSuccess: async (saved) => {
+      await forgetCollection(client);
       client.setQueryData(['film', String(film.id)], saved);
-      await client.invalidateQueries({ queryKey: ['copies'] });
     },
   });
   if (film.tmdbId === null)

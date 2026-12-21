@@ -1,5 +1,5 @@
 import {
-  CONDITIONS, type Copy, copyInputSchema, type CopyInput, fieldIssues, type FilmRef, type Format,
+  CONDITIONS, type Copy, copyInputSchema, type CopyInput, fieldIssues, type FilmRef, type Format, type Shelf, sortTitle, suggestRow,
 } from '@kinora/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useState } from 'react';
@@ -9,6 +9,7 @@ import {
 import { type FieldErrors, focusFirstError, manualFilmFrom, ManualFilmFields, optional, Select, TextField } from './fields';
 import { Poster } from './Poster';
 import { resultStyle, TmdbSearch } from './TmdbSearch';
+import { forgetCollection, useShelves } from '../shelves';
 import { ErrorMessage, primaryButton, secondaryButton, textButton } from './ui';
 
 const chip =
@@ -38,6 +39,26 @@ function Languages({ name, label, initial }: { name: string; label: string; init
         </select>
       </div>
     </fieldset>
+  );
+}
+
+/** Champ « Rangement », absent tant qu'aucune étagère n'est décrite. */
+function RowSelect({ defaultValue, title }: { defaultValue: string; title?: string }) {
+  const shelves: Shelf[] = useShelves().data?.shelves ?? [];
+  if (shelves.length === 0) return null;
+  const suggested = title && suggestRow(shelves, sortTitle(title));
+  const rows = shelves.flatMap((shelf) => shelf.rows.map((r, i) => ({
+    id: r.id,
+    label: `${shelf.label} · Rangée ${i + 1}`,
+    full: r.copies.length >= r.capacity,
+  })));
+  const best = suggested ? rows.find((r) => r.id === suggested.id) : undefined;
+  return (
+    <Select name="row" label="Rangement" defaultValue={defaultValue}>
+      <option value="auto">{best ? `${best.label} (suggérée${best.full ? ', pleine' : ''})` : 'Rangée suggérée, par ordre alphabétique'}</option>
+      <option value="">À ranger plus tard</option>
+      {rows.map((r) => <option key={r.id} value={r.id}>{r.label}{r.full && ' (pleine)'}</option>)}
+    </Select>
   );
 }
 
@@ -115,13 +136,13 @@ export function CopyForm({ copy, films: initialFilms, manualTitle, submitLabel, 
   const saving = useMutation({
     mutationFn: save,
     onSuccess: async (saved) => {
-      // Le film affiché peut avoir changé lui aussi : tout est relu.
-      await client.invalidateQueries({ predicate: (q) => ['copies', 'copy', 'film'].includes(String(q.queryKey[0])), refetchType: 'none' });
-      // Oublié, et pas seulement périmé : rescanner ce code ne doit pas suivre l'ancienne réponse.
-      client.removeQueries({ queryKey: ['ean'] });
+      await forgetCollection(client);
       onSaved(saved);
     },
   });
+
+  // Un nouvel exemplaire est rangé par défaut ; un exemplaire existant ne bouge pas.
+  const initialRow = copy?.id ? String(copy.place?.rowId ?? '') : null;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -129,7 +150,10 @@ export function CopyForm({ copy, films: initialFilms, manualTitle, submitLabel, 
     const form = event.currentTarget;
     const data = new FormData(form);
     const text = (name: string) => optional(data, name);
-    const input: Record<keyof CopyInput, unknown> = {
+    // Absent si rien n'a changé : le boîtier garde alors sa position exacte.
+    const row = text('row') ?? '';
+    const input: Omit<Record<keyof CopyInput, unknown>, 'row'> & { row?: unknown } = {
+      ...(data.has('row') && row !== initialRow && { row: row === 'auto' ? row : Number(row) || null }),
       films: films ? films.map((f) => f.ref) : [{ manual: manualFilmFrom(data) }],
       format,
       isSteelbook: data.has('isSteelbook'),
@@ -201,6 +225,7 @@ export function CopyForm({ copy, films: initialFilms, manualTitle, submitLabel, 
           {CONDITIONS.map((c) => <option key={c} value={c}>{CONDITION_LABELS[c]}</option>)}
         </Select>
       </div>
+      <RowSelect defaultValue={initialRow ?? 'auto'} title={films?.length === 1 && !copy?.title ? films[0]!.title : undefined} />
       <Languages name="audio" label="Langues des pistes" initial={copy?.audio ?? []} />
       <Languages name="subtitles" label="Sous-titres" initial={copy?.subtitles ?? []} />
       <details className="rounded-2xl border border-line bg-surface">

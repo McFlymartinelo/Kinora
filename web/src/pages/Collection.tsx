@@ -5,6 +5,7 @@ import { api } from '../api';
 import { CopyTile } from '../components/CopyTile';
 import { SearchIcon } from '../components/icons';
 import { ErrorMessage, inputStyle, Loading, Notice, PageTitle, primaryButton, secondaryButton } from '../components/ui';
+import { ViewToggle } from '../components/ViewToggle';
 import { useDebounced } from '../hooks';
 import { plural } from '../labels';
 
@@ -86,6 +87,7 @@ export function Collection() {
           </p>
         )}
       </div>
+      <ViewToggle current="/" />
       <Notice />
       {summary.data?.total === 0 ? (
         <div className="mx-auto flex max-w-sm flex-col gap-5 py-12 text-center">

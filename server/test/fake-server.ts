@@ -33,6 +33,13 @@ for (const [title, year, format, director, genre] of DEMO)
     films: [{ manual: { title, year, directors: [director], genres: [genre] } }],
   });
 
+// « Chambre » reste vide, et deux boîtiers attendent d'être rangés.
+const salon = services.shelves.create({ room: 'Salon', name: 'Étagère 1', rows: 3, capacity: 13 });
+services.shelves.create({ room: 'Chambre', name: 'Étagère 1', rows: 2, capacity: 30 });
+services.shelves.sort(salon, true);
+for (const copy of services.shelves.all().shelves[0]!.rows[2]!.copies.slice(-2))
+  services.shelves.move({ copyId: copy.id, rowId: null, index: 0 });
+
 const port = Number(process.env.PORT ?? 3000);
 createApp({ db, services, webDir: path.resolve(import.meta.dirname, '../../web/dist'), auth: null }).listen(
   port,

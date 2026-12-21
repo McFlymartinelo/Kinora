@@ -39,6 +39,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['index.html', 'assets/*.{js,css}', 'assets/*latin*.woff2', 'icons/*.svg'],
+        // La 3D est lourde et facultative : téléchargée à la première ouverture seulement.
+        globIgnores: ['assets/Shelf3D-*'],
         // À laisser au réseau : API, reconnexion et pages internes de Cloudflare Access.
         navigateFallbackDenylist: [/^\/api\//, /^\/connexion/, /^\/cdn-cgi\//],
         runtimeCaching: [
