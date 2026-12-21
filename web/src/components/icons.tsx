@@ -21,7 +21,11 @@ export const BackIcon = icon(<path d="M15 5l-7 7 7 7" />);
 export const SearchIcon = icon(<><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></>);
 export const EditIcon = icon(<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4z" />);
 export const PlayIcon = icon(<path fill="currentColor" d="M8 5.5v13l11-6.5z" />);
-export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />);
+export const CloseIcon = icon(<path d="M6 6l12 12M18 6L6 18" />);
+export const TorchIcon = icon(<path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z" />);
+export const ScanIcon = icon(
+  <path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M8 9v6M12 9v6M16 9v6" />,
+);
 export const GridIcon = icon(
   <>
     <rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" />

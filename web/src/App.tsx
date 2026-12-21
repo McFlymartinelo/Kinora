@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { ApiError } from './api';
 import { Layout } from './components/Layout';
 import { PageTitle, secondaryButton } from './components/ui';
+import { AddByCode } from './pages/AddByCode';
 import { AddManual } from './pages/AddManual';
 import { AddSearch } from './pages/AddSearch';
 import { AddTmdb } from './pages/AddTmdb';
@@ -13,6 +14,7 @@ import { EditCopy } from './pages/EditCopy';
 import { EditFilm } from './pages/EditFilm';
 import { Film } from './pages/Film';
 import { LinkFilm } from './pages/LinkFilm';
+import { Scanner } from './pages/Scanner';
 import { Settings } from './pages/Settings';
 
 z.config(z.locales.fr());
@@ -35,8 +37,10 @@ export function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Collection />} />
+          <Route path="scanner" element={<Scanner />} />
           <Route path="ajouter" element={<AddSearch />} />
           <Route path="ajouter/tmdb/:tmdbId" element={<AddTmdb />} />
+          <Route path="ajouter/code/:ean" element={<AddByCode />} />
           <Route path="ajouter/manuel" element={<AddManual />} />
           <Route path="films/:id" element={<Film />} />
           <Route path="films/:id/modifier" element={<EditFilm />} />

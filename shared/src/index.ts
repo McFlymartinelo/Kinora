@@ -33,6 +33,12 @@ export function isValidEan(code: string): boolean {
   return sum % 10 === 0;
 }
 
+/** Un UPC-A est un EAN-13 commençant par 0 : on garde toujours la forme à 13 chiffres. */
+export const eanSchema = z
+  .string()
+  .refine(isValidEan, 'Code-barres invalide')
+  .transform((code) => (code.length === 12 ? `0${code}` : code));
+
 // Films -------------------------------------------------------------------------
 
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -147,7 +153,7 @@ export const copyInputSchema = z.strictObject({
   films: z.array(filmRefSchema).min(1).max(30),
   format: formatSchema,
   isSteelbook: z.boolean().optional(),
-  ean: z.string().refine(isValidEan, 'Code-barres invalide').nullish(),
+  ean: eanSchema.nullish(),
   title: text(300).nullish(),
   edition: text(200).nullish(),
   region: text(50).nullish(),
@@ -206,6 +212,26 @@ export type CopyListQuery = z.infer<typeof copyListQuerySchema>;
 export interface CopyList {
   items: Copy[];
   total: number;
+}
+
+/** Ce que l'on sait d'un code-barres. Rien n'est ajouté sans validation. */
+export interface EanLookup {
+  ean: string;
+  /** known : déjà validé ici ; suggested : proposé par UPCitemdb ; quota : limite du jour atteinte. */
+  status: 'known' | 'suggested' | 'unknown' | 'quota' | 'unavailable';
+  /** Nom commercial, tel que reçu. */
+  productTitle: string | null;
+  /** Titre à chercher sur TMDB. */
+  query: string;
+  format: Format | null;
+  isSteelbook: boolean;
+  /** Titre du coffret. */
+  title: string | null;
+  edition: string | null;
+  films: FilmSummary[];
+  match: TmdbSearchResult | null;
+  /** Nombre d'exemplaires portant déjà ce code. */
+  owned: number;
 }
 
 /** Chiffres et genres de toute la collection, sans filtre. */

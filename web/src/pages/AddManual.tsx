@@ -1,17 +1,22 @@
-import { useNavigate, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { api } from '../api';
 import { CopyForm } from '../components/CopyForm';
-import { PageTitle } from '../components/ui';
-import { addedNotice } from '../labels';
+import { Loading, PageTitle } from '../components/ui';
+import { addUrl, copyFromCode, useAdded, useEan } from '../ean';
 
 export function AddManual() {
-  const title = useSearchParams()[0].get('titre') ?? '';
-  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const title = params.get('titre') ?? '';
+  const ean = params.get('ean');
+  const code = useEan(ean);
+  const added = useAdded();
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5">
-      <PageTitle back={`/ajouter${title ? `?${new URLSearchParams({ q: title })}` : ''}`}>Saisie manuelle</PageTitle>
-      <CopyForm manualTitle={title} submitLabel="Ajouter à ma collection" save={api.addCopy}
-        onSaved={(copy) => navigate('/', { state: { notice: addedNotice(copy) } })} />
+      <PageTitle back={addUrl('/ajouter', { q: title, ean })}>Saisie manuelle</PageTitle>
+      {code.isLoading ? <Loading /> : (
+        <CopyForm manualTitle={title} submitLabel="Ajouter à ma collection" save={api.addCopy}
+          copy={ean ? copyFromCode(ean, code.data) : undefined} onSaved={(copy) => added(copy, ean)} />
+      )}
     </div>
   );
 }

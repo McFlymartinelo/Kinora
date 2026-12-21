@@ -90,7 +90,7 @@ export function Collection() {
       {summary.data?.total === 0 ? (
         <div className="mx-auto flex max-w-sm flex-col gap-5 py-12 text-center">
           <p className="text-muted">Ta collection est vide. Commence par ton premier boîtier.</p>
-          <Link to="/ajouter" className={primaryButton}>Ajouter un film</Link>
+          <Link to="/scanner" className={primaryButton}>Ajouter un film</Link>
         </div>
       ) : (
         <>

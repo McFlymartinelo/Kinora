@@ -6,6 +6,7 @@ import { schemaVersion, type Db } from './db/index.js';
 import { apiNotFound, errorHandler } from './errors.js';
 import { sameOriginWrites } from './middleware/auth.js';
 import { copyRoutes } from './routes/copies.js';
+import { eanRoutes } from './routes/ean.js';
 import { filmRoutes } from './routes/films.js';
 import { imageRoutes } from './routes/images.js';
 import { tmdbRoutes } from './routes/tmdb.js';
@@ -28,6 +29,8 @@ export function createApp({ db, services, webDir, auth }: AppDeps) {
           // La TLS est assurée par Cloudflare ; localhost doit rester utilisable en HTTP.
           upgradeInsecureRequests: null,
           frameSrc: ['https://www.youtube-nocookie.com'],
+          // ZXing, qui lit les codes-barres, est compilé en WebAssembly.
+          scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
           workerSrc: ["'self'", 'blob:'],
           imgSrc: ["'self'", 'data:', 'blob:'],
         },
@@ -71,6 +74,7 @@ export function createApp({ db, services, webDir, auth }: AppDeps) {
   api.use('/tmdb', tmdbRoutes(services));
   api.use('/films', filmRoutes(services));
   api.use('/copies', copyRoutes(services));
+  api.use('/ean', eanRoutes(services));
   api.use('/images', imageRoutes(services));
   api.use(apiNotFound);
   app.use('/api', api);

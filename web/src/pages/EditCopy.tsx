@@ -23,6 +23,7 @@ export function EditCopy() {
     onSuccess: () => {
       client.removeQueries({ queryKey: ['copies'] });
       client.removeQueries({ queryKey: ['film'] });
+      client.removeQueries({ queryKey: ['ean'] });
       navigate('/', { state: { notice: `« ${copy!.displayTitle} » a été supprimé.` } });
     },
   });

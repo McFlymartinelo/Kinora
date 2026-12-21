@@ -33,6 +33,7 @@ Toutes les routes sont sous `/api`. Les erreurs ont la forme `{ "error": { "code
 
 | Route | Rôle |
 |---|---|
+| `GET /ean/:ean` | ce que l'on sait d'un code-barres |
 | `GET /tmdb/search?q=&year=` | recherche de films |
 | `GET /tmdb/movies/:id` | fiche TMDB à valider avant l'ajout |
 | `GET /copies` | liste : `q`, `format`, `steelbook`, `genre`, `sort`, `order`, `limit`, `offset` |
@@ -85,6 +86,15 @@ docker compose ps      # kinora doit être « healthy »
 
 Le port n'écoute que sur `127.0.0.1`. Ouvrir directement `http://localhost:3000` affiche une erreur 401 :
 c'est normal, la connexion passe par Cloudflare.
+
+### Codes-barres
+
+Le scan demande une adresse `https` et l'autorisation d'utiliser la caméra. La lecture se fait sur le
+téléphone, avec [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) ; aucune image n'est envoyée.
+
+Le serveur cherche ensuite le code dans l'ordre : les boîtiers déjà validés dans Kinora, puis UPCitemdb
+(offre gratuite sans clé : 100 recherches par jour). Le titre obtenu est cherché sur TMDB, et rien n'est
+ajouté sans ta validation. Si le code est inconnu, cherche le titre : Kinora retient ton choix.
 
 ### Installer sur le téléphone
 

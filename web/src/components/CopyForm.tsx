@@ -96,8 +96,8 @@ function BoxFilms({ films, onChange }: { films: FilmEntry[]; onChange: (films: F
 }
 
 interface Props {
-  /** Exemplaire à modifier. */
-  copy?: Copy;
+  /** Exemplaire à modifier, ou ce que l'on sait déjà d'un exemplaire à ajouter. */
+  copy?: Partial<Copy>;
   /** Films du boîtier ; absent pour une saisie manuelle, dont les champs sont alors affichés. */
   films?: FilmEntry[];
   manualTitle?: string;
@@ -117,6 +117,8 @@ export function CopyForm({ copy, films: initialFilms, manualTitle, submitLabel, 
     onSuccess: async (saved) => {
       // Le film affiché peut avoir changé lui aussi : tout est relu.
       await client.invalidateQueries({ predicate: (q) => ['copies', 'copy', 'film'].includes(String(q.queryKey[0])), refetchType: 'none' });
+      // Oublié, et pas seulement périmé : rescanner ce code ne doit pas suivre l'ancienne réponse.
+      client.removeQueries({ queryKey: ['ean'] });
       onSaved(saved);
     },
   });
@@ -161,7 +163,7 @@ export function CopyForm({ copy, films: initialFilms, manualTitle, submitLabel, 
     focusFirstError(form, found);
   }
 
-  const region = copy?.format === format ? (copy.region ?? '') : format === 'uhd4k' ? 'Toutes' : '';
+  const region = copy?.region !== undefined && copy.format === format ? (copy.region ?? '') : format === 'uhd4k' ? 'Toutes' : '';
   const regions = REGIONS[format];
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">

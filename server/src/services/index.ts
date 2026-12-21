@@ -3,6 +3,7 @@ import type { Config } from '../config.js';
 import type { Db } from '../db/index.js';
 import { ApiCache } from './cache.js';
 import { CopyService } from './copies.js';
+import { EanService, UpcItemDb } from './ean.js';
 import { FilmService } from './films.js';
 import { ImageStore } from './images.js';
 import { type FetchFn, TmdbClient } from './tmdb.js';
@@ -15,9 +16,10 @@ export function createServices(
   const cache = new ApiCache(db);
   const tmdb = new TmdbClient(db, cache, config.TMDB_TOKEN, fetchFn);
   const films = new FilmService(db, tmdb);
-  const copies = new CopyService(db, films);
+  const eans = new EanService(db, new UpcItemDb(db, cache, fetchFn), tmdb);
+  const copies = new CopyService(db, films, eans);
   const images = new ImageStore(path.join(config.DATA_DIR, 'images'), fetchFn);
-  return { cache, tmdb, films, copies, images };
+  return { cache, tmdb, films, eans, copies, images };
 }
 export type Services = ReturnType<typeof createServices>;
 

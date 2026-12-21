@@ -4,6 +4,7 @@ import type {
 import type { Db } from '../db/index.js';
 import { HttpError } from '../errors.js';
 import { fold } from '../text.js';
+import type { EanService } from './ean.js';
 import { SUMMARY_COLUMNS, type FilmService, type LoadedRef } from './films.js';
 
 type CopyRow = Omit<Copy, 'films' | 'displayTitle' | 'isSteelbook' | 'audio' | 'subtitles'> & {
@@ -32,6 +33,7 @@ export class CopyService {
   constructor(
     private readonly db: Db,
     private readonly films: FilmService,
+    private readonly eans: EanService,
   ) {}
 
   async create(input: CopyInput): Promise<Copy> {
@@ -41,7 +43,7 @@ export class CopyService {
         this.db.prepare('INSERT INTO copies (format) VALUES (?)').run(input.format).lastInsertRowid,
       );
       this.write(id, input, refs);
-      return this.get(id);
+      return this.remembered(id);
     })();
   }
 
@@ -51,8 +53,9 @@ export class CopyService {
     return this.db.transaction(() => {
       this.get(id); // a pu être supprimé pendant l'appel réseau
       this.write(id, patch, refs);
+      const copy = this.remembered(id);
       this.films.removeUnused();
-      return this.get(id);
+      return copy;
     })();
   }
 
@@ -67,6 +70,12 @@ export class CopyService {
     const row = this.db.prepare(`${SELECT} WHERE c.id = ?`).get(id) as CopyRow | undefined;
     if (!row) throw notFound();
     return this.hydrate([row])[0]!;
+  }
+
+  private remembered(id: number): Copy {
+    const copy = this.get(id);
+    this.eans.remember(copy);
+    return copy;
   }
 
   byFilm(filmId: number): Copy[] {

@@ -99,7 +99,10 @@ export class TmdbClient {
     const params = new URLSearchParams({ query: q, language: 'fr-FR', include_adult: 'false' });
     if (year) params.set('year', String(year));
     const { results } = await this.get(searchSchema, `/search/movie?${params}`, DAY);
-    const known = this.db.prepare('SELECT id FROM films WHERE tmdb_id = ?').pluck();
+    const known = this.db.prepare(
+      // Un film retenu seulement pour son code-barres n'est pas dans la collection.
+      'SELECT id FROM films f WHERE tmdb_id = ? AND EXISTS (SELECT 1 FROM copy_films cf WHERE cf.film_id = f.id)',
+    ).pluck();
     return results.map((r) => ({
       tmdbId: r.id,
       title: r.title,

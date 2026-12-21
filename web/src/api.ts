@@ -1,6 +1,6 @@
 import { apiErrorSchema } from '@kinora/shared';
 import type {
-  CollectionSummary, Copy, CopyInput, CopyList, CopyPatch, FilmDetail, FilmPatch, TmdbFilm, TmdbSearchResult,
+  CollectionSummary, Copy, CopyInput, CopyList, CopyPatch, EanLookup, FilmDetail, FilmPatch, TmdbFilm, TmdbSearchResult,
 } from '@kinora/shared';
 
 export class ApiError extends Error {
@@ -49,6 +49,7 @@ export const api = {
   film: (id: string) => call<FilmDetail>(`/films/${encodeURIComponent(id)}`),
   updateFilm: (id: number, patch: FilmPatch) => send<FilmDetail>('PATCH', `/films/${id}`, patch),
   refreshFilm: (id: number, tmdbId?: number) => send<FilmDetail>('POST', `/films/${id}/refresh`, { tmdbId }),
+  ean: (ean: string) => call<EanLookup>(`/ean/${encodeURIComponent(ean)}`),
   searchTmdb: (q: string, signal: AbortSignal) =>
     call<{ results: TmdbSearchResult[] }>(`/tmdb/search?${new URLSearchParams({ q })}`, { signal }),
   tmdbFilm: (id: string) => call<TmdbFilm>(`/tmdb/movies/${encodeURIComponent(id)}`),

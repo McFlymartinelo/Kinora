@@ -1,6 +1,6 @@
 import { type ComponentType, useEffect, useLayoutEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
-import { GridIcon, PlusIcon, SettingsIcon } from './icons';
+import { GridIcon, ScanIcon, SettingsIcon } from './icons';
 
 function Tab({ to, label, Icon }: { to: string; label: string; Icon: ComponentType }) {
   return (
@@ -33,7 +33,7 @@ function useScrollMemory() {
 export function Layout() {
   useScrollMemory();
   // Un formulaire occupe tout l'écran, comme dans la maquette.
-  const focused = /^\/(ajouter|exemplaires|films\/[^/]+\/)/.test(useLocation().pathname);
+  const focused = /^\/(ajouter|scanner|exemplaires|films\/[^/]+\/)/.test(useLocation().pathname);
   return (
     <>
       <main className={`mx-auto max-w-5xl px-5 pt-[calc(1.75rem+env(safe-area-inset-top))] ${
@@ -45,9 +45,9 @@ export function Layout() {
           className="fixed inset-x-0 bottom-0 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
           <div className="mx-auto flex h-20 max-w-md items-center justify-around px-3">
             <Tab to="/" label="Collection" Icon={GridIcon} />
-            <NavLink to="/ajouter" aria-label="Ajouter un film"
+            <NavLink to="/scanner" aria-label="Ajouter un film"
               className="-mt-8 grid size-15 place-items-center rounded-full border-4 border-bg bg-accent text-on-accent">
-              <PlusIcon size={28} />
+              <ScanIcon size={28} />
             </NavLink>
             <Tab to="/reglages" label="Réglages" Icon={SettingsIcon} />
           </div>

@@ -121,11 +121,26 @@ export class FilmService {
     this.db.transaction(() => {
       this.assertExists(id);
       const owner = this.idByTmdb(film.tmdbId);
-      if (owner && owner !== id)
+      if (owner && owner !== id && !this.absorb(owner, id))
         throw new HttpError(409, 'duplicate_film', 'Ce film TMDB existe déjà dans Kinora');
       this.saveTmdb(film, id);
       this.removeUnused();
     })();
+  }
+
+  /** Remplace un film gardé seulement pour son code-barres. Refuse s'il sert ailleurs. */
+  private absorb(old: number, id: number): boolean {
+    const used = this.db
+      .prepare(
+        `SELECT EXISTS (SELECT 1 FROM copy_films WHERE film_id = @old)
+             OR EXISTS (SELECT 1 FROM wishlist WHERE film_id = @old)`,
+      )
+      .pluck()
+      .get({ old });
+    if (used) return false;
+    this.db.prepare('UPDATE OR IGNORE ean_mapping_films SET film_id = ? WHERE film_id = ?').run(id, old);
+    this.db.prepare('DELETE FROM films WHERE id = ?').run(old);
+    return true;
   }
 
   /** Rafraîchit les fiches les plus anciennes ; s'arrête à la première panne. */

@@ -1,27 +1,12 @@
-import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import { expect, type Page, test } from '@playwright/test';
+import { audit } from './audit';
 
-const axeSource = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 test.beforeEach(({ page }) => {
   page.on('pageerror', (err) => {
     throw err;
   });
 });
-
-/** Accessibilité automatique et absence de défilement horizontal. */
-async function audit(page: Page) {
-  await page.evaluate(axeSource);
-  const violations = await page.evaluate(async () => {
-    const { axe } = window as unknown as {
-      axe: { run(): Promise<{ violations: { id: string; nodes: { target: unknown }[] }[] }> };
-    };
-    return (await axe.run()).violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target).join(', ')}`);
-  });
-  expect(violations).toEqual([]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-}
 
 const grid = (page: Page) => page.getByRole('main').getByRole('list').getByRole('link');
 
@@ -179,7 +164,7 @@ test('modifie une fiche manuelle, puis la relie à TMDB', async ({ page }) => {
 
 test('reste lisible sur un très petit écran', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  for (const url of ['/', '/films/1', '/exemplaires/1', '/ajouter', '/ajouter/manuel', '/reglages', '/nulle-part']) {
+  for (const url of ['/', '/films/1', '/exemplaires/1', '/scanner', '/ajouter', '/ajouter/manuel', '/reglages', '/nulle-part']) {
     await page.goto(url);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.waitForLoadState('networkidle');
@@ -207,4 +192,36 @@ test("s'installe et laisse la connexion au réseau", async ({ page, context }) =
   await expect(page.getByRole('heading', { name: 'Ma collection' })).toBeVisible();
   await expect(page.getByRole('alert').first()).toContainText('Serveur injoignable');
   await context.setOffline(false);
+});
+
+test('sans caméra, le code se tape à la main', async ({ page }) => {
+  await page.goto('/scanner');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await audit(page);
+  const code = page.getByLabel(/Tape ses chiffres/);
+  await code.fill('123');
+  await page.getByRole('button', { name: 'Chercher' }).click();
+  await expect(page.getByText(/Code invalide/)).toBeVisible();
+  await expect(code).toBeFocused();
+
+  // Code inconnu : il suit la recherche par titre jusqu'à l'enregistrement.
+  await code.fill('7351 3537');
+  await page.getByRole('button', { name: 'Chercher' }).click();
+  await expect(page.getByText("Ce code n'est pas référencé.", { exact: false })).toBeVisible();
+  await audit(page);
+  await page.getByRole('searchbox').fill('phare');
+  await page.getByRole('link', { name: /Le Phare éteint 2/ }).click();
+  await expect(page.getByText('EAN 73513537')).toBeVisible();
+  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click();
+  await expect(page.getByText('« Le Phare éteint 2 » est dans ta collection.')).toBeVisible();
+
+  await page.getByLabel(/Tape ses chiffres/).fill('73513537');
+  await page.getByRole('button', { name: 'Chercher' }).click();
+  await expect(page.getByText('Tu as déjà 1 exemplaire de ce boîtier.')).toBeVisible();
+  await audit(page);
+  await page.getByRole('link', { name: 'Voir la fiche' }).click();
+  await page.getByRole('link', { name: "Modifier l'exemplaire" }).click();
+  await page.getByRole('button', { name: 'Supprimer cet exemplaire' }).click();
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+  await expect(page.getByText('a été supprimé')).toBeVisible();
 });

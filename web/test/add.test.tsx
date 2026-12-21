@@ -38,6 +38,9 @@ it('cherche, confirme et ajoute un film TMDB', async () => {
   const user = userEvent.setup();
   open('/');
   await user.click(screen.getByRole('link', { name: 'Ajouter un film', hidden: false, current: false }));
+  // jsdom n'a pas de caméra : le motif est expliqué et les autres voies restent ouvertes.
+  expect((await screen.findByRole('alert')).textContent).toContain('https');
+  await user.click(screen.getByRole('link', { name: 'Chercher par titre' }));
   const input = screen.getByRole('searchbox', { name: 'Titre du film' });
   await user.type(input, 'phare');
   const result = await screen.findByRole('link', { name: /Le Phare éteint/ });
