@@ -1,0 +1,44 @@
+{
+  "dark": {
+    "bg": "#0F1217",
+    "surface": "#181D25",
+    "raised": "#232A35",
+    "border": "#333C4A",
+    "text": "#F3F6FA",
+    "muted": "#9DA8B8",
+    "accent": "#4DA3FF",
+    "on-accent": "#0F1217",
+    "success": "#4CC38A",
+    "danger": "#FF7A6B"
+  },
+  "light": {
+    "bg": "#F3F6FA",
+    "surface": "#FFFFFF",
+    "raised": "#FFFFFF",
+    "border": "#D3DAE4",
+    "text": "#0F1217",
+    "muted": "#566173",
+    "accent": "#0869BF",
+    "on-accent": "#FFFFFF",
+    "success": "#1B7A4E",
+    "danger": "#C0311F"
+  },
+  "format": {
+    "bluray": {
+      "background": "#4450E0",
+      "on": "#FFFFFF"
+    },
+    "4k-uhd": {
+      "background": "#E5B23C",
+      "on": "#0F1217"
+    },
+    "steelbook": {
+      "background": "#AEB9C6",
+      "on": "#0F1217"
+    },
+    "dvd": {
+      "background": "#A8412F",
+      "on": "#FFFFFF"
+    }
+  }
+}

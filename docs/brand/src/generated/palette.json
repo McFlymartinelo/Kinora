@@ -1,0 +1,454 @@
+{
+ "icc": "FOGRA39L Coated",
+ "colors": {
+  "nuit": {
+   "hex": "#0F1217",
+   "rgb": [
+    15,
+    18,
+    23
+   ],
+   "cmyk": [
+    80,
+    66,
+    51,
+    93
+   ],
+   "name": "Nuit",
+   "role": "Fond principal, thème sombre",
+   "manual": false,
+   "proof": "#0F1215",
+   "dE": 1.4
+  },
+  "surface": {
+   "hex": "#181D25",
+   "rgb": [
+    24,
+    29,
+    37
+   ],
+   "cmyk": [
+    81,
+    64,
+    46,
+    84
+   ],
+   "name": "Surface",
+   "role": "Cartes, barres, thème sombre",
+   "manual": false,
+   "proof": "#181E25",
+   "dE": 1.1
+  },
+  "relief": {
+   "hex": "#232A35",
+   "rgb": [
+    35,
+    42,
+    53
+   ],
+   "cmyk": [
+    81,
+    62,
+    44,
+    71
+   ],
+   "name": "Relief",
+   "role": "Champs, éléments au survol",
+   "manual": false,
+   "proof": "#212A35",
+   "dE": 1.0
+  },
+  "trait": {
+   "hex": "#333C4A",
+   "rgb": [
+    51,
+    60,
+    74
+   ],
+   "cmyk": [
+    78,
+    60,
+    42,
+    54
+   ],
+   "name": "Trait",
+   "role": "Séparateurs décoratifs, thème sombre",
+   "manual": false,
+   "proof": "#323C4A",
+   "dE": 0.5
+  },
+  "brume": {
+   "hex": "#9DA8B8",
+   "rgb": [
+    157,
+    168,
+    184
+   ],
+   "cmyk": [
+    42,
+    28,
+    20,
+    4
+   ],
+   "name": "Brume",
+   "role": "Texte secondaire, thème sombre",
+   "manual": false,
+   "proof": "#9EA9B8",
+   "dE": 0.5
+  },
+  "ecran": {
+   "hex": "#F3F6FA",
+   "rgb": [
+    243,
+    246,
+    250
+   ],
+   "cmyk": [
+    5,
+    4,
+    3,
+    0
+   ],
+   "name": "Écran",
+   "role": "Texte sur Nuit, fond du thème clair",
+   "manual": false,
+   "proof": "#F4F4F6",
+   "dE": 1.6
+  },
+  "blanc": {
+   "hex": "#FFFFFF",
+   "rgb": [
+    255,
+    255,
+    255
+   ],
+   "cmyk": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "Blanc",
+   "role": "Cartes, thème clair",
+   "manual": false,
+   "proof": "#FFFFFF",
+   "dE": 0.0
+  },
+  "contour": {
+   "hex": "#D3DAE4",
+   "rgb": [
+    211,
+    218,
+    228
+   ],
+   "cmyk": [
+    20,
+    12,
+    9,
+    0
+   ],
+   "name": "Contour",
+   "role": "Séparateurs décoratifs, thème clair",
+   "manual": false,
+   "proof": "#D4D9E1",
+   "dE": 1.1
+  },
+  "ardoise": {
+   "hex": "#566173",
+   "rgb": [
+    86,
+    97,
+    115
+   ],
+   "cmyk": [
+    65,
+    49,
+    33,
+    31
+   ],
+   "name": "Ardoise",
+   "role": "Texte secondaire, thème clair",
+   "manual": false,
+   "proof": "#566173",
+   "dE": 0.0
+  },
+  "faisceau": {
+   "hex": "#4DA3FF",
+   "rgb": [
+    77,
+    163,
+    255
+   ],
+   "cmyk": [
+    64,
+    28,
+    0,
+    0
+   ],
+   "name": "Faisceau",
+   "role": "Accent sur fond sombre",
+   "manual": false,
+   "proof": "#5E9ED6",
+   "dE": 4.2
+  },
+  "faisceau-profond": {
+   "hex": "#0869BF",
+   "rgb": [
+    8,
+    105,
+    191
+   ],
+   "cmyk": [
+    87,
+    55,
+    0,
+    0
+   ],
+   "name": "Faisceau profond",
+   "role": "Accent sur fond clair",
+   "manual": false,
+   "proof": "#1769B2",
+   "dE": 1.4
+  },
+  "bluray": {
+   "hex": "#4450E0",
+   "rgb": [
+    68,
+    80,
+    224
+   ],
+   "cmyk": [
+    88,
+    78,
+    0,
+    0
+   ],
+   "name": "Blu-ray",
+   "role": "Tranche Blu-ray",
+   "manual": true,
+   "proof": "#3D4898",
+   "dE": 10.4
+  },
+  "uhd": {
+   "hex": "#E5B23C",
+   "rgb": [
+    229,
+    178,
+    60
+   ],
+   "cmyk": [
+    11,
+    31,
+    84,
+    1
+   ],
+   "name": "4K UHD",
+   "role": "Tranche 4K UHD",
+   "manual": false,
+   "proof": "#E5B23C",
+   "dE": 0.0
+  },
+  "steelbook": {
+   "hex": "#AEB9C6",
+   "rgb": [
+    174,
+    185,
+    198
+   ],
+   "cmyk": [
+    36,
+    22,
+    17,
+    1
+   ],
+   "name": "Steelbook",
+   "role": "Tranche Steelbook",
+   "manual": false,
+   "proof": "#AEBAC7",
+   "dE": 0.5
+  },
+  "dvd": {
+   "hex": "#A8412F",
+   "rgb": [
+    168,
+    65,
+    47
+   ],
+   "cmyk": [
+    11,
+    81,
+    78,
+    29
+   ],
+   "name": "DVD",
+   "role": "Tranche DVD",
+   "manual": false,
+   "proof": "#AA4230",
+   "dE": 0.5
+  },
+  "succes": {
+   "hex": "#4CC38A",
+   "rgb": [
+    76,
+    195,
+    138
+   ],
+   "cmyk": [
+    63,
+    0,
+    57,
+    1
+   ],
+   "name": "Succès",
+   "role": "Confirmation, thème sombre",
+   "manual": false,
+   "proof": "#61B88A",
+   "dE": 4.0
+  },
+  "alerte": {
+   "hex": "#FF7A6B",
+   "rgb": [
+    255,
+    122,
+    107
+   ],
+   "cmyk": [
+    0,
+    64,
+    53,
+    0
+   ],
+   "name": "Alerte",
+   "role": "Erreur, suppression, thème sombre",
+   "manual": false,
+   "proof": "#EF796B",
+   "dE": 2.7
+  },
+  "succes-clair": {
+   "hex": "#1B7A4E",
+   "rgb": [
+    27,
+    122,
+    78
+   ],
+   "cmyk": [
+    82,
+    18,
+    78,
+    26
+   ],
+   "name": "Succès clair",
+   "role": "Confirmation, thème clair",
+   "manual": false,
+   "proof": "#1E7B4E",
+   "dE": 0.5
+  },
+  "alerte-clair": {
+   "hex": "#C0311F",
+   "rgb": [
+    192,
+    49,
+    31
+   ],
+   "cmyk": [
+    0,
+    90,
+    88,
+    22
+   ],
+   "name": "Alerte clair",
+   "role": "Erreur, suppression, thème clair",
+   "manual": false,
+   "proof": "#C13422",
+   "dE": 0.6
+  }
+ },
+ "contrast": {
+  "ecran/nuit": 17.31,
+  "ecran/surface": 15.6,
+  "brume/nuit": 7.79,
+  "brume/surface": 7.03,
+  "faisceau/nuit": 7.14,
+  "faisceau/surface": 6.44,
+  "nuit/faisceau": 7.14,
+  "succes/nuit": 8.47,
+  "alerte/nuit": 7.36,
+  "nuit/ecran": 17.31,
+  "nuit/blanc": 18.76,
+  "ardoise/ecran": 5.77,
+  "ardoise/blanc": 6.26,
+  "faisceau-profond/ecran": 5.12,
+  "faisceau-profond/blanc": 5.55,
+  "blanc/faisceau-profond": 5.55,
+  "succes-clair/ecran": 4.91,
+  "alerte-clair/ecran": 5.23,
+  "faisceau/ecran": 2.42,
+  "faisceau-profond/nuit": 3.38,
+  "blanc/bluray": 6.05,
+  "nuit/uhd": 9.61,
+  "nuit/steelbook": 9.43,
+  "blanc/dvd": 6.06,
+  "bluray/nuit": 3.1,
+  "uhd/nuit": 9.61,
+  "steelbook/nuit": 9.43,
+  "dvd/nuit": 3.09,
+  "bluray/ecran": 5.58,
+  "uhd/ecran": 1.79,
+  "steelbook/ecran": 1.83,
+  "dvd/ecran": 5.59
+ },
+ "cvd": {
+  "normale": {
+   "bluray/uhd": 69.7,
+   "bluray/steelbook": 33.7,
+   "bluray/dvd": 41.7,
+   "bluray/faisceau": 28.5,
+   "uhd/steelbook": 35.8,
+   "uhd/dvd": 42.1,
+   "uhd/faisceau": 54.0,
+   "steelbook/dvd": 43.0,
+   "steelbook/faisceau": 18.1,
+   "dvd/faisceau": 50.5
+  },
+  "protanopie": {
+   "bluray/uhd": 67.9,
+   "bluray/steelbook": 32.2,
+   "bluray/dvd": 49.9,
+   "bluray/faisceau": 20.6,
+   "uhd/steelbook": 34.8,
+   "uhd/dvd": 37.8,
+   "uhd/faisceau": 56.2,
+   "steelbook/dvd": 43.9,
+   "steelbook/faisceau": 18.4,
+   "dvd/faisceau": 53.9
+  },
+  "deutéranopie": {
+   "bluray/uhd": 72.2,
+   "bluray/steelbook": 35.2,
+   "bluray/dvd": 56.3,
+   "bluray/faisceau": 21.3,
+   "uhd/steelbook": 35.1,
+   "uhd/dvd": 29.0,
+   "uhd/faisceau": 59.6,
+   "steelbook/dvd": 38.7,
+   "steelbook/faisceau": 20.9,
+   "dvd/faisceau": 53.6
+  },
+  "tritanopie": {
+   "bluray/uhd": 54.2,
+   "bluray/steelbook": 28.9,
+   "bluray/dvd": 56.4,
+   "bluray/faisceau": 23.0,
+   "uhd/steelbook": 32.3,
+   "uhd/dvd": 31.3,
+   "uhd/faisceau": 47.4,
+   "steelbook/dvd": 42.3,
+   "steelbook/faisceau": 17.3,
+   "dvd/faisceau": 76.2
+  }
+ },
+ "printGap": {
+  "bluray/faisceau-profond": 14.4,
+  "parProfil": 7.4
+ }
+}

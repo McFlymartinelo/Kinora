@@ -1,0 +1,60 @@
+/* Kinora — tokens de marque. Générés par docs/brand/src/build_tokens.py : ne pas modifier à la main.
+   Thème sombre par défaut ; thème clair avec data-theme="light" sur <html>. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../05-fonts/BricolageGrotesque-Variable.ttf") format("truetype");
+  font-weight: 200 800; font-stretch: 75% 100%; font-display: swap;
+}
+@font-face {
+  font-family: "Inter Tight";
+  src: url("../05-fonts/InterTight-Variable.ttf") format("truetype");
+  font-weight: 100 900; font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --kinora-bg: #0F1217;
+  --kinora-surface: #181D25;
+  --kinora-raised: #232A35;
+  --kinora-border: #333C4A;
+  --kinora-text: #F3F6FA;
+  --kinora-muted: #9DA8B8;
+  --kinora-accent: #4DA3FF;
+  --kinora-on-accent: #0F1217;
+  --kinora-success: #4CC38A;
+  --kinora-danger: #FF7A6B;
+
+  /* Formats : fond de tranche + texte posé dessus, identiques dans les deux thèmes */
+  --kinora-format-bluray: #4450E0;
+  --kinora-format-bluray-on: #FFFFFF;
+  --kinora-format-4k-uhd: #E5B23C;
+  --kinora-format-4k-uhd-on: #0F1217;
+  --kinora-format-steelbook: #AEB9C6;
+  --kinora-format-steelbook-on: #0F1217;
+  --kinora-format-dvd: #A8412F;
+  --kinora-format-dvd-on: #FFFFFF;
+
+  --kinora-font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --kinora-font-text: "Inter Tight", Inter, system-ui, sans-serif;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --kinora-bg: #F3F6FA;
+  --kinora-surface: #FFFFFF;
+  --kinora-raised: #FFFFFF;
+  --kinora-border: #D3DAE4;
+  --kinora-text: #0F1217;
+  --kinora-muted: #566173;
+  --kinora-accent: #0869BF;
+  --kinora-on-accent: #FFFFFF;
+  --kinora-success: #1B7A4E;
+  --kinora-danger: #C0311F;
+}
+
+/* Titre posé sur une tranche de boîtier */
+.kinora-spine-title {
+  font-family: var(--kinora-font-display);
+  font-weight: 600; font-stretch: 75%;
+  writing-mode: vertical-rl; white-space: nowrap;
+}
