@@ -20,6 +20,30 @@ npm run dev            # http://localhost:5173
 
 `shared/` contient les types et schémas communs, `server/` l'API Express et SQLite, `web/` le front React.
 
+### API
+
+Toutes les routes sont sous `/api`. Les erreurs ont la forme `{ "error": { "code", "message" } }`.
+
+| Route | Rôle |
+|---|---|
+| `GET /tmdb/search?q=&year=` | recherche de films |
+| `GET /tmdb/movies/:id` | fiche TMDB à valider avant l'ajout |
+| `GET /copies` | liste : `q`, `format`, `steelbook`, `genre`, `sort`, `order`, `limit`, `offset` |
+| `POST /copies` | ajout ; `films` accepte `{ tmdbId }`, `{ filmId }` ou `{ manual: { title, … } }` |
+| `GET`, `PATCH`, `DELETE /copies/:id` | exemplaire |
+| `GET /films/:id` | fiche film, exemplaires, films du même réalisateur |
+| `PATCH /films/:id` | modification d'un film saisi à la main |
+| `POST /films/:id/refresh` | recharge depuis TMDB ; `{ tmdbId }` relie un film manuel |
+| `GET /images/:size/:file` | affiches, gardées sur le disque |
+
+### TMDB
+
+`TMDB_TOKEN` est le « jeton d'accès en lecture à l'API » de <https://www.themoviedb.org/settings/api>.
+Sans lui, l'application fonctionne en saisie manuelle.
+
+Les conditions de TMDB limitent la conservation de leurs contenus à 6 mois : les fiches sont
+rafraîchies après 30 jours, les réponses et les images effacées après 180 jours.
+
 ### Migrations
 
 Les fichiers `server/migrations/NNN_nom.sql` sont appliqués au démarrage, dans l'ordre.
@@ -40,7 +64,7 @@ Le serveur vérifie lui aussi le jeton d'Access. Il refuse de démarrer si la co
 ### 2. Démarrer
 
 ```bash
-cp .env.example .env   # remplir les variables ACCESS_*
+cp .env.example .env   # remplir ACCESS_* et TMDB_TOKEN
 docker compose up -d --build
 docker compose ps      # kinora doit être « healthy »
 ```
@@ -56,7 +80,7 @@ c'est normal, la connexion passe par Cloudflare.
 
 ### Sauvegarde
 
-La base est dans le volume `kinora-data`. Copie cohérente, même application allumée :
+La base est dans le volume `kinora-data`, avec les affiches (retéléchargeables). Copie cohérente, même application allumée :
 
 ```bash
 docker compose exec kinora node -e "require('better-sqlite3')('/data/kinora.db').backup('/data/sauvegarde.db')"
