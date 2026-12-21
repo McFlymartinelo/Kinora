@@ -1,5 +1,5 @@
 import type {
-  Copy, CopyInput, CopyList, CopyListQuery, CopyPatch, FilmSummary,
+  CollectionSummary, Copy, CopyInput, CopyList, CopyListQuery, CopyPatch, FilmSummary,
 } from '@kinora/shared';
 import type { Db } from '../db/index.js';
 import { HttpError } from '../errors.js';
@@ -125,6 +125,20 @@ export class CopyService {
       .pluck()
       .get(...params) as number;
     return { items: this.hydrate(rows), total };
+  }
+
+  summary(): CollectionSummary {
+    const counts = this.db
+      .prepare("SELECT count(*) AS total, count(*) FILTER (WHERE format = 'uhd4k') AS uhd4k FROM copies")
+      .get() as { total: number; uhd4k: number };
+    const genres = this.db
+      .prepare(
+        `SELECT g.id, g.name, count(DISTINCT cf.copy_id) AS count
+         FROM genres g JOIN film_genres fg ON fg.genre_id = g.id JOIN copy_films cf ON cf.film_id = fg.film_id
+         GROUP BY g.id ORDER BY fold(g.name)`,
+      )
+      .all() as CollectionSummary['genres'];
+    return { ...counts, genres };
   }
 
   private write(id: number, input: CopyPatch, refs?: LoadedRef[]): void {

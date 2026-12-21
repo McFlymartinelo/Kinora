@@ -8,7 +8,12 @@ export function Settings() {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5">
       <PageTitle>Réglages</PageTitle>
-      {me.data?.email && <p className="text-muted">Connecté avec {me.data.email}</p>}
+      {me.data?.email && (
+        <p className="flex flex-wrap items-center justify-between gap-x-4 text-muted">
+          Connecté avec {me.data.email}
+          <a href="/cdn-cgi/access/logout" className="flex min-h-11 items-center font-semibold text-accent">Se déconnecter</a>
+        </p>
+      )}
       <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
         <h2 className="font-display text-lg font-bold">À propos</h2>
         <p>Kinora, catalogue personnel de films physiques.</p>

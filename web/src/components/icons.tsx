@@ -19,6 +19,8 @@ export const TmdbLogo = () => (
 
 export const BackIcon = icon(<path d="M15 5l-7 7 7 7" />);
 export const SearchIcon = icon(<><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></>);
+export const EditIcon = icon(<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4z" />);
+export const PlayIcon = icon(<path fill="currentColor" d="M8 5.5v13l11-6.5z" />);
 export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />);
 export const GridIcon = icon(
   <>

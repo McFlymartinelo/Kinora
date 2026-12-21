@@ -17,6 +17,7 @@ npm run dev            # http://localhost:5173
 | `npm test` | tests du serveur et du front |
 | `npm run typecheck` | vérification TypeScript |
 | `npm run build` | compilation de production |
+| `npm run e2e` | parcours dans Chromium, après `npm run build` (une fois : `npx playwright install chromium`) |
 
 Pour essayer l'interface sans jeton TMDB, avec des films fictifs et une base jetable :
 
@@ -35,6 +36,7 @@ Toutes les routes sont sous `/api`. Les erreurs ont la forme `{ "error": { "code
 | `GET /tmdb/search?q=&year=` | recherche de films |
 | `GET /tmdb/movies/:id` | fiche TMDB à valider avant l'ajout |
 | `GET /copies` | liste : `q`, `format`, `steelbook`, `genre`, `sort`, `order`, `limit`, `offset` |
+| `GET /copies/summary` | totaux et genres de la collection |
 | `POST /copies` | ajout ; `films` accepte `{ tmdbId }`, `{ filmId }` ou `{ manual: { title, … } }` |
 | `GET`, `PATCH`, `DELETE /copies/:id` | exemplaire |
 | `GET /films/:id` | fiche film, exemplaires, films du même réalisateur |
@@ -83,6 +85,13 @@ docker compose ps      # kinora doit être « healthy »
 
 Le port n'écoute que sur `127.0.0.1`. Ouvrir directement `http://localhost:3000` affiche une erreur 401 :
 c'est normal, la connexion passe par Cloudflare.
+
+### Installer sur le téléphone
+
+Ouvre `https://kinora.martylab.fr`, puis « Installer l'application » (Android) ou Partager →
+« Sur l'écran d'accueil » (iOS). Si l'icône n'apparaît pas, Access bloque sans doute son
+téléchargement : ajoute une application Access avec une règle « Bypass » limitée à `/icons/*` et
+`/manifest.webmanifest`. Ces fichiers ne contiennent rien de personnel.
 
 ### Sauvegarde
 

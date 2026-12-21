@@ -5,6 +5,8 @@
 /* Valeurs du kit de marque (docs/brand, 04-tokens). */
 @theme {
   --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff;
   --color-bg: #0f1217;
   --color-surface: #181d25;
   --color-raised: #232a35;

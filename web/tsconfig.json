@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.base.json",
-  "compilerOptions": { "jsx": "react-jsx", "lib": ["ES2024", "DOM", "DOM.Iterable"], "types": ["vite/client"] },
+  "compilerOptions": { "jsx": "react-jsx", "lib": ["ES2024", "DOM", "DOM.Iterable"], "types": ["vite/client", "vite-plugin-pwa/react", "vite-plugin-pwa/client"] },
   "include": ["src", "test", "vite.config.ts"]
 }

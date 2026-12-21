@@ -40,5 +40,11 @@ export function duration(minutes: number): string {
   return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')}`;
 }
 
+/** Classification française : « 12 » → « -12 », « U » ou « TP » → « Tous publics ». */
+export const ageLabel = (certification: string) =>
+  /^\d+$/.test(certification) ? `-${certification}` : ['U', 'TP'].includes(certification) ? 'Tous publics' : certification;
+
 export const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString('fr-FR')} ${n > 1 ? many : one}`;
+
+export const addedNotice = (copy: { displayTitle: string }) => `« ${copy.displayTitle} » est dans ta collection.`;

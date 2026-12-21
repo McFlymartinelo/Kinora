@@ -42,8 +42,22 @@ export function createApp({ db, services, webDir, auth }: AppDeps) {
     res.json({ status: 'ok', schemaVersion: schemaVersion(db) } satisfies Health);
   });
 
+  // Rien de personnel ici : le téléphone peut lire icônes et manifeste sans session.
+  app.use('/icons', express.static(path.join(webDir, 'icons'), { maxAge: '1d', fallthrough: false }));
+  app.get('/manifest.webmanifest', (_req, res) => {
+    res.sendFile('manifest.webmanifest', { root: webDir });
+  });
+
   if (auth) app.use(auth);
   app.use(sameOriginWrites);
+
+  // Toujours demandée au réseau, jamais au service worker : Cloudflare Access peut
+  // donc afficher sa connexion, puis on revient à la page d'origine.
+  app.get('/connexion', (req, res) => {
+    const target = String(req.query.retour ?? '/');
+    res.set('Cache-Control', 'no-store');
+    res.redirect(/^\/(?![/\\])[^\s\\]*$/.test(target) ? target : '/');
+  });
 
   const api = express.Router();
   api.use(express.json({ limit: '1mb' }));

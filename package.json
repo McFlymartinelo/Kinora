@@ -15,10 +15,14 @@
     "dev": "concurrently -k -n api,web \"npm run dev -w server\" \"npm run dev -w web\"",
     "demo": "tsx server/test/fake-server.ts",
     "build": "npm run build -w web && npm run build -w server",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "e2e": "playwright test",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e",
     "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "@playwright/test": "^1.63.0",
+    "axe-core": "^4.14.1",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.16"
   }
 }

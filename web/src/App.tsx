@@ -9,6 +9,10 @@ import { AddManual } from './pages/AddManual';
 import { AddSearch } from './pages/AddSearch';
 import { AddTmdb } from './pages/AddTmdb';
 import { Collection } from './pages/Collection';
+import { EditCopy } from './pages/EditCopy';
+import { EditFilm } from './pages/EditFilm';
+import { Film } from './pages/Film';
+import { LinkFilm } from './pages/LinkFilm';
 import { Settings } from './pages/Settings';
 
 z.config(z.locales.fr());
@@ -34,6 +38,10 @@ export function App() {
           <Route path="ajouter" element={<AddSearch />} />
           <Route path="ajouter/tmdb/:tmdbId" element={<AddTmdb />} />
           <Route path="ajouter/manuel" element={<AddManual />} />
+          <Route path="films/:id" element={<Film />} />
+          <Route path="films/:id/modifier" element={<EditFilm />} />
+          <Route path="films/:id/relier" element={<LinkFilm />} />
+          <Route path="exemplaires/:id" element={<EditCopy />} />
           <Route path="reglages" element={<Settings />} />
           <Route path="*" element={
             <div className="mx-auto flex max-w-sm flex-col gap-5">

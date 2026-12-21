@@ -1,14 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { CopyForm } from '../components/CopyForm';
 import { Poster } from '../components/Poster';
 import { ErrorMessage, Loading, PageTitle, secondaryButton, textButton } from '../components/ui';
-import { duration } from '../labels';
+import { addedNotice, duration } from '../labels';
 
 export function AddTmdb() {
   const { tmdbId = '' } = useParams();
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const q = params.get('q');
   const back = `/ajouter${q ? `?${new URLSearchParams({ q })}` : ''}`;
   const { data: film, error, isPending, refetch } = useQuery({
@@ -38,7 +39,8 @@ export function AddTmdb() {
               {film.overview && <p className="line-clamp-3">{film.overview}</p>}
             </div>
           </section>
-          <CopyForm film={() => ({ tmdbId: film.tmdbId })}
+          <CopyForm films={[{ ...film, ref: { tmdbId: film.tmdbId } }]} submitLabel="Ajouter à ma collection"
+            save={api.addCopy} onSaved={(copy) => navigate('/', { state: { notice: addedNotice(copy) } })}
             footer={<Link to={back} className={textButton}>Ce n'est pas le bon film</Link>} />
         </>
       )}

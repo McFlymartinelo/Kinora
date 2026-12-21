@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router';
-import { ApiError } from '../api';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { ApiError, loginUrl } from '../api';
 import { BackIcon } from './icons';
 
 export const primaryButton =
@@ -12,30 +12,54 @@ export const inputStyle =
   'w-full min-h-12 rounded-xl border border-control bg-surface px-3.5 text-base text-text placeholder:text-muted aria-invalid:border-danger';
 
 /** Titre de page. Après une navigation, il reçoit le focus pour annoncer la page. */
-export function PageTitle({ children, back }: { children: string; back?: string }) {
+export function PageTitle({ children, back, size }: { children: string; back?: string | true; size?: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   // Clé lue à l'arrivée seulement : une mise à jour de l'adresse ne doit pas voler le focus.
   const [arrivedByLink] = useState(useLocation().key !== 'default');
   useEffect(() => {
-    if (!arrivedByLink) return;
-    window.scrollTo(0, 0);
-    ref.current?.focus({ preventScroll: true });
+    if (arrivedByLink) ref.current?.focus({ preventScroll: true });
   }, [arrivedByLink]);
   return (
     <div className="flex items-center gap-3">
       <title>{`${children} · Kinora`}</title>
       {back && (
-        <Link to={back} aria-label="Retour"
-          className="grid size-11 shrink-0 place-items-center rounded-xl border border-control bg-surface">
-          <BackIcon size={20} />
-        </Link>
+        <BackLink to={back} className="shrink-0 rounded-xl border border-control bg-surface" />
       )}
       <h1 ref={ref} tabIndex={-1}
-        className={`font-display font-bold leading-tight ${back ? 'text-2xl' : 'text-3xl'}`}>
+        className={`font-display font-bold leading-tight wrap-anywhere text-text ${size ?? (back ? 'text-2xl' : 'text-3xl')}`}>
         {children}
       </h1>
     </div>
   );
+}
+
+/** Vers une adresse fixe, ou vers la page précédente (`true`) s'il y en a une. */
+export function BackLink({ to, className = '' }: { to: string | true; className?: string }) {
+  const navigate = useNavigate();
+  const hasHistory = useLocation().key !== 'default';
+  return (
+    <Link to={to === true ? '/' : to} aria-label="Retour" className={`grid size-11 place-items-center ${className}`}
+      onClick={(e) => {
+        if (to !== true || !hasHistory || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        navigate(-1);
+      }}>
+      <BackIcon size={20} />
+    </Link>
+  );
+}
+
+/** Message laissé par la page précédente ; il disparaît de l'historique une fois lu. */
+export function Notice() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const incoming = (location.state as { notice?: string } | null)?.notice;
+  const [notice] = useState(incoming);
+  useEffect(() => {
+    if (incoming) navigate(location, { replace: true, state: null });
+  }, [incoming, location, navigate]);
+  if (!notice) return null;
+  return <p role="status" className="rounded-xl border border-success bg-surface px-4 py-3">{notice}</p>;
 }
 
 export function ErrorMessage({ error, children }: { error: unknown; children?: ReactNode }) {
@@ -44,8 +68,8 @@ export function ErrorMessage({ error, children }: { error: unknown; children?: R
     <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-danger bg-surface p-4">
       <p>{known?.message ?? 'Une erreur inattendue est survenue.'}</p>
       {known?.code === 'session' && (
-        <button type="button" className={secondaryButton} onClick={() => window.location.reload()}>
-          Recharger la page
+        <button type="button" className={secondaryButton} onClick={() => window.location.assign(loginUrl())}>
+          Se reconnecter
         </button>
       )}
       {children}

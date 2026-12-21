@@ -13,6 +13,26 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => pr
 
 const db = openDatabase(path.join(dir, 'kinora.db'), path.resolve(import.meta.dirname, '../migrations'));
 const services = createServices(db, { DATA_DIR: dir, TMDB_TOKEN: 'faux' }, new FakeTmdb().fetch);
+// Collection fictive de la maquette.
+const DEMO = [
+  ['Nuit Blanche', 2019, 'uhd4k', 'Camille Rivière', 'Thriller'],
+  ['Horizon Perdu', 2016, 'bluray', 'Camille Rivière', 'Drame'],
+  ['Le Dernier Convoi', 2021, 'uhd4k', 'Inès Boyer', 'Guerre'],
+  ['Mer de Cendres', 2012, 'bluray', 'Théo Lambert', 'Aventure'],
+  ['Les Veilleurs', 2018, 'bluray', 'Camille Rivière', 'Thriller'],
+  ['Zone Rouge', 2023, 'uhd4k', 'Inès Boyer', 'Action'],
+  ['Orbite 9', 2020, 'uhd4k', 'Théo Lambert', 'Science-fiction'],
+  ['Silence Radio', 2017, 'dvd', 'Élise Marchand', 'Drame'],
+  ['Quai 13', 2009, 'dvd', 'Camille Rivière', 'Policier'],
+] as const;
+for (const [title, year, format, director, genre] of DEMO)
+  await services.copies.create({
+    format,
+    isSteelbook: title === 'Nuit Blanche',
+    edition: title === 'Nuit Blanche' ? 'Steelbook collector' : null,
+    films: [{ manual: { title, year, directors: [director], genres: [genre] } }],
+  });
+
 const port = Number(process.env.PORT ?? 3000);
 createApp({ db, services, webDir: path.resolve(import.meta.dirname, '../../web/dist'), auth: null }).listen(
   port,

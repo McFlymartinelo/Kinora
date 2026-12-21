@@ -237,6 +237,14 @@ describe('liste', () => {
     expect(await titles('q=%25')).toEqual([]);
   });
 
+  it('résume toute la collection', async () => {
+    const { body } = await request(app).get('/api/copies/summary').expect(200);
+    expect(body).toMatchObject({ total: 4, uhd4k: 1 });
+    expect(body.genres.map((g: { name: string; count: number }) => [g.name, g.count])).toEqual([
+      ['Drame', 1], ['Thriller', 2],
+    ]);
+  });
+
   it('filtre et pagine', async () => {
     expect(await titles('format=dvd,uhd4k')).toEqual(['À bout de nerfs', 'Cœur de verre', 'Le Phare éteint']);
     expect(await titles('steelbook=true')).toEqual(['Le Phare éteint 2']);

@@ -104,6 +104,26 @@ describe('application', () => {
     await get('/assets/absent.js', jwt).expect(404);
   });
 
+  it('laisse publics les icônes et le manifeste, et rien de plus', async () => {
+    fs.mkdirSync(path.join(webDir, 'icons'));
+    fs.writeFileSync(path.join(webDir, 'icons', 'a.png'), 'x');
+    fs.writeFileSync(path.join(webDir, 'manifest.webmanifest'), '{}');
+    await get('/icons/a.png').expect(200);
+    await get('/manifest.webmanifest').expect(200);
+    await get('/icons/..%2Findex.html').expect((r) => expect(r.status).toBeGreaterThanOrEqual(400));
+    await get('/icons/absente.png').expect(404);
+  });
+
+  it('revient à la page demandée après connexion, jamais sur un autre site', async () => {
+    const jwt = await token();
+    await get('/connexion?retour=/').expect(401);
+    const back = async (to: string) =>
+      (await get(`/connexion?retour=${encodeURIComponent(to)}`, jwt).expect(302)).headers.location;
+    expect(await back('/films/3?q=a')).toBe('/films/3?q=a');
+    for (const bad of ['//pirate.example', '/\\pirate.example', 'https://pirate.example', '/a\nb', ''])
+      expect(await back(bad)).toBe('/');
+  });
+
   it('refuse les écritures venant d’un autre site et le JSON invalide', async () => {
     const jwt = await token();
     const post = () => request(app).post('/api/x').set('Cf-Access-Jwt-Assertion', jwt);

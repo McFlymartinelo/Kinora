@@ -208,6 +208,13 @@ export interface CopyList {
   total: number;
 }
 
+/** Chiffres et genres de toute la collection, sans filtre. */
+export interface CollectionSummary {
+  total: number;
+  uhd4k: number;
+  genres: { id: number; name: string; count: number }[];
+}
+
 // Images --------------------------------------------------------------------------
 
 export const IMAGE_SIZES = ['w92', 'w185', 'w342', 'w500', 'w780'] as const;
