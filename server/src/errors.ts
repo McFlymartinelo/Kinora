@@ -5,6 +5,7 @@ export class HttpError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    readonly headers: Record<string, string> = {},
   ) {
     super(message);
   }
@@ -16,7 +17,7 @@ export const apiNotFound: RequestHandler = (_req, _res, next) =>
 export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   if (res.headersSent) return next(err);
   if (err instanceof HttpError) {
-    res.status(err.status).json({ error: { code: err.code, message: err.message } });
+    res.set(err.headers).status(err.status).json({ error: { code: err.code, message: err.message } });
     return;
   }
   // Erreurs 4xx d'Express (JSON invalide, corps trop volumineux, URL mal encodée…).

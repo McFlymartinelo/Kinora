@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
+import { fold, sortTitle } from '../text.js';
 
 export type Db = Database.Database;
 
@@ -12,6 +13,9 @@ export function openDatabase(file: string, migrationsDir: string): Db {
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');
     db.pragma('busy_timeout = 5000');
+    // Utilisables dans les requêtes, mais pas dans le schéma : un autre outil ne les connaît pas.
+    for (const [name, fn] of Object.entries({ fold, sort_title: sortTitle }))
+      db.function(name, { deterministic: true }, (v: unknown) => (typeof v === 'string' ? fn(v) : null));
     migrate(db, migrationsDir);
     return db;
   } catch (err) {

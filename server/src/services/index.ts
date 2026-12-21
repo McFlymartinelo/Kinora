@@ -1,0 +1,46 @@
+import path from 'node:path';
+import type { Config } from '../config.js';
+import type { Db } from '../db/index.js';
+import { ApiCache } from './cache.js';
+import { CopyService } from './copies.js';
+import { FilmService } from './films.js';
+import { ImageStore } from './images.js';
+import { type FetchFn, TmdbClient } from './tmdb.js';
+
+export function createServices(
+  db: Db,
+  config: Pick<Config, 'DATA_DIR' | 'TMDB_TOKEN'>,
+  fetchFn: FetchFn = fetch,
+) {
+  const cache = new ApiCache(db);
+  const tmdb = new TmdbClient(db, cache, config.TMDB_TOKEN, fetchFn);
+  const films = new FilmService(db, tmdb);
+  const copies = new CopyService(db, films);
+  const images = new ImageStore(path.join(config.DATA_DIR, 'images'), fetchFn);
+  return { cache, tmdb, films, copies, images };
+}
+export type Services = ReturnType<typeof createServices>;
+
+/** Purge et rafraîchissement, au démarrage puis toutes les 6 heures. */
+export function startMaintenance({ cache, films, images }: Services): () => void {
+  let running = false;
+  const run = async () => {
+    if (running) return;
+    running = true;
+    try {
+      cache.purge();
+      await images.purge();
+      await films.refreshStale();
+    } catch (err) {
+      console.error('Maintenance en échec :', err);
+    } finally {
+      running = false;
+    }
+  };
+  const first = setTimeout(run, 10_000);
+  const timer = setInterval(run, 6 * 3_600_000);
+  return () => {
+    clearTimeout(first);
+    clearInterval(timer);
+  };
+}

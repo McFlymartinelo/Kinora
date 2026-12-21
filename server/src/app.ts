@@ -5,15 +5,21 @@ import helmet from 'helmet';
 import { schemaVersion, type Db } from './db/index.js';
 import { apiNotFound, errorHandler } from './errors.js';
 import { sameOriginWrites } from './middleware/auth.js';
+import { copyRoutes } from './routes/copies.js';
+import { filmRoutes } from './routes/films.js';
+import { imageRoutes } from './routes/images.js';
+import { tmdbRoutes } from './routes/tmdb.js';
+import type { Services } from './services/index.js';
 
 export interface AppDeps {
   db: Db;
+  services: Services;
   webDir: string;
   /** null : aucune authentification (développement uniquement). */
   auth: RequestHandler | null;
 }
 
-export function createApp({ db, webDir, auth }: AppDeps) {
+export function createApp({ db, services, webDir, auth }: AppDeps) {
   const app = express();
   app.use(
     helmet({
@@ -48,6 +54,10 @@ export function createApp({ db, webDir, auth }: AppDeps) {
   api.get('/me', (_req, res) => {
     res.json({ email: res.locals.email ?? null } satisfies Me);
   });
+  api.use('/tmdb', tmdbRoutes(services));
+  api.use('/films', filmRoutes(services));
+  api.use('/copies', copyRoutes(services));
+  api.use('/images', imageRoutes(services));
   api.use(apiNotFound);
   app.use('/api', api);
 

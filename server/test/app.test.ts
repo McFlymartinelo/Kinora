@@ -8,6 +8,7 @@ import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 import { openDatabase, type Db } from '../src/db/index.js';
 import { cloudflareAccess } from '../src/middleware/auth.js';
+import { createServices, type Services } from '../src/services/index.js';
 
 const access = {
   ACCESS_TEAM_DOMAIN: 'equipe.cloudflareaccess.com',
@@ -15,6 +16,7 @@ const access = {
   ACCESS_ALLOWED_EMAILS: ['moi@example.com'],
 };
 let db: Db;
+let services: Services;
 let webDir: string;
 let key: CryptoKey;
 let otherKey: CryptoKey;
@@ -24,11 +26,12 @@ beforeAll(async () => {
   db = openDatabase(':memory:', path.resolve(import.meta.dirname, '../migrations'));
   webDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kinora-web-'));
   fs.writeFileSync(path.join(webDir, 'index.html'), '<title>Kinora</title>');
+  services = createServices(db, { DATA_DIR: webDir, TMDB_TOKEN: '' });
   const pair = await generateKeyPair('RS256');
   key = pair.privateKey;
   otherKey = (await generateKeyPair('RS256')).privateKey;
   const jwks = { keys: [{ ...(await exportJWK(pair.publicKey)), kid: 'k1', alg: 'RS256' }] };
-  app = createApp({ db, webDir, auth: cloudflareAccess(access, createLocalJWKSet(jwks)) });
+  app = createApp({ db, services, webDir, auth: cloudflareAccess(access, createLocalJWKSet(jwks)) });
 });
 afterAll(() => {
   db.close();
@@ -84,6 +87,7 @@ describe('accès', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const down = createApp({
       db,
+      services,
       webDir,
       auth: cloudflareAccess(access, () => Promise.reject(new TypeError('fetch failed'))),
     });

@@ -18,6 +18,7 @@ const schema = z
     ACCESS_TEAM_DOMAIN: z.string().default(''),
     ACCESS_AUD: z.string().default(''),
     ACCESS_ALLOWED_EMAILS: list,
+    TMDB_TOKEN: z.string().trim().default(''),
   })
   .superRefine((c, ctx) => {
     const fail = (key: string, message: string) =>

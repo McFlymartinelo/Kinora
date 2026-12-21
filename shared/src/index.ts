@@ -22,3 +22,182 @@ export const apiErrorSchema = z.object({
   error: z.object({ code: z.string(), message: z.string() }),
 });
 export type ApiError = z.infer<typeof apiErrorSchema>;
+
+// Codes-barres ------------------------------------------------------------------
+
+/** Vérifie la longueur et la clé de contrôle d'un EAN-8, UPC-A ou EAN-13. */
+export function isValidEan(code: string): boolean {
+  if (!/^(\d{8}|\d{12}|\d{13})$/.test(code)) return false;
+  const digits = [...code].map(Number).reverse();
+  const sum = digits.reduce((acc, d, i) => acc + d * (i % 2 === 1 ? 3 : 1), 0);
+  return sum % 10 === 0;
+}
+
+// Films -------------------------------------------------------------------------
+
+const text = (max: number) => z.string().trim().min(1).max(max);
+const id = z.number().int().positive();
+const year = z.number().int().min(1880).max(2100);
+
+export const manualFilmSchema = z.strictObject({
+  title: text(300),
+  originalTitle: text(300).nullish(),
+  year: year.nullish(),
+  overview: text(5000).nullish(),
+  runtimeMinutes: z.number().int().min(1).max(2000).nullish(),
+  directors: z.array(text(200)).max(10).optional(),
+  genres: z.array(text(60)).max(10).optional(),
+});
+export type ManualFilm = z.infer<typeof manualFilmSchema>;
+
+export const filmPatchSchema = manualFilmSchema
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, 'Aucune modification');
+export type FilmPatch = z.infer<typeof filmPatchSchema>;
+
+/** Film déjà en base, film TMDB à importer, ou film saisi à la main. */
+export const filmRefSchema = z.union([
+  z.strictObject({ filmId: id }),
+  z.strictObject({ tmdbId: id }),
+  z.strictObject({ manual: manualFilmSchema }),
+]);
+export type FilmRef = z.infer<typeof filmRefSchema>;
+
+export const filmRefreshSchema = z.strictObject({ tmdbId: id.optional() });
+
+export const tmdbSearchQuerySchema = z.object({
+  q: text(200),
+  year: z.coerce.number().pipe(year).optional(),
+});
+
+export interface TmdbSearchResult {
+  tmdbId: number;
+  title: string;
+  originalTitle: string | null;
+  year: number | null;
+  overview: string | null;
+  posterPath: string | null;
+  /** Renseigné si le film est déjà connu de Kinora. */
+  filmId: number | null;
+}
+
+export interface TmdbFilm {
+  tmdbId: number;
+  title: string;
+  originalTitle: string | null;
+  year: number | null;
+  overview: string | null;
+  runtimeMinutes: number | null;
+  rating: number | null;
+  posterPath: string | null;
+  backdropPath: string | null;
+  trailerYoutubeKey: string | null;
+  genres: { tmdbId: number; name: string }[];
+  directors: TmdbPerson[];
+  cast: (TmdbPerson & { character: string })[];
+}
+export interface TmdbPerson {
+  tmdbId: number;
+  name: string;
+  profilePath: string | null;
+}
+
+export interface FilmSummary {
+  id: number;
+  tmdbId: number | null;
+  title: string;
+  year: number | null;
+  runtimeMinutes: number | null;
+  rating: number | null;
+  posterPath: string | null;
+}
+export interface Person {
+  id: number;
+  name: string;
+  profilePath: string | null;
+}
+export interface FilmDetail extends FilmSummary {
+  originalTitle: string | null;
+  overview: string | null;
+  backdropPath: string | null;
+  trailerYoutubeKey: string | null;
+  refreshedAt: string | null;
+  genres: { id: number; name: string }[];
+  directors: Person[];
+  cast: (Person & { character: string })[];
+  copies: Copy[];
+  /** Autres films du ou des mêmes réalisateurs présents dans la collection. */
+  sameDirector: FilmSummary[];
+}
+
+// Exemplaires --------------------------------------------------------------------
+
+const languages = z
+  .array(z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/, 'Code de langue attendu, par exemple fr ou fr-CA'))
+  .max(50)
+  .transform((l) => [...new Set(l)]);
+
+// Pas de .default() ici : ils s'appliqueraient aussi aux modifications partielles.
+export const copyInputSchema = z.strictObject({
+  films: z.array(filmRefSchema).min(1).max(30),
+  format: formatSchema,
+  isSteelbook: z.boolean().optional(),
+  ean: z.string().refine(isValidEan, 'Code-barres invalide').nullish(),
+  title: text(300).nullish(),
+  edition: text(200).nullish(),
+  region: text(50).nullish(),
+  condition: conditionSchema.nullish(),
+  extras: text(5000).nullish(),
+  notes: text(5000).nullish(),
+  audio: languages.optional(),
+  subtitles: languages.optional(),
+});
+export type CopyInput = z.infer<typeof copyInputSchema>;
+
+export const copyPatchSchema = copyInputSchema
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, 'Aucune modification');
+export type CopyPatch = z.infer<typeof copyPatchSchema>;
+
+export interface Copy {
+  id: number;
+  films: FilmSummary[];
+  /** Titre du boîtier, ou à défaut celui du premier film. */
+  displayTitle: string;
+  title: string | null;
+  format: Format;
+  isSteelbook: boolean;
+  ean: string | null;
+  edition: string | null;
+  region: string | null;
+  condition: Condition | null;
+  extras: string | null;
+  notes: string | null;
+  audio: string[];
+  subtitles: string[];
+  addedAt: string;
+  updatedAt: string;
+}
+
+export const COPY_SORTS = ['title', 'added', 'year', 'rating'] as const;
+export const copyListQuerySchema = z.object({
+  q: z.string().trim().max(200).optional(),
+  /** Un ou plusieurs formats séparés par des virgules. */
+  format: z.string().transform((v) => v.split(',')).pipe(z.array(formatSchema)).optional(),
+  steelbook: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
+  genre: z.coerce.number().int().positive().optional(),
+  sort: z.enum(COPY_SORTS).default('title'),
+  order: z.enum(['asc', 'desc']).default('asc'),
+  limit: z.coerce.number().int().min(1).max(200).default(60),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+export type CopyListQuery = z.infer<typeof copyListQuerySchema>;
+export interface CopyList {
+  items: Copy[];
+  total: number;
+}
+
+// Images --------------------------------------------------------------------------
+
+export const IMAGE_SIZES = ['w92', 'w185', 'w342', 'w500', 'w780'] as const;
+export type ImageSize = (typeof IMAGE_SIZES)[number];

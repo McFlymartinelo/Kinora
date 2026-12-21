@@ -9,6 +9,7 @@ services:
       ACCESS_TEAM_DOMAIN: ${ACCESS_TEAM_DOMAIN:?à définir dans .env}
       ACCESS_AUD: ${ACCESS_AUD:?à définir dans .env}
       ACCESS_ALLOWED_EMAILS: ${ACCESS_ALLOWED_EMAILS:?à définir dans .env}
+      TMDB_TOKEN: ${TMDB_TOKEN:-}
     ports:
       # Jamais exposé au réseau : le tunnel est la seule entrée.
       - "127.0.0.1:${KINORA_PORT:-3000}:3000"
