@@ -56,6 +56,32 @@ test('filtre, cherche, trie, et retrouve tout après une fiche', async ({ page }
   await expect(grid(page)).toHaveCount(9);
 });
 
+test('garde tous les choix, même très rapprochés', async ({ page }) => {
+  await page.goto('/');
+  await expect(grid(page)).toHaveCount(9);
+  // Trois changements dans la même tâche : aucun rendu n'a lieu entre eux.
+  await page.evaluate(() => {
+    const change = (label: string, pick: (o: HTMLOptionElement) => boolean) => {
+      const select = document.querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`)!;
+      select.value = [...select.options].find(pick)!.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Blu-ray')!.click();
+    change('Genre', (o) => o.text.startsWith('Thriller'));
+    change('Trier par', (o) => o.text === 'Titre');
+  });
+  await expect(grid(page)).toHaveCount(1);
+  await expect(grid(page)).toHaveAccessibleName(/^Les Veilleurs/);
+  await expect(page).toHaveURL(/filtre=bluray.*tri=titre/);
+
+  await page.getByRole('searchbox').fill('veil');
+  await expect(page).toHaveURL(/q=veil/);
+  await page.getByRole('link', { name: 'Collection', exact: true }).click();
+  await expect(page.getByRole('searchbox')).toHaveValue('');
+  await expect(grid(page)).toHaveCount(9);
+  await expect(page).toHaveURL('/');
+});
+
 test('retrouve la position de défilement', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 500 });
   await page.goto('/');
@@ -143,6 +169,12 @@ test('modifie une fiche manuelle, puis la relie à TMDB', async ({ page }) => {
   await page.getByRole('button', { name: 'Actualiser depuis TMDB' }).click();
   await expect(page.getByRole('button', { name: 'Actualiser depuis TMDB' })).toBeEnabled();
   await expect(page.getByRole('alert')).toHaveCount(0);
+
+  // La base est partagée : on la rend comme on l'a trouvée.
+  await page.getByRole('link', { name: "Modifier l'exemplaire" }).click();
+  await page.getByRole('button', { name: 'Supprimer cet exemplaire' }).click();
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+  await expect(page.getByText('« Cœur de verre » a été supprimé.')).toBeVisible();
 });
 
 test('reste lisible sur un très petit écran', async ({ page }) => {

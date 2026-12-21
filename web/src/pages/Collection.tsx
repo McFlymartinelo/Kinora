@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
 import { api } from '../api';
 import { CopyTile } from '../components/CopyTile';
 import { SearchIcon } from '../components/icons';
@@ -27,19 +27,27 @@ const SORTS: Record<string, { label: string; query: Record<string, string> }> = 
 export function Collection() {
   // Recherche et filtres vivent dans l'adresse : ils survivent à l'aller-retour vers une fiche.
   const [params, setParams] = useSearchParams();
-  const set = (name: string, value: string) =>
-    setParams((current) => {
-      const next = new URLSearchParams(current);
-      if (value) next.set(name, value);
-      else next.delete(name);
-      return next;
-    }, { replace: true });
+  const set = (name: string, value: string) => {
+    // On part de l'adresse réelle : `params` peut avoir un rendu de retard, et un second
+    // choix rapide annulerait le premier. Si une fiche s'ouvre déjà, il n'y a plus rien à noter.
+    if (window.location.pathname !== '/') return;
+    const next = new URLSearchParams(window.location.search);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    setParams(next, { replace: true });
+  };
 
   const [text, setText] = useState(params.get('q') ?? '');
   const q = useDebounced(text.trim(), 250);
   useEffect(() => {
     if (q !== (params.get('q') ?? '')) set('q', q);
   }, [q]);
+  // L'onglet « Collection » et les flèches du navigateur changent l'adresse : le champ suit.
+  const { key } = useLocation();
+  const navigation = useNavigationType();
+  useEffect(() => {
+    if (navigation !== 'REPLACE') setText(params.get('q') ?? '');
+  }, [key]);
 
   const filter = params.get('filtre') ?? '';
   const sort = params.get('tri') ?? '';
@@ -124,7 +132,10 @@ export function Collection() {
             <button type="button" className={secondaryButton} onClick={reset}>Effacer les filtres</button>
           )}
           {!!total && (
-            <ul className={`grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 ${copies.isPlaceholderData ? 'opacity-60' : ''}`}>
+            <ul
+              // Ouvrir une fiche juste après avoir tapé ne doit pas perdre la recherche.
+              onClickCapture={() => text.trim() !== (params.get('q') ?? '') && set('q', text.trim())}
+              className={`grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 ${copies.isPlaceholderData ? 'opacity-60' : ''}`}>
               {copies.data!.pages.flatMap((p) => p.items).map((copy) => <CopyTile key={copy.id} copy={copy} />)}
             </ul>
           )}
