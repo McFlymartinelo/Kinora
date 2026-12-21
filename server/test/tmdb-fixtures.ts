@@ -50,6 +50,12 @@ function movie(id: number, title: string, release_date: string, extra: object = 
         { key: 'trailerFR1', site: 'YouTube', type: 'Trailer', official: false, iso_639_1: 'fr' },
       ],
     },
+    release_dates: {
+      results: [
+        { iso_3166_1: 'US', release_dates: [{ certification: 'R' }] },
+        { iso_3166_1: 'FR', release_dates: [{ certification: '' }, { certification: '12' }] },
+      ],
+    },
     ...extra,
   };
 }

@@ -55,7 +55,7 @@ const get = (url: string, jwt?: string) => {
 describe('accès', () => {
   it('laisse public le seul contrôle de santé', async () => {
     const res = await get('/api/health').expect(200);
-    expect(res.body).toEqual({ status: 'ok', schemaVersion: 1 });
+    expect(res.body).toEqual({ status: 'ok', schemaVersion: 2 });
     await get('/api/me').expect(401);
     await get('/').expect(401);
   });

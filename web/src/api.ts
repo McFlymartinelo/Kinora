@@ -1,0 +1,45 @@
+import { apiErrorSchema } from '@kinora/shared';
+import type { Copy, CopyInput, CopyList, TmdbFilm, TmdbSearchResult } from '@kinora/shared';
+
+export class ApiError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    // Session Access expirée : Cloudflare redirige vers sa page de connexion.
+    res = await fetch(`/api${path}`, { redirect: 'manual', ...init });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    throw new ApiError('offline', 'Serveur injoignable. Vérifie ta connexion.');
+  }
+  if (res.type === 'opaqueredirect' || res.status === 401)
+    throw new ApiError('session', 'Ta session a expiré. Recharge la page pour te reconnecter.');
+  if (res.ok) return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+  const body = apiErrorSchema.safeParse(await res.json().catch(() => null));
+  throw new ApiError(
+    body.data?.error.code ?? 'internal',
+    body.data?.error.message ?? `Erreur inattendue du serveur (${res.status})`,
+  );
+}
+
+export const api = {
+  me: () => call<{ email: string | null }>('/me'),
+  copies: (limit: number, offset: number) =>
+    call<CopyList>(`/copies?sort=added&order=desc&limit=${limit}&offset=${offset}`),
+  addCopy: (input: CopyInput) =>
+    call<Copy>('/copies', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  searchTmdb: (q: string, signal: AbortSignal) =>
+    call<{ results: TmdbSearchResult[] }>(`/tmdb/search?${new URLSearchParams({ q })}`, { signal }),
+  tmdbFilm: (id: string) => call<TmdbFilm>(`/tmdb/movies/${encodeURIComponent(id)}`),
+};

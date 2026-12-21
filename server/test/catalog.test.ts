@@ -127,6 +127,9 @@ describe('exemplaires', () => {
       edition: 'Collector',
       region: 'A/B/C',
       condition: 'new',
+      video: '2160p · HDR10',
+      audioDetails: 'Dolby Atmos (EN)',
+      contents: '2 disques',
       extras: 'Making-of',
       notes: 'Cadeau',
       audio: ['fr', 'en', 'fr'],
@@ -134,10 +137,10 @@ describe('exemplaires', () => {
     });
     expect(copy).toMatchObject({
       displayTitle: 'Le Phare éteint', format: 'uhd4k', isSteelbook: true, ean: '4006381333931',
-      condition: 'new', audio: ['en', 'fr'], subtitles: ['fr'],
+      condition: 'new', video: '2160p · HDR10', audioDetails: 'Dolby Atmos (EN)', contents: '2 disques', audio: ['en', 'fr'], subtitles: ['fr'],
     });
     const detail = await film(copy.films[0]!.id);
-    expect(detail).toMatchObject({ year: 1998, runtimeMinutes: 110, trailerYoutubeKey: 'trailerFR1' });
+    expect(detail).toMatchObject({ year: 1998, runtimeMinutes: 110, certification: '12', trailerYoutubeKey: 'trailerFR1' });
     expect(detail.genres.map((g) => g.name)).toEqual(['Thriller']);
     expect(detail.copies.map((c) => c.id)).toEqual([copy.id]);
   });
@@ -172,6 +175,12 @@ describe('exemplaires', () => {
   ])('refuse une saisie : %s', async (_nom, body) => {
     const res = await request(app).post('/api/copies').send(body).expect(400);
     expect(res.body.error.code).toBe('validation');
+  });
+
+  it("précise le champ fautif d'un film saisi à la main", async () => {
+    const films = [{ manual: { title: 'X', year: 12 } }];
+    const res = await request(app).post('/api/copies').send({ films, format: 'dvd' }).expect(400);
+    expect(res.body.error.message).toMatch(/^films\.0\.manual\.year : /);
   });
 
   it('une modification partielle ne touche pas au reste', async () => {

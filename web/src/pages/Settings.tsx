@@ -1,0 +1,27 @@
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../api';
+import { TmdbLogo } from '../components/icons';
+import { PageTitle } from '../components/ui';
+
+export function Settings() {
+  const me = useQuery({ queryKey: ['me'], queryFn: api.me });
+  return (
+    <div className="mx-auto flex max-w-xl flex-col gap-5">
+      <PageTitle>Réglages</PageTitle>
+      {me.data?.email && <p className="text-muted">Connecté avec {me.data.email}</p>}
+      <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+        <h2 className="font-display text-lg font-bold">À propos</h2>
+        <p>Kinora, catalogue personnel de films physiques.</p>
+        <p>
+          Les fiches et les affiches viennent de TMDB.
+        </p>
+        <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer" className="self-start">
+          <TmdbLogo />
+        </a>
+        <p lang="en" className="text-sm text-muted">
+          This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+        </p>
+      </section>
+    </div>
+  );
+}

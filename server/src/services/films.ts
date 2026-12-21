@@ -42,7 +42,7 @@ export class FilmService {
   detail(id: number, copies: CopyService): FilmDetail {
     const film = this.db
       .prepare(
-        `SELECT ${SUMMARY_COLUMNS}, f.original_title AS originalTitle, f.overview,
+        `SELECT ${SUMMARY_COLUMNS}, f.original_title AS originalTitle, f.overview, f.certification,
            f.backdrop_path AS backdropPath, f.trailer_youtube_key AS trailerYoutubeKey,
            f.tmdb_refreshed_at AS refreshedAt
          FROM films f WHERE f.id = ?`,
@@ -203,6 +203,7 @@ export class FilmService {
       overview: film.overview,
       runtimeMinutes: film.runtimeMinutes,
       rating: film.rating,
+      certification: film.certification,
       posterPath: film.posterPath,
       backdropPath: film.backdropPath,
       trailer: film.trailerYoutubeKey,
@@ -213,7 +214,7 @@ export class FilmService {
         .prepare(
           `UPDATE films SET tmdb_id = @tmdbId, title = @title, original_title = @originalTitle,
              sort_title = @sortTitle, release_year = @year, overview = @overview,
-             runtime_minutes = @runtimeMinutes, tmdb_rating = @rating, poster_path = @posterPath,
+             runtime_minutes = @runtimeMinutes, tmdb_rating = @rating, certification = @certification, poster_path = @posterPath,
              backdrop_path = @backdropPath, trailer_youtube_key = @trailer,
              tmdb_refreshed_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
              updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
@@ -225,9 +226,9 @@ export class FilmService {
         this.db
           .prepare(
             `INSERT INTO films (tmdb_id, title, original_title, sort_title, release_year, overview,
-               runtime_minutes, tmdb_rating, poster_path, backdrop_path, trailer_youtube_key, tmdb_refreshed_at)
+               runtime_minutes, tmdb_rating, poster_path, backdrop_path, trailer_youtube_key, certification, tmdb_refreshed_at)
              VALUES (@tmdbId, @title, @originalTitle, @sortTitle, @year, @overview, @runtimeMinutes,
-               @rating, @posterPath, @backdropPath, @trailer, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`,
+               @rating, @posterPath, @backdropPath, @trailer, @certification, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`,
           )
           .run(values).lastInsertRowid,
       );

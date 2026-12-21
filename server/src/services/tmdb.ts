@@ -64,6 +64,16 @@ const movieSchema = z.object({
       ),
     })
     .default({ translations: [] }),
+  release_dates: z
+    .object({
+      results: z.array(
+        z.object({
+          iso_3166_1: z.string(),
+          release_dates: z.array(z.object({ certification: nullableText })),
+        }),
+      ),
+    })
+    .default({ results: [] }),
 });
 type Movie = z.infer<typeof movieSchema>;
 
@@ -104,7 +114,7 @@ export class TmdbClient {
   async film(tmdbId: number, force = false): Promise<TmdbFilm> {
     const params = new URLSearchParams({
       language: 'fr-FR',
-      append_to_response: 'credits,videos,translations',
+      append_to_response: 'credits,videos,translations,release_dates',
       include_video_language: 'fr,en',
     });
     return toFilm(await this.get(movieSchema, `/movie/${tmdbId}?${params}`, 30 * DAY, force));
@@ -168,6 +178,10 @@ function toFilm(m: Movie): TmdbFilm {
     runtimeMinutes: m.runtime || null,
     // Sans vote, TMDB renvoie 0 : ce n'est pas une note.
     rating: m.vote_count ? (m.vote_average ?? null) : null,
+    certification:
+      m.release_dates.results
+        .find((r) => r.iso_3166_1 === 'FR')
+        ?.release_dates.find((r) => r.certification)?.certification ?? null,
     posterPath: m.poster_path,
     backdropPath: m.backdrop_path,
     trailerYoutubeKey: pickTrailer(m.videos.results),

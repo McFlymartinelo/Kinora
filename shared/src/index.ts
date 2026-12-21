@@ -37,14 +37,16 @@ export function isValidEan(code: string): boolean {
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const id = z.number().int().positive();
-const year = z.number().int().min(1880).max(2100);
+const between = (min: number, max: number, message: string) =>
+  z.number(message).int(message).min(min, message).max(max, message);
+const year = between(1880, 2100, 'Année attendue entre 1880 et 2100');
 
 export const manualFilmSchema = z.strictObject({
   title: text(300),
   originalTitle: text(300).nullish(),
   year: year.nullish(),
   overview: text(5000).nullish(),
-  runtimeMinutes: z.number().int().min(1).max(2000).nullish(),
+  runtimeMinutes: between(1, 2000, 'Durée attendue entre 1 et 2000 minutes').nullish(),
   directors: z.array(text(200)).max(10).optional(),
   genres: z.array(text(60)).max(10).optional(),
 });
@@ -89,6 +91,7 @@ export interface TmdbFilm {
   overview: string | null;
   runtimeMinutes: number | null;
   rating: number | null;
+  certification: string | null;
   posterPath: string | null;
   backdropPath: string | null;
   trailerYoutubeKey: string | null;
@@ -119,6 +122,8 @@ export interface Person {
 export interface FilmDetail extends FilmSummary {
   originalTitle: string | null;
   overview: string | null;
+  /** Âge conseillé en France, tel que fourni par TMDB : « 12 », « TP »… */
+  certification: string | null;
   backdropPath: string | null;
   trailerYoutubeKey: string | null;
   refreshedAt: string | null;
@@ -147,6 +152,9 @@ export const copyInputSchema = z.strictObject({
   edition: text(200).nullish(),
   region: text(50).nullish(),
   condition: conditionSchema.nullish(),
+  video: text(300).nullish(),
+  audioDetails: text(300).nullish(),
+  contents: text(300).nullish(),
   extras: text(5000).nullish(),
   notes: text(5000).nullish(),
   audio: languages.optional(),
@@ -171,6 +179,9 @@ export interface Copy {
   edition: string | null;
   region: string | null;
   condition: Condition | null;
+  video: string | null;
+  audioDetails: string | null;
+  contents: string | null;
   extras: string | null;
   notes: string | null;
   audio: string[];
@@ -201,3 +212,23 @@ export interface CopyList {
 
 export const IMAGE_SIZES = ['w92', 'w185', 'w342', 'w500', 'w780'] as const;
 export type ImageSize = (typeof IMAGE_SIZES)[number];
+
+// Erreurs de validation --------------------------------------------------------------
+
+export interface FieldIssue {
+  path: PropertyKey[];
+  message: string;
+}
+/**
+ * Déplie les erreurs d'union : au lieu d'un vague « entrée invalide » sur le film,
+ * garde les erreurs de la variante dont les champs correspondent à la saisie.
+ */
+export function fieldIssues(issues: readonly z.core.$ZodIssue[]): FieldIssue[] {
+  return issues.flatMap((issue) => {
+    const variant =
+      issue.code === 'invalid_union' &&
+      issue.errors.find((list) => !list.some((i) => i.code === 'unrecognized_keys' && i.path.length === 0));
+    if (!variant || variant.length === 0) return [{ path: issue.path, message: issue.message }];
+    return fieldIssues(variant).map((i) => ({ ...i, path: [...issue.path, ...i.path] }));
+  });
+}

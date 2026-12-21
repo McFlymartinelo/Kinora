@@ -18,6 +18,12 @@ npm run dev            # http://localhost:5173
 | `npm run typecheck` | vérification TypeScript |
 | `npm run build` | compilation de production |
 
+Pour essayer l'interface sans jeton TMDB, avec des films fictifs et une base jetable :
+
+```bash
+npm run build && npm run demo   # http://localhost:3000
+```
+
 `shared/` contient les types et schémas communs, `server/` l'API Express et SQLite, `web/` le front React.
 
 ### API

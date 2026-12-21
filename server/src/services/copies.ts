@@ -18,12 +18,15 @@ const COLUMNS = {
   edition: 'edition',
   region: 'region',
   condition: 'condition',
+  video: 'video',
+  audioDetails: 'audio_details',
+  contents: 'contents',
   extras: 'extras',
   notes: 'notes',
 } as const satisfies Partial<Record<keyof CopyInput, string>>;
 
 const SELECT = `SELECT c.id, c.title, c.format, c.is_steelbook AS isSteelbook, c.ean, c.edition, c.region,
-  c.condition, c.extras, c.notes, c.added_at AS addedAt, c.updated_at AS updatedAt FROM copies c`;
+  c.condition, c.video, c.audio_details AS audioDetails, c.contents, c.extras, c.notes, c.added_at AS addedAt, c.updated_at AS updatedAt FROM copies c`;
 
 export class CopyService {
   constructor(
