@@ -1,0 +1,36 @@
+name: kinora
+
+services:
+  kinora:
+    build: .
+    image: kinora
+    restart: unless-stopped
+    environment:
+      ACCESS_TEAM_DOMAIN: ${ACCESS_TEAM_DOMAIN:?à définir dans .env}
+      ACCESS_AUD: ${ACCESS_AUD:?à définir dans .env}
+      ACCESS_ALLOWED_EMAILS: ${ACCESS_ALLOWED_EMAILS:?à définir dans .env}
+    ports:
+      # Jamais exposé au réseau : le tunnel est la seule entrée.
+      - "127.0.0.1:${KINORA_PORT:-3000}:3000"
+    volumes:
+      - kinora-data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+
+  # Optionnel : docker compose --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      kinora:
+        condition: service_healthy
+
+volumes:
+  kinora-data:
