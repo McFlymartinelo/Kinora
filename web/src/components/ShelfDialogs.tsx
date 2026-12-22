@@ -2,7 +2,7 @@ import { MAX_CAPACITY, MAX_ROWS, type Shelf, shelfInputSchema } from '@kinora/sh
 import { type FormEvent, useState } from 'react';
 import { plural } from '../labels';
 import type { ShelfAction, useShelfAction } from '../shelves';
-import { type FieldErrors, focusFirstError, optional, TextField } from './fields';
+import { type FieldErrors, focusFirstError, issuesByField, optional, TextField } from './fields';
 import { Modal } from './Modal';
 import { ErrorMessage, primaryButton, secondaryButton } from './ui';
 
@@ -26,7 +26,7 @@ export function ShelfForm({ shelf, rooms, action, onClose }: DialogProps & { she
       rows: number(optional(data, 'rows')), capacity: number(optional(data, 'capacity')),
     });
     if (!result.success) {
-      const found = Object.fromEntries(result.error.issues.map((i) => [String(i.path[0]), i.message]).reverse());
+      const found = issuesByField(result.error.issues);
       setErrors(found);
       focusFirstError(event.currentTarget, found);
       return;

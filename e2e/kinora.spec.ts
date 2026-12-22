@@ -164,7 +164,7 @@ test('modifie une fiche manuelle, puis la relie à TMDB', async ({ page }) => {
 
 test('reste lisible sur un très petit écran', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  for (const url of ['/', '/films/1', '/exemplaires/1', '/etageres', '/etageres?boitier=1', '/etageres/3d', '/scanner', '/ajouter', '/ajouter/manuel', '/reglages', '/nulle-part']) {
+  for (const url of ['/', '/films/1', '/exemplaires/1', '/prets', '/envies', '/envies/ajouter', '/envies/1/achete', '/statistiques', '/etageres', '/etageres?boitier=1', '/etageres/3d', '/scanner', '/ajouter', '/ajouter/manuel', '/reglages', '/nulle-part']) {
     await page.goto(url);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.waitForLoadState('networkidle');

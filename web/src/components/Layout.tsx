@@ -1,13 +1,13 @@
 import { type ComponentType, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router';
-import { GridIcon, ScanIcon, SettingsIcon } from './icons';
+import { ChartIcon, GridIcon, HeartIcon, ScanIcon, SettingsIcon } from './icons';
 
 function Tab({ to, also, label, Icon }: { to: string; also?: string; label: string; Icon: ComponentType }) {
   const { pathname } = useLocation();
   const inside = also !== undefined && pathname.startsWith(also);
   return (
     <Link to={to} aria-current={pathname === to ? 'page' : inside ? 'true' : undefined}
-      className={`flex min-h-14 w-20 flex-col items-center justify-center gap-1 text-xs ${
+      className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs ${
         pathname === to || inside ? 'font-semibold text-accent' : 'font-medium text-muted'}`}>
       <Icon />
       {label}
@@ -36,7 +36,7 @@ function useScrollMemory() {
 export function Layout() {
   useScrollMemory();
   // Un formulaire occupe tout l'écran, comme dans la maquette.
-  const focused = /^\/(ajouter|scanner|exemplaires|films\/[^/]+\/)/.test(useLocation().pathname);
+  const focused = /^\/(ajouter|scanner|exemplaires|envies\/|films\/[^/]+\/)/.test(useLocation().pathname);
   return (
     <>
       <main className={`mx-auto max-w-5xl px-5 pt-[calc(1.75rem+env(safe-area-inset-top))] ${
@@ -46,12 +46,14 @@ export function Layout() {
       {!focused && (
         <nav aria-label="Navigation principale"
           className="fixed inset-x-0 bottom-0 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
-          <div className="mx-auto flex h-20 max-w-md items-center justify-around px-3">
+          <div className="mx-auto flex h-20 max-w-md items-center justify-around px-1">
             <Tab to="/" also="/etageres" label="Collection" Icon={GridIcon} />
+            <Tab to="/envies" label="Envies" Icon={HeartIcon} />
             <NavLink to="/scanner" aria-label="Ajouter un film"
-              className="-mt-8 grid size-15 place-items-center rounded-full border-4 border-bg bg-accent text-on-accent">
+              className="-mt-8 mx-1 grid shrink-0 size-15 place-items-center rounded-full border-4 border-bg bg-accent text-on-accent">
               <ScanIcon size={28} />
             </NavLink>
+            <Tab to="/statistiques" also="/prets" label="Stats" Icon={ChartIcon} />
             <Tab to="/reglages" label="Réglages" Icon={SettingsIcon} />
           </div>
         </nav>

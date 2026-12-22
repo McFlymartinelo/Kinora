@@ -14,7 +14,7 @@ export function CopyTile({ copy }: { copy: Copy }) {
   const film = copy.films[0];
   // Le titre vient de l'affiche ; ceci complète le nom lu par les lecteurs d'écran.
   const details = [
-    film?.year, FORMAT_LABELS[copy.format], copy.isSteelbook && 'Steelbook',
+    film?.year, FORMAT_LABELS[copy.format], copy.isSteelbook && 'Steelbook', copy.loan && `prêté à ${copy.loan.borrower}`,
     copy.films.length > 1 && `coffret de ${copy.films.length} films`,
   ].filter(Boolean).join(', ');
   return (
@@ -25,6 +25,7 @@ export function CopyTile({ copy }: { copy: Copy }) {
         <span aria-hidden="true" className="absolute top-2 right-2 flex flex-col items-end gap-1">
           <span className={`${badge} ${BADGES[copy.format]}`}>{FORMAT_SHORT[copy.format]}</span>
           {copy.isSteelbook && <span className={`${badge} bg-steelbook text-steelbook-on`}>Steel</span>}
+          {copy.loan && <span className={`${badge} bg-accent text-on-accent`}>Prêté</span>}
           {copy.films.length > 1 && <span className={`${badge} bg-bg text-text`}>{copy.films.length} films</span>}
         </span>
       </Link>

@@ -7,6 +7,7 @@ import { apiNotFound, errorHandler } from './errors.js';
 import { sameOriginWrites } from './middleware/auth.js';
 import { copyRoutes } from './routes/copies.js';
 import { eanRoutes } from './routes/ean.js';
+import { extraRoutes, transferRoutes } from './routes/extras.js';
 import { filmRoutes } from './routes/films.js';
 import { imageRoutes } from './routes/images.js';
 import { shelfRoutes } from './routes/shelves.js';
@@ -64,11 +65,12 @@ export function createApp({ db, services, webDir, auth }: AppDeps) {
   });
 
   const api = express.Router();
-  api.use(express.json({ limit: '1mb' }));
   api.use((_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
   });
+  api.use(transferRoutes(services));
+  api.use(express.json({ limit: '1mb' }));
   api.get('/me', (_req, res) => {
     res.json({ email: res.locals.email ?? null } satisfies Me);
   });
@@ -77,6 +79,7 @@ export function createApp({ db, services, webDir, auth }: AppDeps) {
   api.use('/copies', copyRoutes(services));
   api.use('/shelves', shelfRoutes(services));
   api.use('/ean', eanRoutes(services));
+  api.use(extraRoutes(services));
   api.use('/images', imageRoutes(services));
   api.use(apiNotFound);
   app.use('/api', api);

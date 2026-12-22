@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Format } from './index.js';
+import type { Format } from './core.js';
 
 export const MAX_ROWS = 12;
 export const MAX_CAPACITY = 100;

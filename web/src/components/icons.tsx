@@ -32,6 +32,8 @@ export const GridIcon = icon(
     <rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" />
   </>,
 );
+export const HeartIcon = icon(<path d="M12 20S4 15 4 9.3A4.3 4.3 0 0112 7a4.3 4.3 0 018 2.3C20 15 12 20 12 20z" />);
+export const ChartIcon = icon(<path d="M5 20v-7M12 20V4M19 20v-10" />);
 export const SettingsIcon = icon(
   <>
     <circle cx="12" cy="12" r="3" />

@@ -5,12 +5,12 @@ import { FORMAT_LABELS } from './labels';
 
 export const useShelves = () => useQuery({ queryKey: ['shelves'], queryFn: api.shelves });
 
-/** À appeler quand des exemplaires ou des films changent : tout ce qui les montre sera relu. */
-export function forgetCollection(client: QueryClient): Promise<void> {
+/** À appeler quand des exemplaires ou des films changent : tout ce qui les montre sera relu, tout de suite si la page reste ouverte. */
+export function forgetCollection(client: QueryClient, refetch = false): Promise<void> {
   // Oublié, et pas seulement périmé : rescanner un code ne doit pas suivre l'ancienne réponse.
   client.removeQueries({ queryKey: ['ean'] });
-  const keys = ['copies', 'copy', 'film', 'shelves'];
-  return client.invalidateQueries({ predicate: (q) => keys.includes(String(q.queryKey[0])), refetchType: 'none' });
+  const keys = ['copies', 'copy', 'film', 'shelves', 'loans', 'wishlist', 'stats'];
+  return client.invalidateQueries({ predicate: (q) => keys.includes(String(q.queryKey[0])), refetchType: refetch ? 'active' : 'none' });
 }
 
 export interface Spot {

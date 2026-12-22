@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { TmdbLogo } from '../components/icons';
+import { Transfer } from '../components/Transfer';
 import { PageTitle } from '../components/ui';
 
 export function Settings() {
@@ -14,6 +15,7 @@ export function Settings() {
           <a href="/cdn-cgi/access/logout" className="flex min-h-11 items-center font-semibold text-accent">Se déconnecter</a>
         </p>
       )}
+      <Transfer />
       <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
         <h2 className="font-display text-lg font-bold">À propos</h2>
         <p>Kinora, catalogue personnel de films physiques.</p>

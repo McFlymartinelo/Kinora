@@ -66,7 +66,7 @@ export function ErrorMessage({ error, children }: { error: unknown; children?: R
   const known = error instanceof ApiError ? error : null;
   return (
     <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-danger bg-surface p-4">
-      <p>{known?.message ?? 'Une erreur inattendue est survenue.'}</p>
+      <p className="whitespace-pre-line wrap-anywhere">{known?.message ?? 'Une erreur inattendue est survenue.'}</p>
       {known?.code === 'session' && (
         <button type="button" className={secondaryButton} onClick={() => window.location.assign(loginUrl())}>
           Se reconnecter

@@ -1,13 +1,15 @@
-import type { Copy, FilmDetail } from '@kinora/shared';
+import type { Copy, FilmDetail, Wish } from '@kinora/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api';
 import { EditIcon, PlayIcon } from '../components/icons';
+import { LoanPanel } from '../components/LoanPanel';
 import { Poster, tint } from '../components/Poster';
 import { BackLink, ErrorMessage, Loading, PageTitle, secondaryButton, textButton } from '../components/ui';
+import { WishForm } from '../components/WishForm';
 import { forgetCollection } from '../shelves';
-import { ageLabel, CONDITION_LABELS, duration, FORMAT_LABELS, languageName, REGIONS } from '../labels';
+import { ageLabel, CONDITION_LABELS, duration, FORMAT_LABELS, languageName, PRIORITY_LABELS, REGIONS } from '../labels';
 
 const card = 'rounded-2xl border border-line bg-surface p-4';
 const heading = 'font-display text-base font-bold';
@@ -88,6 +90,7 @@ function Sheet({ film }: { film: FilmDetail }) {
           <CopyCard key={copy.id} copy={copy} film={film}
             title={only ? 'Mon exemplaire' : `Exemplaire ${i + 1}`} />
         ))}
+        <Wishes film={film} />
         {film.cast.length > 0 && (
           <section className="flex flex-col gap-2.5">
             <h2 className={heading}>Casting</h2>
@@ -129,6 +132,33 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
       <dt className="mt-0.5 text-xs text-muted">{label}</dt>
       <dd className="font-display text-xl font-bold">{children}</dd>
     </div>
+  );
+}
+
+/** Films cherchés, y compris dans un meilleur format que celui possédé. */
+function Wishes({ film }: { film: FilmDetail }) {
+  const [form, setForm] = useState<Wish | 'new'>();
+  return (
+    <section aria-label="Mes envies" className="flex flex-col gap-2.5">
+      {film.wishes.map((w) => (
+        <div key={w.id} className={`${card} flex items-center justify-between gap-3`}>
+          <p className="min-w-0 text-sm wrap-anywhere">
+            <span className="block font-semibold">Dans mes envies</span>
+            <span className="text-muted">{w.format ? FORMAT_LABELS[w.format] : 'Tous formats'} · {PRIORITY_LABELS[w.priority]}</span>
+          </p>
+          <button type="button" aria-label="Modifier l'envie" className="min-h-11 font-semibold text-accent" onClick={() => setForm(w)}>Modifier</button>
+        </div>
+      ))}
+      {film.wishes.length === 0 && (
+        <button type="button" className={secondaryButton} onClick={() => setForm('new')}>
+          {film.copies.length ? 'Chercher une autre édition' : 'Ajouter à mes envies'}
+        </button>
+      )}
+      {form && (
+        <WishForm title={film.title} onClose={() => setForm(undefined)} {...(form === 'new' ? { film: { filmId: film.id } } : { wish: form })}
+          format={film.copies.some((c) => c.format === 'uhd4k') ? undefined : film.copies.length ? 'uhd4k' : undefined} />
+      )}
+    </section>
   );
 }
 
@@ -194,6 +224,7 @@ function CopyCard({ copy, film, title }: { copy: Copy; film: FilmDetail; title: 
           </ul>
         </div>
       )}
+      <LoanPanel copy={copy} title={copy.displayTitle} />
       {details.length > 0 && (
         <>
           <h3 className={`${heading} mt-1 border-t border-line pt-4`}>Détails du disque</h3>

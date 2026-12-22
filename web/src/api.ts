@@ -1,7 +1,8 @@
 import { apiErrorSchema } from '@kinora/shared';
 import type {
-  CollectionSummary, Copy, CopyInput, CopyList, CopyPatch, EanLookup, FilmDetail, FilmPatch, Move, ShelfInput, Shelves,
-  TmdbFilm, TmdbSearchResult,
+  CollectionSummary, Copy, CopyInput, CopyList, CopyPatch, EanLookup, FilmDetail, FilmPatch, ImportInput, ImportReport, LoanInput, Loans, Move,
+  ShelfInput, Shelves, Stats,
+  TmdbFilm, TmdbSearchResult, Wish, WishInput, WishPatch,
 } from '@kinora/shared';
 
 export class ApiError extends Error {
@@ -13,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+async function request(path: string, init?: RequestInit): Promise<Response> {
   let res: Response;
   try {
     // Session Access expirée : Cloudflare redirige vers sa page de connexion.
@@ -24,12 +25,17 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (res.type === 'opaqueredirect' || res.status === 401)
     throw new ApiError('session', 'Ta session a expiré.');
-  if (res.ok) return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+  if (res.ok) return res;
   const body = apiErrorSchema.safeParse(await res.json().catch(() => null));
   throw new ApiError(
     body.data?.error.code ?? 'internal',
     body.data?.error.message ?? `Erreur inattendue du serveur (${res.status})`,
   );
+}
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await request(path, init);
+  return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
 
 const send = <T>(method: string, path: string, body: unknown = {}) =>
@@ -56,6 +62,24 @@ export const api = {
   deleteShelf: (id: number) => call<Shelves>(`/shelves/${id}`, { method: 'DELETE' }),
   sortShelf: (id: number, addUnplaced: boolean) => send<Shelves>('POST', `/shelves/${id}/sort`, { addUnplaced }),
   moveCopy: (move: Move) => send<Shelves>('POST', '/shelves/move', move),
+  loans: () => call<Loans>('/loans'),
+  lend: (input: LoanInput) => send<Loans>('POST', '/loans', input),
+  returnLoan: (id: number, returnedOn: string) => send<Loans>('POST', `/loans/${id}/return`, { returnedOn }),
+  wishlist: () => call<Wish[]>('/wishlist'),
+  addWish: (input: WishInput) => send<Wish[]>('POST', '/wishlist', input),
+  updateWish: (id: number, patch: WishPatch) => send<Wish[]>('PUT', `/wishlist/${id}`, patch),
+  deleteWish: (id: number) => call<Wish[]>(`/wishlist/${id}`, { method: 'DELETE' }),
+  stats: () => call<Stats>('/stats'),
+  import: (input: ImportInput) => send<ImportReport>('POST', '/import', input),
+  /** Par fetch et non par un lien : une session expirée enregistrerait la page de connexion comme sauvegarde. */
+  download: async (kind: 'json' | 'csv') => {
+    const res = await request(`/export/${kind}`);
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(await res.blob());
+    link.download = /filename="?([^";]+)/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? `kinora.${kind}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  },
   ean: (ean: string) => call<EanLookup>(`/ean/${encodeURIComponent(ean)}`),
   searchTmdb: (q: string, signal: AbortSignal) =>
     call<{ results: TmdbSearchResult[] }>(`/tmdb/search?${new URLSearchParams({ q })}`, { signal }),

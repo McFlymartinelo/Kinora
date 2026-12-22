@@ -44,6 +44,17 @@ export function duration(minutes: number): string {
 export const ageLabel = (certification: string) =>
   /^\d+$/.test(certification) ? `-${certification}` : ['U', 'TP'].includes(certification) ? 'Tous publics' : certification;
 
+export const PRIORITY_LABELS: Record<number, string> = { 1: 'Très envie', 2: 'Envie', 3: 'Un jour, peut-être' };
+
+/** Date locale au format AAAA-MM-JJ. */
+export const today = () => new Date().toLocaleDateString('sv');
+const localDay = (day: string) => new Date(`${day}T00:00`);
+export const longDate = (day: string) => localDay(day).toLocaleDateString('fr-FR', { dateStyle: 'long' });
+export function daysSince(day: string, now = today()): string {
+  const days = Math.round((localDay(now).getTime() - localDay(day).getTime()) / 86_400_000);
+  return days <= 0 ? "aujourd'hui" : plural(days, 'jour');
+}
+
 export const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString('fr-FR')} ${n > 1 ? many : one}`;
 

@@ -11,12 +11,14 @@ interface FieldProps {
   multiline?: boolean;
   placeholder?: string;
   inputMode?: 'numeric';
+  type?: 'date';
+  max?: string;
   required?: boolean;
   /** Valeurs suggérées. */
   list?: string[];
   defaultValue?: string | number | null;
 }
-export function TextField({ name, label, errors, multiline, defaultValue, list, ...rest }: FieldProps) {
+export function TextField({ name, label, errors, multiline, defaultValue, list, type, max, ...rest }: FieldProps) {
   const id = useId();
   const error = errors[name];
   const props = {
@@ -29,7 +31,7 @@ export function TextField({ name, label, errors, multiline, defaultValue, list, 
   return (
     <div>
       <label htmlFor={id} className="mb-2 block text-sm text-muted">{label}</label>
-      {multiline ? <textarea {...props} rows={3} className={`${inputStyle} py-3`} /> : <input {...props} autoComplete="off" list={list && `${id}-list`} />}
+      {multiline ? <textarea {...props} rows={3} className={`${inputStyle} py-3`} /> : <input {...props} type={type} max={max} autoComplete="off" list={list && `${id}-list`} />}
       {list && <datalist id={`${id}-list`}>{list.map((v) => <option key={v} value={v} />)}</datalist>}
       {error && <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">{error}</p>}
     </div>
@@ -47,6 +49,9 @@ export function Select({ name, label, defaultValue, children }: {
     </div>
   );
 }
+
+export const issuesByField = (issues: { path: PropertyKey[]; message: string }[]): FieldErrors =>
+  Object.fromEntries(issues.map((i) => [String(i.path[0]), i.message]).reverse());
 
 export const optional = (data: FormData, name: string) => String(data.get(name) ?? '').trim() || null;
 

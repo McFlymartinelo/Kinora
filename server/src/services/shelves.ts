@@ -1,5 +1,5 @@
 import {
-  type Move, type Place, type Shelf, type ShelfCopy, type ShelfInput, type Shelves, suggestRow,
+  type Backup, type Move, type Place, type Shelf, type ShelfCopy, type ShelfInput, type Shelves, suggestRow,
 } from '@kinora/shared';
 import type { Db } from '../db/index.js';
 import { HttpError } from '../errors.js';
@@ -66,6 +66,17 @@ export class ShelfService {
       this.setRows(id, input);
       return id;
     })();
+  }
+
+  /** Étagère d'une sauvegarde : retrouvée par son nom, sinon créée. Renvoie ses rangées. */
+  importOne({ room, name, rows }: Backup['shelves'][number]): number[] {
+    const roomId = this.room(room);
+    const known = this.db.prepare('SELECT id FROM shelves WHERE room_id = ? AND fold(name) = fold(?)').pluck().get(roomId, name);
+    const id = known ?? this.db.prepare('INSERT INTO shelves (room_id, name) VALUES (?, ?)').run(roomId, name).lastInsertRowid;
+    const insert = this.db.prepare('INSERT INTO shelf_rows (shelf_id, position, capacity) VALUES (?, ?, ?)');
+    const count = this.db.prepare('SELECT count(*) FROM shelf_rows WHERE shelf_id = ?').pluck().get(id) as number;
+    for (let i = count; i < rows.length; i++) insert.run(id, i, rows[i]);
+    return this.db.prepare('SELECT id FROM shelf_rows WHERE shelf_id = ? ORDER BY position').pluck().all(id) as number[];
   }
 
   /** Une rangée supprimée rend ses boîtiers à la pile « à ranger ». */

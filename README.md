@@ -37,6 +37,11 @@ Toutes les routes sont sous `/api`. Les erreurs ont la forme `{ "error": { "code
 | `POST /shelves`, `PUT\|DELETE /shelves/:id` | décrire un meuble ; les boîtiers ne sont jamais supprimés |
 | `POST /shelves/move` | déplacer un boîtier (`copyId`, `rowId` ou `null`, `index`) |
 | `POST /shelves/:id/sort` | trier de A à Z (`addUnplaced` ajoute la pile « à ranger ») |
+| `GET /loans`, `POST /loans`, `POST /loans/:id/return` | prêts en cours et historique |
+| `GET\|POST /wishlist`, `PUT\|DELETE /wishlist/:id` | envies ; ajouter un exemplaire du bon format retire l'envie |
+| `GET /stats` | chiffres de la collection |
+| `GET /export/json`, `GET /export/csv` | sauvegarde complète, ou tableau d'une ligne par boîtier |
+| `POST /import` | `content`, `mode` (`add` ou `replace`), `dryRun` pour vérifier sans rien écrire |
 | `GET /ean/:ean` | ce que l'on sait d'un code-barres |
 | `GET /tmdb/search?q=&year=` | recherche de films |
 | `GET /tmdb/movies/:id` | fiche TMDB à valider avant l'ajout |
@@ -115,5 +120,14 @@ La base est dans le volume `kinora-data`, avec les affiches (retéléchargeables
 docker compose exec kinora node -e "require('better-sqlite3')('/data/kinora.db').backup('/data/sauvegarde.db')"
 docker compose cp kinora:/data/sauvegarde.db ./kinora-sauvegarde.db
 ```
+
+Dans Réglages, « Exporter en JSON » télécharge toute la collection : exemplaires, étagères, prêts, envies
+et codes-barres. Les affiches et les fiches TMDB n'y sont pas ; elles sont retéléchargées après un import.
+« Tout remplacer » garde d'abord une copie de la base dans `/data/sauvegardes` (les trois dernières).
+
+Pour importer une liste existante, un CSV avec une colonne « Titre » suffit. Colonnes reconnues : celles de
+l'export CSV. Séparateur `;`, `,` ou tabulation ; films d'un coffret séparés par `|`. L'export CSV ne contient
+ni les envies, ni l'historique des prêts, et l'import CSV ignore la colonne « Rangement » : pour une sauvegarde,
+utilise le JSON.
 
 `docker compose down` conserve les données ; `docker compose down -v` les **supprime**.

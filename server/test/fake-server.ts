@@ -40,6 +40,11 @@ services.shelves.sort(salon, true);
 for (const copy of services.shelves.all().shelves[0]!.rows[2]!.copies.slice(-2))
   services.shelves.move({ copyId: copy.id, rowId: null, index: 0 });
 
+const [, , , cendres] = services.copies.everything();
+services.loans.create({ copyId: cendres!.id, borrower: 'Alex', loanedOn: '2025-11-02' });
+await services.wishlist.create({ film: { filmId: cendres!.films[0]!.id }, format: 'uhd4k', priority: 1, notes: 'Édition limitée' });
+await services.wishlist.create({ film: { manual: { title: 'La Dune blanche', year: 1987 } }, format: null, priority: 3 });
+
 const port = Number(process.env.PORT ?? 3000);
 createApp({ db, services, webDir: path.resolve(import.meta.dirname, '../../web/dist'), auth: null }).listen(
   port,

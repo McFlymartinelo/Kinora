@@ -84,6 +84,9 @@ export function Collection() {
           <p className="mt-1 text-sm text-muted">
             {plural(summary.data.total, 'exemplaire')}
             {summary.data.uhd4k > 0 && ` · ${summary.data.uhd4k} en 4K UHD`}
+            {summary.data.loaned > 0 && (
+              <> · <Link to="/prets" className="font-semibold text-accent underline">{plural(summary.data.loaned, 'prêté')}</Link></>
+            )}
           </p>
         )}
       </div>

@@ -15,9 +15,12 @@ import { EditFilm } from './pages/EditFilm';
 import { Film } from './pages/Film';
 import { LinkFilm } from './pages/LinkFilm';
 import { Scanner } from './pages/Scanner';
+import { Loans } from './pages/Loans';
 import { Settings } from './pages/Settings';
 import { Shelves } from './pages/Shelves';
 import { Shelves3D } from './pages/Shelves3D';
+import { StatsPage } from './pages/Stats';
+import { AddWish, WishFound, Wishlist } from './pages/Wishlist';
 
 z.config(z.locales.fr());
 
@@ -50,6 +53,11 @@ export function App() {
           <Route path="films/:id/modifier" element={<EditFilm />} />
           <Route path="films/:id/relier" element={<LinkFilm />} />
           <Route path="exemplaires/:id" element={<EditCopy />} />
+          <Route path="prets" element={<Loans />} />
+          <Route path="envies" element={<Wishlist />} />
+          <Route path="envies/ajouter" element={<AddWish />} />
+          <Route path="envies/:id/achete" element={<WishFound />} />
+          <Route path="statistiques" element={<StatsPage />} />
           <Route path="reglages" element={<Settings />} />
           <Route path="*" element={
             <div className="mx-auto flex max-w-sm flex-col gap-5">
