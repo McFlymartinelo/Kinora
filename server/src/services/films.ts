@@ -1,12 +1,13 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import type {
-  FilmDetail, FilmPatch, FilmRef, FilmSummary, ManualFilm, Person, TmdbFilm,
+  Backup, FilmDetail, FilmPatch, FilmRef, FilmSummary, ManualFilm, Person, TmdbFilm,
 } from '@kinora/shared';
 import type { Db } from '../db/index.js';
 import { HttpError } from '../errors.js';
 import { sortTitle } from '../text.js';
 import type { CopyService } from './copies.js';
 import type { TmdbClient } from './tmdb.js';
+import type { WishlistService } from './wishlist.js';
 
 export const SUMMARY_COLUMNS = `f.id, f.tmdb_id AS tmdbId, f.title, f.release_year AS year,
   f.runtime_minutes AS runtimeMinutes, f.tmdb_rating AS rating, f.poster_path AS posterPath`;
@@ -15,6 +16,8 @@ export const SUMMARY_COLUMNS = `f.id, f.tmdb_id AS tmdbId, f.title, f.release_ye
 export type LoadedRef = { filmId: number } | { tmdb: TmdbFilm } | { manual: ManualFilm };
 
 export class FilmService {
+  private refreshing = false;
+
   constructor(
     private readonly db: Db,
     private readonly tmdb: TmdbClient,
@@ -39,15 +42,33 @@ export class FilmService {
     return ref.filmId;
   }
 
-  detail(id: number, copies: CopyService): FilmDetail {
+  /** Film d'une sauvegarde : retrouvé s'il existait avant l'import (`newest`), sinon créé avec le peu que contient le fichier. */
+  importOne(film: Backup['films'][number], newest: number): number {
+    if (film.tmdbId)
+      return (
+        this.idByTmdb(film.tmdbId) ??
+        Number(
+          this.db
+            .prepare('INSERT INTO films (tmdb_id, title, sort_title, release_year) VALUES (?, ?, ?, ?)')
+            .run(film.tmdbId, film.title, sortTitle(film.title), film.year ?? null).lastInsertRowid,
+        )
+      );
+    const known = this.db
+      .prepare('SELECT id FROM films WHERE fold(title) = fold(?) AND release_year IS ? AND id <= ? ORDER BY tmdb_id IS NULL DESC LIMIT 1')
+      .pluck()
+      .get(film.title, film.year ?? null, newest) as number | undefined;
+    return known ?? this.createManual(film);
+  }
+
+  detail(id: number, copies: CopyService, wishlist: WishlistService): FilmDetail {
     const film = this.db
       .prepare(
-        `SELECT ${SUMMARY_COLUMNS}, f.original_title AS originalTitle, f.overview,
+        `SELECT ${SUMMARY_COLUMNS}, f.original_title AS originalTitle, f.overview, f.certification,
            f.backdrop_path AS backdropPath, f.trailer_youtube_key AS trailerYoutubeKey,
            f.tmdb_refreshed_at AS refreshedAt
          FROM films f WHERE f.id = ?`,
       )
-      .get(id) as Omit<FilmDetail, 'genres' | 'directors' | 'cast' | 'copies' | 'sameDirector'> | undefined;
+      .get(id) as Omit<FilmDetail, 'genres' | 'directors' | 'cast' | 'copies' | 'wishes' | 'sameDirector'> | undefined;
     if (!film) throw notFound();
     const credits = (role: 'director' | 'cast') =>
       this.db
@@ -68,6 +89,7 @@ export class FilmService {
       directors: credits('director').map(({ character: _, ...p }) => p),
       cast: credits('cast'),
       copies: copies.byFilm(id),
+      wishes: wishlist.all(id),
       sameDirector: this.db
         .prepare(
           `SELECT ${SUMMARY_COLUMNS} FROM films f
@@ -121,16 +143,40 @@ export class FilmService {
     this.db.transaction(() => {
       this.assertExists(id);
       const owner = this.idByTmdb(film.tmdbId);
-      if (owner && owner !== id)
+      if (owner && owner !== id && !this.absorb(owner, id))
         throw new HttpError(409, 'duplicate_film', 'Ce film TMDB existe déjà dans Kinora');
       this.saveTmdb(film, id);
       this.removeUnused();
     })();
   }
 
+  /** Remplace un film gardé seulement pour son code-barres. Refuse s'il sert ailleurs. */
+  private absorb(old: number, id: number): boolean {
+    const used = this.db
+      .prepare(
+        `SELECT EXISTS (SELECT 1 FROM copy_films WHERE film_id = @old)
+             OR EXISTS (SELECT 1 FROM wishlist WHERE film_id = @old)`,
+      )
+      .pluck()
+      .get({ old });
+    if (used) return false;
+    this.db.prepare('UPDATE OR IGNORE ean_mapping_films SET film_id = ? WHERE film_id = ?').run(id, old);
+    this.db.prepare('DELETE FROM films WHERE id = ?').run(old);
+    return true;
+  }
+
   /** Rafraîchit les fiches les plus anciennes ; s'arrête à la première panne. */
   async refreshStale(olderThanDays = 30, max = 50): Promise<number> {
-    if (!this.tmdb.configured) return 0;
+    if (!this.tmdb.configured || this.refreshing) return 0;
+    this.refreshing = true;
+    try {
+      return await this.refreshOldest(olderThanDays, max);
+    } finally {
+      this.refreshing = false;
+    }
+  }
+
+  private async refreshOldest(olderThanDays: number, max: number): Promise<number> {
     const ids = this.db
       .prepare(
         `SELECT id FROM films WHERE tmdb_id IS NOT NULL
@@ -203,6 +249,7 @@ export class FilmService {
       overview: film.overview,
       runtimeMinutes: film.runtimeMinutes,
       rating: film.rating,
+      certification: film.certification,
       posterPath: film.posterPath,
       backdropPath: film.backdropPath,
       trailer: film.trailerYoutubeKey,
@@ -213,7 +260,7 @@ export class FilmService {
         .prepare(
           `UPDATE films SET tmdb_id = @tmdbId, title = @title, original_title = @originalTitle,
              sort_title = @sortTitle, release_year = @year, overview = @overview,
-             runtime_minutes = @runtimeMinutes, tmdb_rating = @rating, poster_path = @posterPath,
+             runtime_minutes = @runtimeMinutes, tmdb_rating = @rating, certification = @certification, poster_path = @posterPath,
              backdrop_path = @backdropPath, trailer_youtube_key = @trailer,
              tmdb_refreshed_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
              updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
@@ -225,9 +272,9 @@ export class FilmService {
         this.db
           .prepare(
             `INSERT INTO films (tmdb_id, title, original_title, sort_title, release_year, overview,
-               runtime_minutes, tmdb_rating, poster_path, backdrop_path, trailer_youtube_key, tmdb_refreshed_at)
+               runtime_minutes, tmdb_rating, poster_path, backdrop_path, trailer_youtube_key, certification, tmdb_refreshed_at)
              VALUES (@tmdbId, @title, @originalTitle, @sortTitle, @year, @overview, @runtimeMinutes,
-               @rating, @posterPath, @backdropPath, @trailer, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`,
+               @rating, @posterPath, @backdropPath, @trailer, @certification, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`,
           )
           .run(values).lastInsertRowid,
       );

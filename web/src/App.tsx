@@ -1,49 +1,72 @@
-import { healthSchema, meSchema } from '@kinora/shared';
-import { useEffect, useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link, Route, Routes } from 'react-router';
+import { z } from 'zod';
+import { ApiError } from './api';
+import { Layout } from './components/Layout';
+import { PageTitle, secondaryButton } from './components/ui';
+import { AddByCode } from './pages/AddByCode';
+import { AddManual } from './pages/AddManual';
+import { AddSearch } from './pages/AddSearch';
+import { AddTmdb } from './pages/AddTmdb';
+import { Collection } from './pages/Collection';
+import { EditCopy } from './pages/EditCopy';
+import { EditFilm } from './pages/EditFilm';
+import { Film } from './pages/Film';
+import { LinkFilm } from './pages/LinkFilm';
+import { Scanner } from './pages/Scanner';
+import { Loans } from './pages/Loans';
+import { Settings } from './pages/Settings';
+import { Shelves } from './pages/Shelves';
+import { Shelves3D } from './pages/Shelves3D';
+import { StatsPage } from './pages/Stats';
+import { AddWish, WishFound, Wishlist } from './pages/Wishlist';
 
-type State =
-  | { kind: 'loading' }
-  | { kind: 'error' }
-  | { kind: 'ready'; email: string | null; schemaVersion: number };
+z.config(z.locales.fr());
 
-async function getJson(url: string): Promise<unknown> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url} : ${res.status}`);
-  return res.json();
-}
+const createClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 60_000,
+        // Une réponse claire du serveur ne changera pas en réessayant aussitôt.
+        retry: (count, err) => count < 2 && err instanceof ApiError && err.code === 'offline',
+      },
+    },
+  });
 
-/** Page d'état provisoire : l'interface suivra la maquette. */
 export function App() {
-  const [state, setState] = useState<State>({ kind: 'loading' });
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([getJson('/api/health'), getJson('/api/me')])
-      .then(([health, me]) => {
-        if (!active) return;
-        setState({
-          kind: 'ready',
-          email: meSchema.parse(me).email,
-          schemaVersion: healthSchema.parse(health).schemaVersion,
-        });
-      })
-      .catch(() => active && setState({ kind: 'error' }));
-    return () => {
-      active = false;
-    };
-  }, []);
-
+  const [client] = useState(createClient);
   return (
-    <main className="grid min-h-dvh place-content-center gap-2 bg-neutral-950 p-6 text-center text-neutral-100">
-      <h1 className="text-3xl font-semibold">Kinora</h1>
-      <p role="status" className="text-neutral-300">
-        {state.kind === 'loading' && 'Connexion au serveur…'}
-        {state.kind === 'error' && 'Serveur injoignable ou session expirée. Recharge la page.'}
-        {state.kind === 'ready' &&
-          `Serveur opérationnel, base en version ${state.schemaVersion}, ${
-            state.email ? `connecté : ${state.email}` : 'authentification désactivée'
-          }.`}
-      </p>
-    </main>
+    <QueryClientProvider client={client}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Collection />} />
+          <Route path="etageres" element={<Shelves />} />
+          <Route path="etageres/3d" element={<Shelves3D />} />
+          <Route path="scanner" element={<Scanner />} />
+          <Route path="ajouter" element={<AddSearch />} />
+          <Route path="ajouter/tmdb/:tmdbId" element={<AddTmdb />} />
+          <Route path="ajouter/code/:ean" element={<AddByCode />} />
+          <Route path="ajouter/manuel" element={<AddManual />} />
+          <Route path="films/:id" element={<Film />} />
+          <Route path="films/:id/modifier" element={<EditFilm />} />
+          <Route path="films/:id/relier" element={<LinkFilm />} />
+          <Route path="exemplaires/:id" element={<EditCopy />} />
+          <Route path="prets" element={<Loans />} />
+          <Route path="envies" element={<Wishlist />} />
+          <Route path="envies/ajouter" element={<AddWish />} />
+          <Route path="envies/:id/achete" element={<WishFound />} />
+          <Route path="statistiques" element={<StatsPage />} />
+          <Route path="reglages" element={<Settings />} />
+          <Route path="*" element={
+            <div className="mx-auto flex max-w-sm flex-col gap-5">
+              <PageTitle>Page introuvable</PageTitle>
+              <Link to="/" className={secondaryButton}>Voir ma collection</Link>
+            </div>
+          } />
+        </Route>
+      </Routes>
+    </QueryClientProvider>
   );
 }

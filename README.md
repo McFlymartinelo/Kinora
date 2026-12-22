@@ -17,6 +17,13 @@ npm run dev            # http://localhost:5173
 | `npm test` | tests du serveur et du front |
 | `npm run typecheck` | vérification TypeScript |
 | `npm run build` | compilation de production |
+| `npm run e2e` | parcours dans Chromium, après `npm run build` (une fois : `npx playwright install chromium`) |
+
+Pour essayer l'interface sans jeton TMDB, avec des films fictifs et une base jetable :
+
+```bash
+npm run build && npm run demo   # http://localhost:3000
+```
 
 `shared/` contient les types et schémas communs, `server/` l'API Express et SQLite, `web/` le front React.
 
@@ -26,9 +33,20 @@ Toutes les routes sont sous `/api`. Les erreurs ont la forme `{ "error": { "code
 
 | Route | Rôle |
 |---|---|
+| `GET /shelves` | étagères, rangées et boîtiers, plus la pile « à ranger » |
+| `POST /shelves`, `PUT\|DELETE /shelves/:id` | décrire un meuble ; les boîtiers ne sont jamais supprimés |
+| `POST /shelves/move` | déplacer un boîtier (`copyId`, `rowId` ou `null`, `index`) |
+| `POST /shelves/:id/sort` | trier de A à Z (`addUnplaced` ajoute la pile « à ranger ») |
+| `GET /loans`, `POST /loans`, `POST /loans/:id/return` | prêts en cours et historique |
+| `GET\|POST /wishlist`, `PUT\|DELETE /wishlist/:id` | envies ; ajouter un exemplaire du bon format retire l'envie |
+| `GET /stats` | chiffres de la collection |
+| `GET /export/json`, `GET /export/csv` | sauvegarde complète, ou tableau d'une ligne par boîtier |
+| `POST /import` | `content`, `mode` (`add` ou `replace`), `dryRun` pour vérifier sans rien écrire |
+| `GET /ean/:ean` | ce que l'on sait d'un code-barres |
 | `GET /tmdb/search?q=&year=` | recherche de films |
 | `GET /tmdb/movies/:id` | fiche TMDB à valider avant l'ajout |
 | `GET /copies` | liste : `q`, `format`, `steelbook`, `genre`, `sort`, `order`, `limit`, `offset` |
+| `GET /copies/summary` | totaux et genres de la collection |
 | `POST /copies` | ajout ; `films` accepte `{ tmdbId }`, `{ filmId }` ou `{ manual: { title, … } }` |
 | `GET`, `PATCH`, `DELETE /copies/:id` | exemplaire |
 | `GET /films/:id` | fiche film, exemplaires, films du même réalisateur |
@@ -78,6 +96,22 @@ docker compose ps      # kinora doit être « healthy »
 Le port n'écoute que sur `127.0.0.1`. Ouvrir directement `http://localhost:3000` affiche une erreur 401 :
 c'est normal, la connexion passe par Cloudflare.
 
+### Codes-barres
+
+Le scan demande une adresse `https` et l'autorisation d'utiliser la caméra. La lecture se fait sur le
+téléphone, avec [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) ; aucune image n'est envoyée.
+
+Le serveur cherche ensuite le code dans l'ordre : les boîtiers déjà validés dans Kinora, puis UPCitemdb
+(offre gratuite sans clé : 100 recherches par jour). Le titre obtenu est cherché sur TMDB, et rien n'est
+ajouté sans ta validation. Si le code est inconnu, cherche le titre : Kinora retient ton choix.
+
+### Installer sur le téléphone
+
+Ouvre `https://kinora.martylab.fr`, puis « Installer l'application » (Android) ou Partager →
+« Sur l'écran d'accueil » (iOS). Si l'icône n'apparaît pas, Access bloque sans doute son
+téléchargement : ajoute une application Access avec une règle « Bypass » limitée à `/icons/*` et
+`/manifest.webmanifest`. Ces fichiers ne contiennent rien de personnel.
+
 ### Sauvegarde
 
 La base est dans le volume `kinora-data`, avec les affiches (retéléchargeables). Copie cohérente, même application allumée :
@@ -86,5 +120,14 @@ La base est dans le volume `kinora-data`, avec les affiches (retéléchargeables
 docker compose exec kinora node -e "require('better-sqlite3')('/data/kinora.db').backup('/data/sauvegarde.db')"
 docker compose cp kinora:/data/sauvegarde.db ./kinora-sauvegarde.db
 ```
+
+Dans Réglages, « Exporter en JSON » télécharge toute la collection : exemplaires, étagères, prêts, envies
+et codes-barres. Les affiches et les fiches TMDB n'y sont pas ; elles sont retéléchargées après un import.
+« Tout remplacer » garde d'abord une copie de la base dans `/data/sauvegardes` (les trois dernières).
+
+Pour importer une liste existante, un CSV avec une colonne « Titre » suffit. Colonnes reconnues : celles de
+l'export CSV. Séparateur `;`, `,` ou tabulation ; films d'un coffret séparés par `|`. L'export CSV ne contient
+ni les envies, ni l'historique des prêts, et l'import CSV ignore la colonne « Rangement » : pour une sauvegarde,
+utilise le JSON.
 
 `docker compose down` conserve les données ; `docker compose down -v` les **supprime**.

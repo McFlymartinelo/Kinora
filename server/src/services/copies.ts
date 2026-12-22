@@ -1,12 +1,16 @@
 import type {
-  Copy, CopyInput, CopyList, CopyListQuery, CopyPatch, FilmSummary,
+  CollectionSummary, Copy, CopyFields, CopyInput, CopyList, CopyListQuery, CopyPatch, FilmSummary,
 } from '@kinora/shared';
 import type { Db } from '../db/index.js';
 import { HttpError } from '../errors.js';
 import { fold } from '../text.js';
+import type { EanService } from './ean.js';
+import type { LoanService } from './loans.js';
 import { SUMMARY_COLUMNS, type FilmService, type LoadedRef } from './films.js';
+import type { ShelfService } from './shelves.js';
+import type { WishlistService } from './wishlist.js';
 
-type CopyRow = Omit<Copy, 'films' | 'displayTitle' | 'isSteelbook' | 'audio' | 'subtitles'> & {
+type CopyRow = Omit<Copy, 'films' | 'displayTitle' | 'isSteelbook' | 'audio' | 'subtitles' | 'place' | 'loan'> & {
   isSteelbook: 0 | 1;
 };
 
@@ -18,17 +22,24 @@ const COLUMNS = {
   edition: 'edition',
   region: 'region',
   condition: 'condition',
+  video: 'video',
+  audioDetails: 'audio_details',
+  contents: 'contents',
   extras: 'extras',
   notes: 'notes',
 } as const satisfies Partial<Record<keyof CopyInput, string>>;
 
 const SELECT = `SELECT c.id, c.title, c.format, c.is_steelbook AS isSteelbook, c.ean, c.edition, c.region,
-  c.condition, c.extras, c.notes, c.added_at AS addedAt, c.updated_at AS updatedAt FROM copies c`;
+  c.condition, c.video, c.audio_details AS audioDetails, c.contents, c.extras, c.notes, c.added_at AS addedAt, c.updated_at AS updatedAt FROM copies c`;
 
 export class CopyService {
   constructor(
     private readonly db: Db,
     private readonly films: FilmService,
+    private readonly eans: EanService,
+    private readonly shelves: ShelfService,
+    private readonly loans: LoanService,
+    private readonly wishlist: WishlistService,
   ) {}
 
   async create(input: CopyInput): Promise<Copy> {
@@ -38,7 +49,8 @@ export class CopyService {
         this.db.prepare('INSERT INTO copies (format) VALUES (?)').run(input.format).lastInsertRowid,
       );
       this.write(id, input, refs);
-      return this.get(id);
+      this.wishlist.fulfil(id);
+      return this.remembered(id);
     })();
   }
 
@@ -48,22 +60,45 @@ export class CopyService {
     return this.db.transaction(() => {
       this.get(id); // a pu être supprimé pendant l'appel réseau
       this.write(id, patch, refs);
+      const copy = this.remembered(id);
       this.films.removeUnused();
-      return this.get(id);
+      return copy;
     })();
   }
 
   remove(id: number): void {
     this.db.transaction(() => {
-      if (this.db.prepare('DELETE FROM copies WHERE id = ?').run(id).changes === 0) throw notFound();
+      const { place } = this.get(id);
+      this.db.prepare('DELETE FROM copies WHERE id = ?').run(id);
+      if (place) this.shelves.closeGaps(place.rowId);
       this.films.removeUnused();
     })();
+  }
+
+  /** Import d'une sauvegarde : ni réseau, ni rangement automatique. À appeler dans une transaction. */
+  importOne(fields: CopyFields, filmIds: number[], addedAt?: string): number {
+    const id = Number(this.db.prepare('INSERT INTO copies (format) VALUES (?)').run(fields.format).lastInsertRowid);
+    this.write(id, fields, filmIds.map((filmId) => ({ filmId })));
+    if (addedAt) this.db.prepare('UPDATE copies SET added_at = ? WHERE id = ?').run(addedAt, id);
+    this.remembered(id);
+    return id;
+  }
+
+  /** Toute la collection, dans l'ordre d'ajout. */
+  everything(): Copy[] {
+    return this.hydrate(this.db.prepare(`${SELECT} ORDER BY c.added_at, c.id`).all() as CopyRow[]);
   }
 
   get(id: number): Copy {
     const row = this.db.prepare(`${SELECT} WHERE c.id = ?`).get(id) as CopyRow | undefined;
     if (!row) throw notFound();
     return this.hydrate([row])[0]!;
+  }
+
+  private remembered(id: number): Copy {
+    const copy = this.get(id);
+    this.eans.remember(copy);
+    return copy;
   }
 
   byFilm(filmId: number): Copy[] {
@@ -124,6 +159,20 @@ export class CopyService {
     return { items: this.hydrate(rows), total };
   }
 
+  summary(): CollectionSummary {
+    const counts = this.db
+      .prepare("SELECT count(*) AS total, count(*) FILTER (WHERE format = 'uhd4k') AS uhd4k, (SELECT count(*) FROM loans WHERE returned_on IS NULL) AS loaned FROM copies")
+      .get() as { total: number; uhd4k: number; loaned: number };
+    const genres = this.db
+      .prepare(
+        `SELECT g.id, g.name, count(DISTINCT cf.copy_id) AS count
+         FROM genres g JOIN film_genres fg ON fg.genre_id = g.id JOIN copy_films cf ON cf.film_id = fg.film_id
+         GROUP BY g.id ORDER BY fold(g.name)`,
+      )
+      .all() as CollectionSummary['genres'];
+    return { ...counts, genres };
+  }
+
   private write(id: number, input: CopyPatch, refs?: LoadedRef[]): void {
     const sets = ["updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')"];
     const values: (string | number | null)[] = [];
@@ -147,6 +196,7 @@ export class CopyService {
       const insert = this.db.prepare('INSERT INTO copy_films (copy_id, film_id, position) VALUES (?, ?, ?)');
       [...filmIds].forEach((filmId, i) => insert.run(id, filmId, i));
     }
+    if (input.row !== undefined) this.shelves.place(id, input.row);
   }
 
   private hydrate(rows: CopyRow[]): Copy[] {
@@ -170,6 +220,8 @@ export class CopyService {
         .all(ids) as { copyId: number; kind: string; language: string }[],
       (l) => l.copyId,
     );
+    const places = this.shelves.places(ids);
+    const loans = this.loans.openFor(ids);
     return rows.map((row) => {
       const copyFilms = (films.get(row.id) ?? []).map(({ copyId: _, ...f }) => f);
       const spoken = (kind: string) =>
@@ -181,6 +233,8 @@ export class CopyService {
         displayTitle: row.title ?? copyFilms[0]?.title ?? 'Sans titre',
         audio: spoken('audio'),
         subtitles: spoken('subtitle'),
+        place: places.get(row.id) ?? null,
+        loan: loans.get(row.id) ?? null,
       };
     });
   }

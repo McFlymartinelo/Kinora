@@ -3,8 +3,14 @@ import type { Config } from '../config.js';
 import type { Db } from '../db/index.js';
 import { ApiCache } from './cache.js';
 import { CopyService } from './copies.js';
+import { EanService, UpcItemDb } from './ean.js';
 import { FilmService } from './films.js';
 import { ImageStore } from './images.js';
+import { LoanService } from './loans.js';
+import { ShelfService } from './shelves.js';
+import { StatsService } from './stats.js';
+import { TransferService } from './transfer.js';
+import { WishlistService } from './wishlist.js';
 import { type FetchFn, TmdbClient } from './tmdb.js';
 
 export function createServices(
@@ -15,9 +21,15 @@ export function createServices(
   const cache = new ApiCache(db);
   const tmdb = new TmdbClient(db, cache, config.TMDB_TOKEN, fetchFn);
   const films = new FilmService(db, tmdb);
-  const copies = new CopyService(db, films);
+  const eans = new EanService(db, new UpcItemDb(db, cache, fetchFn), tmdb);
+  const shelves = new ShelfService(db);
+  const loans = new LoanService(db);
+  const wishlist = new WishlistService(db, films);
+  const copies = new CopyService(db, films, eans, shelves, loans, wishlist);
   const images = new ImageStore(path.join(config.DATA_DIR, 'images'), fetchFn);
-  return { cache, tmdb, films, copies, images };
+  const stats = new StatsService(db);
+  const transfer = new TransferService(db, config.DATA_DIR, films, copies, shelves);
+  return { loans, wishlist, stats, transfer, cache, tmdb, films, eans, shelves, copies, images };
 }
 export type Services = ReturnType<typeof createServices>;
 

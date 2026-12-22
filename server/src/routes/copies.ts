@@ -8,6 +8,9 @@ export function copyRoutes({ copies }: Services): Router {
   router.get('/', (req, res) => {
     res.json(copies.list(parse(copyListQuerySchema, req.query)));
   });
+  router.get('/summary', (_req, res) => {
+    res.json(copies.summary());
+  });
   router.post('/', async (req, res) => {
     res.status(201).json(await copies.create(parse(copyInputSchema, req.body)));
   });

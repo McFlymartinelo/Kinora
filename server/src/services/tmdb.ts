@@ -64,6 +64,16 @@ const movieSchema = z.object({
       ),
     })
     .default({ translations: [] }),
+  release_dates: z
+    .object({
+      results: z.array(
+        z.object({
+          iso_3166_1: z.string(),
+          release_dates: z.array(z.object({ certification: nullableText })),
+        }),
+      ),
+    })
+    .default({ results: [] }),
 });
 type Movie = z.infer<typeof movieSchema>;
 
@@ -89,7 +99,10 @@ export class TmdbClient {
     const params = new URLSearchParams({ query: q, language: 'fr-FR', include_adult: 'false' });
     if (year) params.set('year', String(year));
     const { results } = await this.get(searchSchema, `/search/movie?${params}`, DAY);
-    const known = this.db.prepare('SELECT id FROM films WHERE tmdb_id = ?').pluck();
+    const known = this.db.prepare(
+      // Un film retenu seulement pour son code-barres n'est pas dans la collection.
+      'SELECT id FROM films f WHERE tmdb_id = ? AND EXISTS (SELECT 1 FROM copy_films cf WHERE cf.film_id = f.id)',
+    ).pluck();
     return results.map((r) => ({
       tmdbId: r.id,
       title: r.title,
@@ -104,7 +117,7 @@ export class TmdbClient {
   async film(tmdbId: number, force = false): Promise<TmdbFilm> {
     const params = new URLSearchParams({
       language: 'fr-FR',
-      append_to_response: 'credits,videos,translations',
+      append_to_response: 'credits,videos,translations,release_dates',
       include_video_language: 'fr,en',
     });
     return toFilm(await this.get(movieSchema, `/movie/${tmdbId}?${params}`, 30 * DAY, force));
@@ -168,6 +181,10 @@ function toFilm(m: Movie): TmdbFilm {
     runtimeMinutes: m.runtime || null,
     // Sans vote, TMDB renvoie 0 : ce n'est pas une note.
     rating: m.vote_count ? (m.vote_average ?? null) : null,
+    certification:
+      m.release_dates.results
+        .find((r) => r.iso_3166_1 === 'FR')
+        ?.release_dates.find((r) => r.certification)?.certification ?? null,
     posterPath: m.poster_path,
     backdropPath: m.backdrop_path,
     trailerYoutubeKey: pickTrailer(m.videos.results),

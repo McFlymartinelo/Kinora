@@ -55,7 +55,7 @@ const get = (url: string, jwt?: string) => {
 describe('accès', () => {
   it('laisse public le seul contrôle de santé', async () => {
     const res = await get('/api/health').expect(200);
-    expect(res.body).toEqual({ status: 'ok', schemaVersion: 1 });
+    expect(res.body).toEqual({ status: 'ok', schemaVersion: 3 });
     await get('/api/me').expect(401);
     await get('/').expect(401);
   });
@@ -102,6 +102,26 @@ describe('application', () => {
     expect((await get('/films/12', jwt).expect(200)).text).toContain('Kinora');
     expect((await get('/api/inconnu', jwt).expect(404)).body.error.code).toBe('not_found');
     await get('/assets/absent.js', jwt).expect(404);
+  });
+
+  it('laisse publics les icônes et le manifeste, et rien de plus', async () => {
+    fs.mkdirSync(path.join(webDir, 'icons'));
+    fs.writeFileSync(path.join(webDir, 'icons', 'a.png'), 'x');
+    fs.writeFileSync(path.join(webDir, 'manifest.webmanifest'), '{}');
+    await get('/icons/a.png').expect(200);
+    await get('/manifest.webmanifest').expect(200);
+    await get('/icons/..%2Findex.html').expect((r) => expect(r.status).toBeGreaterThanOrEqual(400));
+    await get('/icons/absente.png').expect(404);
+  });
+
+  it('revient à la page demandée après connexion, jamais sur un autre site', async () => {
+    const jwt = await token();
+    await get('/connexion?retour=/').expect(401);
+    const back = async (to: string) =>
+      (await get(`/connexion?retour=${encodeURIComponent(to)}`, jwt).expect(302)).headers.location;
+    expect(await back('/films/3?q=a')).toBe('/films/3?q=a');
+    for (const bad of ['//pirate.example', '/\\pirate.example', 'https://pirate.example', '/a\nb', ''])
+      expect(await back(bad)).toBe('/');
   });
 
   it('refuse les écritures venant d’un autre site et le JSON invalide', async () => {

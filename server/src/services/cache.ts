@@ -67,6 +67,13 @@ export class ApiCache {
       .run(o.provider, o.key, JSON.stringify(body), now, now + o.ttl);
   }
 
+  /** Raccourcit la durée de validité d'une réponse, comptée depuis sa réception. */
+  shorten({ provider, key }: { provider: string; key: string }, ttl: number): void {
+    this.db
+      .prepare('UPDATE api_cache SET expires_at = min(expires_at, fetched_at + ?) WHERE provider = ? AND key = ?')
+      .run(ttl, provider, key);
+  }
+
   purge(): void {
     this.db.prepare('DELETE FROM api_cache WHERE fetched_at <= ?').run(this.now() - MAX_AGE);
   }

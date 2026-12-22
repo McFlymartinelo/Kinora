@@ -20,7 +20,7 @@ describe('migrations', () => {
     first.close();
     const second = openDatabase(file, MIGRATIONS);
     expect(second.prepare('SELECT name FROM rooms').pluck().all()).toEqual(['Salon']);
-    expect(schemaVersion(second)).toBe(1);
+    expect(schemaVersion(second)).toBe(3);
     second.close();
   });
 

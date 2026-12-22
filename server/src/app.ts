@@ -6,8 +6,11 @@ import { schemaVersion, type Db } from './db/index.js';
 import { apiNotFound, errorHandler } from './errors.js';
 import { sameOriginWrites } from './middleware/auth.js';
 import { copyRoutes } from './routes/copies.js';
+import { eanRoutes } from './routes/ean.js';
+import { extraRoutes, transferRoutes } from './routes/extras.js';
 import { filmRoutes } from './routes/films.js';
 import { imageRoutes } from './routes/images.js';
+import { shelfRoutes } from './routes/shelves.js';
 import { tmdbRoutes } from './routes/tmdb.js';
 import type { Services } from './services/index.js';
 
@@ -28,6 +31,8 @@ export function createApp({ db, services, webDir, auth }: AppDeps) {
           // La TLS est assurée par Cloudflare ; localhost doit rester utilisable en HTTP.
           upgradeInsecureRequests: null,
           frameSrc: ['https://www.youtube-nocookie.com'],
+          // ZXing, qui lit les codes-barres, est compilé en WebAssembly.
+          scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
           workerSrc: ["'self'", 'blob:'],
           imgSrc: ["'self'", 'data:', 'blob:'],
         },
@@ -42,21 +47,39 @@ export function createApp({ db, services, webDir, auth }: AppDeps) {
     res.json({ status: 'ok', schemaVersion: schemaVersion(db) } satisfies Health);
   });
 
+  // Rien de personnel ici : le téléphone peut lire icônes et manifeste sans session.
+  app.use('/icons', express.static(path.join(webDir, 'icons'), { maxAge: '1d', fallthrough: false }));
+  app.get('/manifest.webmanifest', (_req, res) => {
+    res.sendFile('manifest.webmanifest', { root: webDir });
+  });
+
   if (auth) app.use(auth);
   app.use(sameOriginWrites);
 
+  // Toujours demandée au réseau, jamais au service worker : Cloudflare Access peut
+  // donc afficher sa connexion, puis on revient à la page d'origine.
+  app.get('/connexion', (req, res) => {
+    const target = String(req.query.retour ?? '/');
+    res.set('Cache-Control', 'no-store');
+    res.redirect(/^\/(?![/\\])[^\s\\]*$/.test(target) ? target : '/');
+  });
+
   const api = express.Router();
-  api.use(express.json({ limit: '1mb' }));
   api.use((_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
   });
+  api.use(transferRoutes(services));
+  api.use(express.json({ limit: '1mb' }));
   api.get('/me', (_req, res) => {
     res.json({ email: res.locals.email ?? null } satisfies Me);
   });
   api.use('/tmdb', tmdbRoutes(services));
   api.use('/films', filmRoutes(services));
   api.use('/copies', copyRoutes(services));
+  api.use('/shelves', shelfRoutes(services));
+  api.use('/ean', eanRoutes(services));
+  api.use(extraRoutes(services));
   api.use('/images', imageRoutes(services));
   api.use(apiNotFound);
   app.use('/api', api);
