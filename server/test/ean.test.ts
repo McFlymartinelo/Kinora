@@ -4,9 +4,10 @@ import request from 'supertest';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { type Db, migrate, openDatabase } from '../src/db/index.js';
+import { discTitle } from '../src/services/bnf.js';
 import { parseProductTitle } from '../src/services/ean.js';
 import { createServices } from '../src/services/index.js';
-import { FakeTmdb } from './tmdb-fixtures.js';
+import { bnfResponse, FakeTmdb } from './tmdb-fixtures.js';
 
 const STEELBOOK = '3333297313544';
 let db: Db;
@@ -37,6 +38,52 @@ it('propose le film, sans rien enregistrer, et garde la réponse', async () => {
   expect(db.prepare('SELECT count(*) FROM films').pluck().get()).toBe(0);
   await lookup(STEELBOOK);
   expect(calls()).toBe(1);
+});
+
+it('cherche d’abord à la BnF, sans toucher au quota d’UPCitemdb', async () => {
+  net.bnf['8717418574390'] = {
+    title: [['a', 'Le Phare éteint'], ['b', 'Images animées'], ['f', 'Zoé Réal, réal.']],
+    support: '2 BD vidéo (1 h 50 min)', note: 'Film sur supports 4K ultra HD et Blu-ray',
+  };
+  expect(await lookup('8717418574390')).toMatchObject({
+    status: 'suggested', productTitle: 'Le Phare éteint [4K Ultra HD]', query: 'Le Phare éteint', format: 'uhd4k',
+    match: { tmdbId: 101 },
+  });
+  await lookup('8717418574390');
+  expect(net.calls.filter((c) => c.startsWith('catalogue.bnf.fr'))).toHaveLength(1);
+  expect(calls()).toBe(0);
+});
+
+it('se rabat sur le titre principal si le titre complet ne donne rien', async () => {
+  net.bnf['8717418549893'] = { title: [['a', 'Cœur'], ['e', 'de-verre']], support: '1 BD vidéo' };
+  expect(await lookup('8717418549893')).toMatchObject({ query: 'Cœur', format: 'bluray', match: { tmdbId: 103 } });
+  net.bnf['8717418574383'] = { title: [['a', 'Le Phare éteint'], ['e', 'le retour']], support: '1 DVD vidéo' };
+  expect(await lookup('8717418574383')).toMatchObject({ query: 'Le Phare éteint', format: 'dvd', match: null });
+});
+
+it('ne dit pas « inconnu » quand la BnF est en panne', async () => {
+  const respond = net.fetch;
+  const app2 = createApp({
+    db, webDir: '/inexistant', auth: null,
+    services: createServices(db, { DATA_DIR: '/inexistant', TMDB_TOKEN: 'jeton' }, async (input, init) =>
+      String(input).includes('bnf.fr') ? new Response('', { status: 503 }) : respond(input, init)),
+  });
+  const status = async (ean: string) => (await request(app2).get(`/api/ean/${ean}`).expect(200)).body.status;
+  expect(await status('73513537')).toBe('unavailable');
+  expect(await status(STEELBOOK)).toBe('suggested');
+});
+
+it('lit une notice de la BnF', () => {
+  const read = (title: [string, string][], support: string, note?: string) =>
+    discTitle(bnfResponse(STEELBOOK, { title, support, note }), STEELBOOK);
+  expect(read([['a', 'Phare'], ['h', 'Vol. 2'], ['e', '3D']], '2 BD vidéo')).toBe('Phare Vol. 2 [Blu-ray]');
+  expect(read([['a', 'Phare'], ['e', "l'intégrale"]], '4 DVD vidéo monofaces')).toBe('Phare [DVD]');
+  expect(read([['a', 'Phare'], ['a', 'Phare 2']], '2 DVD vidéo')).toBe('Phare [DVD]');
+  expect(read([['a', 'Monstres & merveilles']], '1 DVD vidéo')).toBe('Monstres & merveilles [DVD]');
+  expect(read([['a', 'Phare']], '1 BD vidéo', 'Film également disponible sur Blu-ray 4K')).toBe('Phare [Blu-ray]');
+  expect(read([['a', 'Phare']], '1 vol. (576 p.)')).toBeNull();
+  expect(discTitle(bnfResponse('4006381333931', { title: [['a', 'Autre']], support: '1 DVD' }), STEELBOOK)).toBeNull();
+  expect(discTitle(bnfResponse(STEELBOOK), STEELBOOK)).toBeNull();
 });
 
 it('ne propose rien d’office si le titre ne correspond pas exactement', async () => {

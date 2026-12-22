@@ -1,5 +1,5 @@
 /**
- * Réponses simulées, aux formats documentés par TMDB et UPCitemdb. Films et personnes fictifs.
+ * Réponses simulées, aux formats documentés par TMDB, UPCitemdb et la BnF. Films et personnes fictifs.
  */
 const movies: Record<number, object> = {
   101: movie(101, 'Le Phare éteint', '1998-03-04', { vote_average: 7.8, vote_count: 120 }),
@@ -67,7 +67,31 @@ export const PRODUCTS: Record<string, string> = {
   '4006381333931': 'Un Titre Absent de TMDB [DVD]',
 };
 
+/** Notice UNIMARC réduite aux champs lus. `title` : sous-champs de la zone 200. */
+export interface BnfRecord {
+  title: [code: string, value: string][];
+  support: string;
+  note?: string;
+}
+
+export function bnfResponse(ean: string, record?: BnfRecord): string {
+  const field = (tag: string, subfields: [string, string][]) =>
+    `<mxc:datafield tag="${tag}" ind1=" " ind2=" ">\n${subfields
+      .map(([code, value]) => `<mxc:subfield code="${code}">${value.replace(/&/g, '&amp;')}</mxc:subfield>\n`)
+      .join('')}</mxc:datafield>\n`;
+  const data = record && [
+    field('073', [['a', ean]]), field('200', record.title), field('215', [['a', record.support]]),
+    record.note ? field('300', [['a', record.note]]) : '',
+  ].join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><srw:searchRetrieveResponse>
+<srw:numberOfRecords>${data ? 1 : 0}</srw:numberOfRecords>
+<srw:records>${data ? `<srw:record><srw:recordData><mxc:record>${data}</mxc:record></srw:recordData></srw:record>` : ''}</srw:records>
+</srw:searchRetrieveResponse>`;
+}
+
 export class FakeTmdb {
+  /** Notices de la BnF, par code-barres. */
+  bnf: Record<string, BnfRecord> = {};
   calls: string[] = [];
   headers: Headers[] = [];
   /** Si défini, remplace toutes les réponses. */
@@ -81,6 +105,10 @@ export class FakeTmdb {
     if (url.host === 'api.upcitemdb.com') {
       const title = PRODUCTS[url.searchParams.get('upc')!];
       return Response.json({ code: 'OK', total: title ? 1 : 0, offset: 0, items: title ? [{ title }] : [] });
+    }
+    if (url.host === 'catalogue.bnf.fr') {
+      const ean = /\d{8,13}/.exec(url.searchParams.get('query')!)![0];
+      return new Response(bnfResponse(ean, this.bnf[ean]), { headers: { 'content-type': 'text/xml' } });
     }
     if (url.host === 'image.tmdb.org') {
       return url.pathname.includes('absente')

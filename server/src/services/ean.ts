@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Db } from '../db/index.js';
 import { HttpError } from '../errors.js';
 import { fold } from '../text.js';
+import type { BnfCatalogue } from './bnf.js';
 import { type ApiCache, DAY, RateLimiter } from './cache.js';
 import { SUMMARY_COLUMNS } from './films.js';
 import type { FetchFn, TmdbClient } from './tmdb.js';
@@ -63,6 +64,7 @@ export class UpcItemDb {
 export class EanService {
   constructor(
     private readonly db: Db,
+    private readonly bnf: BnfCatalogue,
     private readonly products: UpcItemDb,
     private readonly tmdb: TmdbClient,
   ) {}
@@ -73,7 +75,7 @@ export class EanService {
     const base = { ean, films: [], title: null, edition: null, owned: 0 };
     let productTitle: string | null;
     try {
-      productTitle = await this.products.title(ean);
+      productTitle = await this.productTitle(ean);
     } catch (err) {
       // Une panne ou un quota atteint n'empêche pas d'ajouter le disque à la main.
       if (!(err instanceof HttpError)) throw err;
@@ -85,11 +87,26 @@ export class EanService {
       ...base,
       status: 'suggested',
       productTitle,
-      query: parsed.query,
       format: parsed.format,
       isSteelbook: parsed.isSteelbook,
-      match: await this.match(parsed.query, parsed.year),
+      ...(await this.match(parsed.query, parsed.year)),
     };
+  }
+
+  /** La BnF d'abord : UPCitemdb connaît mal les éditions françaises, et son quota est faible. */
+  private async productTitle(ean: string): Promise<string | null> {
+    let failure: unknown;
+    try {
+      const title = await this.bnf.title(ean);
+      if (title) return title;
+    } catch (err) {
+      if (!(err instanceof HttpError)) throw err;
+      failure = err;
+    }
+    const title = await this.products.title(ean);
+    // Sans réponse de la BnF, on ne peut pas dire que le code est inconnu.
+    if (!title && failure) throw failure;
+    return title;
   }
 
   /** Retient ce que l'utilisateur a validé. À appeler dans la transaction de l'exemplaire. */
@@ -125,20 +142,28 @@ export class EanService {
     };
   }
 
-  /** Un film n'est proposé d'office que si un seul porte exactement ce titre. */
-  private async match(query: string, year: number | null): Promise<TmdbSearchResult | null> {
+  /**
+   * Un film n'est proposé d'office que si un seul porte exactement ce titre. Si le titre complet
+   * ne donne rien (« Avengers : end game »), on cherche le titre principal.
+   */
+  private async match(full: string, year: number | null): Promise<{ query: string; match: TmdbSearchResult | null }> {
+    const wanted = lettersOf(full);
     try {
-      const wanted = fold(query);
-      const exact = (await this.tmdb.search(query, year ?? undefined)).filter((r) =>
-        [r.title, r.originalTitle].some((t) => t && fold(t) === wanted),
-      );
-      return exact.length === 1 ? exact[0]! : null;
+      for (const query of new Set([full, full.split(' : ')[0]!])) {
+        const results = await this.tmdb.search(query, year ?? undefined);
+        if (results.length === 0) continue;
+        const exact = results.filter((r) => [r.title, r.originalTitle].some((t) => t && lettersOf(t) === wanted));
+        return { query, match: exact.length === 1 ? exact[0]! : null };
+      }
     } catch (err) {
-      if (err instanceof HttpError) return null; // la page de recherche affichera l'erreur
-      throw err;
+      if (!(err instanceof HttpError)) throw err; // la page de recherche affichera l'erreur
     }
+    return { query: full, match: null };
   }
 }
+
+/** Les catalogues ne ponctuent pas les titres de la même façon. */
+const lettersOf = (title: string) => fold(title).replace(/[^\p{L}\p{N}]+/gu, '');
 
 const NOTHING = { productTitle: null, query: '', format: null, isSteelbook: false, match: null };
 

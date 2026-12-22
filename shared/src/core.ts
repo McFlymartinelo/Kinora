@@ -228,7 +228,7 @@ export interface CopyList {
 /** Ce que l'on sait d'un code-barres. Rien n'est ajouté sans validation. */
 export interface EanLookup {
   ean: string;
-  /** known : déjà validé ici ; suggested : proposé par UPCitemdb ; quota : limite du jour atteinte. */
+  /** known : déjà validé ici ; suggested : proposé par la BnF ou UPCitemdb ; quota : limite du jour atteinte. */
   status: 'known' | 'suggested' | 'unknown' | 'quota' | 'unavailable';
   /** Nom commercial, tel que reçu. */
   productTitle: string | null;

@@ -1,6 +1,7 @@
 import path from 'node:path';
 import type { Config } from '../config.js';
 import type { Db } from '../db/index.js';
+import { BnfCatalogue } from './bnf.js';
 import { ApiCache } from './cache.js';
 import { CopyService } from './copies.js';
 import { EanService, UpcItemDb } from './ean.js';
@@ -21,7 +22,7 @@ export function createServices(
   const cache = new ApiCache(db);
   const tmdb = new TmdbClient(db, cache, config.TMDB_TOKEN, fetchFn);
   const films = new FilmService(db, tmdb);
-  const eans = new EanService(db, new UpcItemDb(db, cache, fetchFn), tmdb);
+  const eans = new EanService(db, new BnfCatalogue(cache, fetchFn), new UpcItemDb(db, cache, fetchFn), tmdb);
   const shelves = new ShelfService(db);
   const loans = new LoanService(db);
   const wishlist = new WishlistService(db, films);

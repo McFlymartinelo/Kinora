@@ -104,8 +104,9 @@ c'est normal, la connexion passe par Cloudflare.
 Le scan demande une adresse `https` et l'autorisation d'utiliser la caméra. La lecture se fait sur le
 téléphone, avec [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) ; aucune image n'est envoyée.
 
-Le serveur cherche ensuite le code dans l'ordre : les boîtiers déjà validés dans Kinora, puis UPCitemdb
-(offre gratuite sans clé : 100 recherches par jour). Le titre obtenu est cherché sur TMDB, et rien n'est
+Le serveur cherche ensuite le code dans l'ordre : les boîtiers déjà validés dans Kinora, le
+catalogue de la BnF (éditions françaises, sans clé), puis UPCitemdb (offre gratuite sans clé : 100 recherches
+par jour). Le titre obtenu est cherché sur TMDB, et rien n'est
 ajouté sans ta validation. Si le code est inconnu, cherche le titre : Kinora retient ton choix.
 
 ### Installer sur le téléphone
