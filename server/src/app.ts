@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { schemaVersion, type Db } from './db/index.js';
 import { apiNotFound, errorHandler } from './errors.js';
 import { sameOriginWrites } from './middleware/auth.js';
+import type { passwordAuth } from './middleware/password.js';
 import { copyRoutes } from './routes/copies.js';
 import { eanRoutes } from './routes/ean.js';
 import { extraRoutes, transferRoutes } from './routes/extras.js';
@@ -18,11 +19,13 @@ export interface AppDeps {
   db: Db;
   services: Services;
   webDir: string;
-  /** null : aucune authentification (développement uniquement). */
+  /** Cloudflare Access. null avec `password`, ou en développement. */
   auth: RequestHandler | null;
+  /** Connexion par mot de passe : seule l'API est protégée, la page de connexion reste servie. */
+  password?: ReturnType<typeof passwordAuth>;
 }
 
-export function createApp({ db, services, webDir, auth }: AppDeps) {
+export function createApp({ db, services, webDir, auth, password }: AppDeps) {
   const app = express();
   app.use(
     helmet({
@@ -55,6 +58,7 @@ export function createApp({ db, services, webDir, auth }: AppDeps) {
 
   if (auth) app.use(auth);
   app.use(sameOriginWrites);
+  if (password) app.use('/api', password.routes, password.requireSession);
 
   // Toujours demandée au réseau, jamais au service worker : Cloudflare Access peut
   // donc afficher sa connexion, puis on revient à la page d'origine.
@@ -72,7 +76,7 @@ export function createApp({ db, services, webDir, auth }: AppDeps) {
   api.use(transferRoutes(services));
   api.use(express.json({ limit: '1mb' }));
   api.get('/me', (_req, res) => {
-    res.json({ email: res.locals.email ?? null } satisfies Me);
+    res.json({ email: res.locals.email ?? null, account: res.locals.account } satisfies Me);
   });
   api.use('/tmdb', tmdbRoutes(services));
   api.use('/films', filmRoutes(services));

@@ -1,28 +1,24 @@
 # Kinora sur OCI, derrière le tunnel `OCI_martylab`
 
-Même modèle que Vinora. Différence principale : Kinora n'a pas de comptes, la connexion est assurée par
-**Cloudflare Access**.
+Même modèle que Vinora. La connexion se fait par e-mail et mot de passe, gérée par Kinora : pas besoin de
+Cloudflare Access.
 
 ## 1. Cloudflare
 
-1. Zero Trust → Access → Applications : crée une application « Self-hosted » pour `kinora.martylab.fr`,
-   avec une règle « Allow » limitée à ton adresse e-mail.
-2. Note le domaine d'équipe (`<equipe>.cloudflareaccess.com`) et l'« Application Audience (AUD) Tag ».
-3. Tunnel `OCI_martylab` → Routes : la destination de `kinora.martylab.fr` doit être
-   `http://kinora-app-1:3000`.
+Tunnel `OCI_martylab` → Routes : la destination de `kinora.martylab.fr` doit être `http://kinora-app-1:3000`.
+S'il existe une application Access pour ce domaine, supprime-la, sinon il faudra se connecter deux fois.
 
 ## 2. Serveur
 
 ```bash
 cd /srv/docker
-git clone https://github.com/McFlymartinelo/Kinora.git
+git clone https://github.com/McFlymartinelo/Kinora.git   # ou « git pull » s'il est déjà là
 cd Kinora
 cp .env.example .env
 nano .env
 ```
 
-À remplir : `ACCESS_TEAM_DOMAIN` (sans `https://`), `ACCESS_AUD`, `ACCESS_ALLOWED_EMAILS` et, pour la
-recherche de films, `TMDB_TOKEN`. Laisse `TUNNEL_TOKEN` vide et `AUTH_MODE` commenté.
+Seul `TMDB_TOKEN` est à remplir, pour la recherche de films. Laisse `ACCESS_*` et `TUNNEL_TOKEN` vides.
 
 ## 3. Démarrage
 
@@ -31,7 +27,19 @@ docker compose -f deploy/cloudflare/compose.yaml up -d --build
 docker compose -f deploy/cloudflare/compose.yaml ps
 ```
 
-`kinora` doit être « healthy ». Ouvre ensuite <https://kinora.martylab.fr> : Access demande ton adresse.
+`kinora` doit être « healthy ».
+
+## 4. Créer ton compte
+
+```bash
+docker compose -f deploy/cloudflare/compose.yaml exec kinora node server/dist/create-account.js
+```
+
+La commande demande ton adresse e-mail et un mot de passe de 12 caractères au moins (rien ne s'affiche
+pendant la frappe). La relancer avec la même adresse change le mot de passe et ferme les sessions ouvertes.
+Ouvre ensuite <https://kinora.martylab.fr>.
+
+Une session dure 30 jours. Après 5 échecs, l'adresse IP est bloquée 15 minutes.
 
 ## Mise à jour
 
@@ -53,7 +61,6 @@ docker compose -f deploy/cloudflare/compose.yaml cp kinora:/data/sauvegarde.db .
 | Symptôme | Cause probable |
 |---|---|
 | `502` via Cloudflare | destination de la route, ou conteneur absent du réseau de `cloudflared` |
-| le conteneur redémarre en boucle | variable `ACCESS_*` manquante : voir `logs kinora` |
-| `401` après la connexion | `ACCESS_AUD` ou adresse autorisée incorrecte |
-| pas d'icône à l'installation sur le téléphone | règle Access « Bypass » sur `/icons/*` et `/manifest.webmanifest` |
+| « E-mail ou mot de passe incorrect » | relancer `create-account.js` pour changer le mot de passe |
+| « Trop d’essais » | attendre 15 minutes, ou redémarrer le conteneur |
 | `network apex-grid_default not found` | vérifier le réseau de `cloudflared` avec `docker ps --format '{{.Names}} {{.Networks}}'` |

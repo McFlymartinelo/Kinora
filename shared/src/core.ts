@@ -16,7 +16,10 @@ export const healthSchema = z.object({
 });
 export type Health = z.infer<typeof healthSchema>;
 
-export const meSchema = z.object({ email: z.string().nullable() });
+/** `account` : connexion par mot de passe, gérée par Kinora. */
+export const meSchema = z.object({ email: z.string().nullable(), account: z.boolean().optional() });
+export const loginSchema = z.object({ email: z.string().min(1).max(200), password: z.string().min(1).max(200) });
+export type LoginInput = z.infer<typeof loginSchema>;
 export type Me = z.infer<typeof meSchema>;
 
 /** Toutes les erreurs de l'API ont cette forme. */

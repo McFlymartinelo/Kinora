@@ -69,6 +69,9 @@ Une migration déjà appliquée ne doit plus être modifiée : ajoute un nouveau
 
 ## Déploiement
 
+Sur un serveur où `cloudflared` tourne déjà dans Docker, avec une connexion par e-mail et mot de passe :
+[deploy/cloudflare/README.md](deploy/cloudflare/README.md). Les étapes ci-dessous utilisent Cloudflare Access.
+
 ### 1. Protéger le domaine avec Cloudflare Access
 
 À faire **avant** de publier le tunnel. Dans Cloudflare Zero Trust :

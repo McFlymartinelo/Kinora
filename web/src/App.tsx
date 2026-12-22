@@ -16,6 +16,7 @@ import { Film } from './pages/Film';
 import { LinkFilm } from './pages/LinkFilm';
 import { Scanner } from './pages/Scanner';
 import { Loans } from './pages/Loans';
+import { Login } from './pages/Login';
 import { Settings } from './pages/Settings';
 import { Shelves } from './pages/Shelves';
 import { Shelves3D } from './pages/Shelves3D';
@@ -40,6 +41,7 @@ export function App() {
   return (
     <QueryClientProvider client={client}>
       <Routes>
+        <Route path="se-connecter" element={<Login />} />
         <Route element={<Layout />}>
           <Route index element={<Collection />} />
           <Route path="etageres" element={<Shelves />} />

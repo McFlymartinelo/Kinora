@@ -14,7 +14,7 @@ const schema = z
     DATA_DIR: z.string().min(1).default(path.resolve(import.meta.dirname, '../../data')),
     MIGRATIONS_DIR: z.string().min(1).default(path.resolve(import.meta.dirname, '../migrations')),
     WEB_DIR: z.string().min(1).default(path.resolve(import.meta.dirname, '../../web/dist')),
-    AUTH_MODE: z.enum(['access', 'none']).default('access'),
+    AUTH_MODE: z.enum(['access', 'password', 'none']).default('access'),
     ACCESS_TEAM_DOMAIN: z.string().default(''),
     ACCESS_AUD: z.string().default(''),
     ACCESS_ALLOWED_EMAILS: list,
@@ -27,6 +27,7 @@ const schema = z
       if (c.NODE_ENV === 'production') fail('AUTH_MODE', '« none » est interdit en production');
       return;
     }
+    if (c.AUTH_MODE === 'password') return;
     if (!/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(c.ACCESS_TEAM_DOMAIN))
       fail('ACCESS_TEAM_DOMAIN', 'attendu : <equipe>.cloudflareaccess.com, sans https://');
     if (!c.ACCESS_AUD) fail('ACCESS_AUD', "identifiant AUD de l'application Access manquant");

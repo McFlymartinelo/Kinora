@@ -18,10 +18,10 @@ services:
     env_file:
       - ../../.env
     environment:
-      # Prioritaire sur le .env : l'authentification Access reste obligatoire.
+      # Prioritaire sur le .env : connexion par e-mail et mot de passe obligatoire.
       NODE_ENV: production
       PORT: "3000"
-      AUTH_MODE: access
+      AUTH_MODE: password
     expose:
       - "3000"
     networks:

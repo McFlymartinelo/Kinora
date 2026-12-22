@@ -1,6 +1,6 @@
 import { apiErrorSchema } from '@kinora/shared';
 import type {
-  CollectionSummary, Copy, CopyInput, CopyList, CopyPatch, EanLookup, FilmDetail, FilmPatch, ImportInput, ImportReport, LoanInput, Loans, Move,
+  CollectionSummary, Copy, CopyInput, CopyList, CopyPatch, EanLookup, FilmDetail, FilmPatch, ImportInput, ImportReport, LoanInput, Loans, LoginInput, Me, Move,
   ShelfInput, Shelves, Stats,
   TmdbFilm, TmdbSearchResult, Wish, WishInput, WishPatch,
 } from '@kinora/shared';
@@ -23,10 +23,17 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
     if (err instanceof DOMException && err.name === 'AbortError') throw err;
     throw new ApiError('offline', 'Serveur injoignable. Vérifie ta connexion.');
   }
-  if (res.type === 'opaqueredirect' || res.status === 401)
-    throw new ApiError('session', 'Ta session a expiré.');
+  if (res.type === 'opaqueredirect') throw new ApiError('session', 'Ta session a expiré.');
   if (res.ok) return res;
   const body = apiErrorSchema.safeParse(await res.json().catch(() => null));
+  const code = body.data?.error.code;
+  if (res.status === 401 && code !== 'bad_credentials') {
+    // Connexion par mot de passe : une lecture mène à la page de connexion. Un enregistrement
+    // refusé reste à l'écran, pour ne pas perdre la saisie.
+    if (code === 'login_required' && (init?.method ?? 'GET') === 'GET')
+      window.location.replace(`/se-connecter?${returnQuery()}`);
+    throw new ApiError('session', 'Ta session a expiré.');
+  }
   throw new ApiError(
     body.data?.error.code ?? 'internal',
     body.data?.error.message ?? `Erreur inattendue du serveur (${res.status})`,
@@ -42,11 +49,13 @@ const send = <T>(method: string, path: string, body: unknown = {}) =>
   call<T>(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 /** Page servie par le réseau, qui déclenche la connexion Cloudflare puis revient ici. */
-export const loginUrl = () =>
-  `/connexion?${new URLSearchParams({ retour: window.location.pathname + window.location.search })}`;
+export const loginUrl = () => `/connexion?${returnQuery()}`;
+const returnQuery = () => new URLSearchParams({ retour: window.location.pathname + window.location.search });
 
 export const api = {
-  me: () => call<{ email: string | null }>('/me'),
+  me: () => call<Me>('/me'),
+  login: (input: LoginInput) => send<void>('POST', '/login', input),
+  logout: () => send<void>('POST', '/logout'),
   copies: (query: Record<string, string>) => call<CopyList>(`/copies?${new URLSearchParams(query)}`),
   summary: () => call<CollectionSummary>('/copies/summary'),
   copy: (id: string) => call<Copy>(`/copies/${encodeURIComponent(id)}`),

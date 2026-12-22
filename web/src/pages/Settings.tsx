@@ -12,7 +12,14 @@ export function Settings() {
       {me.data?.email && (
         <p className="flex flex-wrap items-center justify-between gap-x-4 text-muted">
           Connecté avec {me.data.email}
-          <a href="/cdn-cgi/access/logout" className="flex min-h-11 items-center font-semibold text-accent">Se déconnecter</a>
+          {me.data.account ? (
+            <button type="button" className="flex min-h-11 items-center font-semibold text-accent"
+              onClick={() => api.logout().then(() => window.location.replace('/se-connecter'))}>
+              Se déconnecter
+            </button>
+          ) : (
+            <a href="/cdn-cgi/access/logout" className="flex min-h-11 items-center font-semibold text-accent">Se déconnecter</a>
+          )}
         </p>
       )}
       <Transfer />
