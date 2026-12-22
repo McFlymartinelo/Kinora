@@ -1,0 +1,47 @@
+# Kinora derrière le tunnel Cloudflare existant « OCI_martylab » (même modèle que Vinora).
+#
+#   docker compose -f deploy/cloudflare/compose.yaml up -d --build
+#
+# cloudflared tourne déjà dans un conteneur : aucun port publié sur l'hôte,
+# aucun TUNNEL_TOKEN dans le .env. Cible du tunnel : http://kinora-app-1:3000
+
+name: kinora-cloudflare
+
+services:
+  kinora:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: kinora:latest
+    container_name: kinora
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    environment:
+      # Prioritaire sur le .env : l'authentification Access reste obligatoire.
+      NODE_ENV: production
+      PORT: "3000"
+      AUTH_MODE: access
+    expose:
+      - "3000"
+    networks:
+      proxy:
+        aliases:
+          - kinora-app-1
+    volumes:
+      - kinora-data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    # Le contrôle de santé vient du Dockerfile.
+
+networks:
+  proxy:
+    external: true
+    # Réseau sur lequel tourne cloudflared (celui du projet ApexGrid).
+    name: apex-grid_default
+
+volumes:
+  kinora-data:
