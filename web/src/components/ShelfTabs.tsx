@@ -10,7 +10,7 @@ export function ShelfTabs({ shelves, current, onSelect, children }: {
     <div role="group" aria-label="Étagère" className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
       {shelves.map((s) => (
         <button key={s.id} type="button" aria-pressed={s.id === current?.id} onClick={() => onSelect(s.id)}
-          className={`${pill} border-control bg-surface aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent`}>
+          className={`${pill} border-line bg-surface aria-pressed:border-text aria-pressed:bg-text aria-pressed:font-semibold aria-pressed:text-bg`}>
           {s.label}
         </button>
       ))}

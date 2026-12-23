@@ -125,7 +125,7 @@ export class TransferService {
     );
     const addLoan = db.prepare('INSERT INTO loans (copy_id, borrower, loaned_on, returned_on, notes) VALUES (?, ?, ?, ?, ?)');
     const touched = new Set<number>();
-    let copies = 0;
+    const added: number[] = [];
     let loans = 0;
     // Les nouveaux venus se placent après les boîtiers déjà rangés, dans leur ordre d'origine.
     const setPlace = db.prepare('UPDATE copies SET row_id = ?, position = ? WHERE id = ?');
@@ -133,7 +133,7 @@ export class TransferService {
       const filmIds = [...new Set(keys.map((k) => films.get(k)!))];
       if (addedAt && twin.get(newest, tidyStamp(addedAt), fields.format, filmIds[0])) continue;
       const id = this.copies.importOne(fields, filmIds, addedAt && tidyStamp(addedAt));
-      copies++;
+      added.push(id);
       for (const l of history) addLoan.run(id, l.borrower, l.loanedOn, l.returnedOn ?? null, l.notes ?? null);
       loans += history.length;
       const rowId = place && rowIds[place.shelf]?.[place.row];
@@ -163,9 +163,11 @@ export class TransferService {
       clearEan.run(e.ean);
       e.films.forEach((k, i) => addEanFilm.run(e.ean, films.get(k), i));
     }
+    // En dernier : un boîtier ne doit pas remplacer un code corrigé depuis, dans la sauvegarde ou dans la base.
+    for (const id of added) this.copies.learnEan(id);
     this.films.removeUnused();
     return {
-      copies, skipped: data.copies.length - copies, loans,
+      copies: added.length, skipped: data.copies.length - added.length, loans,
       films: Math.max(0, count('films') - before.films),
       shelves: count('shelves') - before.shelves,
       wishes: count('wishlist') - before.wishlist,

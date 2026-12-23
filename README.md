@@ -25,6 +25,9 @@ Pour essayer l'interface sans jeton TMDB, avec des films fictifs et une base jet
 npm run build && npm run demo   # http://localhost:3000
 ```
 
+Quatre thèmes se choisissent dans Réglages (Salle obscure, Vidéoclub, Galerie claire, Bibliothèque) ; le choix reste
+sur l'appareil. Leurs couleurs, polices et arrondis sont dans `web/src/index.css`, leur liste dans `web/src/theme.ts`.
+
 `shared/` contient les types et schémas communs, `server/` l'API Express et SQLite, `web/` le front React.
 
 ### API

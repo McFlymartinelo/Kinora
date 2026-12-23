@@ -27,7 +27,7 @@ export function AddSearch() {
     <div className="mx-auto flex max-w-xl flex-col gap-5">
       <PageTitle back={ean ? '/scanner' : '/'}>Ajouter un film</PageTitle>
       {ean && (
-        <div role="status" className="rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
+        <div role="status" className="rounded-xl bg-surface px-4 py-3 text-sm text-muted">
           <p className="font-semibold text-text wrap-anywhere">{found?.productTitle ?? `Code ${ean}`}</p>
           {found && <p className="mt-1">{EXPLANATIONS[found.status]}</p>}
         </div>
@@ -36,6 +36,7 @@ export function AddSearch() {
         renderResult={(r, content) => (
           <Link to={addUrl(`/ajouter/tmdb/${r.tmdbId}`, { q, ean })} className={resultStyle}>{content}</Link>
         )} />
+      {!ean && !q && <Link to="/scanner" className={secondaryButton}>Scanner un code-barres</Link>}
       <Link to={addUrl('/ajouter/manuel', { titre: q, ean })} className={secondaryButton}>
         Saisir le film à la main
       </Link>

@@ -51,7 +51,7 @@ export function Transfer() {
   const ready = check.data;
   const start = () => ready && !run.isPending && run.mutate(ready);
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4">
+    <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
       <h2 className="font-display text-lg font-bold">Sauvegarde et transfert</h2>
       <div className="flex flex-col gap-3">
         <p className="text-sm text-muted">

@@ -28,8 +28,11 @@ export function Login() {
   }
 
   return (
-    <main className="mx-auto flex max-w-sm flex-col gap-5 px-5 pt-[calc(3rem+env(safe-area-inset-top))]">
-      <PageTitle>Connexion</PageTitle>
+    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-5 py-10">
+      <p className="mb-4 flex items-center gap-3 font-display text-3xl font-bold">
+        <img src="/icons/kinora-favicon.svg" alt="" width="44" height="44" />Kinora
+      </p>
+      <PageTitle size="text-2xl">Connexion</PageTitle>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 font-semibold">
           Adresse e-mail

@@ -64,4 +64,8 @@ test('scanne, confirme, enchaîne, puis reconnaît le même boîtier', async ({ 
   await page.getByRole('link', { name: "Ce n'est pas le bon film" }).click();
   await expect(page.getByText(/il remplacera celui retenu/)).toBeVisible();
   expect(outside).toEqual([]);
+
+  // La base est commune à tous les fichiers : les étagères comptent sur leur état d'origine.
+  const { items } = await (await page.request.get('/api/copies?q=verre')).json();
+  for (const copy of items) await page.request.delete(`/api/copies/${copy.id}`);
 });

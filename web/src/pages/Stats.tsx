@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
+import { FORMAT_COLORS } from '../components/CopyTile';
 import { ErrorMessage, Loading, PageTitle, primaryButton, secondaryButton } from '../components/ui';
-import { FORMAT_LABELS, plural } from '../labels';
+import { FORMAT_LABELS } from '../labels';
 
 const FORMAT_FILTERS = { uhd4k: '4k', bluray: 'bluray', dvd: 'dvd' } as const;
 
@@ -15,7 +16,7 @@ function watchTime(minutes: number): string {
 export function StatsPage() {
   const { data, error, refetch } = useQuery({ queryKey: ['stats'], queryFn: api.stats });
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-4">
+    <div className="flex flex-col gap-8">
       <PageTitle>Statistiques</PageTitle>
       {error && (
         <ErrorMessage error={error}>
@@ -31,7 +32,7 @@ export function StatsPage() {
       )}
       {data && data.copies > 0 && (
         <>
-          <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:flex sm:flex-wrap sm:gap-x-12">
             <Tile label={data.copies > 1 ? 'Exemplaires' : 'Exemplaire'}>{data.copies.toLocaleString('fr-FR')}</Tile>
             <Tile label={data.films > 1 ? 'Films différents' : 'Film'}>{data.films.toLocaleString('fr-FR')}</Tile>
             {data.minutes > 0 && <Tile label="Pour tout regarder">{watchTime(data.minutes)}</Tile>}
@@ -40,14 +41,12 @@ export function StatsPage() {
             )}
             <Tile label={data.steelbooks > 1 ? 'Steelbooks' : 'Steelbook'}>{data.steelbooks.toLocaleString('fr-FR')}</Tile>
           </dl>
-          <div className="flex gap-3">
-            <Link to="/prets" className={secondaryButton}>{data.loaned ? plural(data.loaned, 'prêt en cours', 'prêts en cours') : 'Mes prêts'}</Link>
-            <Link to="/envies" className={secondaryButton}>{data.wishes ? plural(data.wishes, 'envie') : 'Mes envies'}</Link>
-          </div>
-          <Bars title="Formats" unit="exemplaire" rows={data.formats.map((f) => ({ label: FORMAT_LABELS[f.format], count: f.count, to: `/?filtre=${FORMAT_FILTERS[f.format]}` }))} />
+          <div className="gap-10 lg:columns-2">
+          <Bars title="Formats" unit="exemplaire" rows={data.formats.map((f) => ({ label: FORMAT_LABELS[f.format], count: f.count, color: FORMAT_COLORS[f.format], to: `/?filtre=${FORMAT_FILTERS[f.format]}` }))} />
           <Bars title="Genres" note="Un film peut en avoir plusieurs." unit="film" rows={data.genres.map((g) => ({ ...g, to: `/?genre=${g.id}` }))} />
           <Bars title="Décennies" unit="film" rows={data.decades} />
           <Bars title="Réalisation" unit="film" rows={data.directors.map((d) => ({ ...d, to: `/?${new URLSearchParams({ q: d.label })}` }))} />
+          </div>
         </>
       )}
     </div>
@@ -55,31 +54,31 @@ export function StatsPage() {
 }
 
 const Tile = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="flex flex-col-reverse justify-end rounded-xl border border-line bg-surface p-3">
-    <dt className="mt-0.5 text-xs text-muted">{label}</dt>
-    <dd className="font-display text-2xl font-bold">{children}</dd>
+  <div className="flex flex-col-reverse justify-end">
+    <dt className="mt-0.5 text-sm text-muted">{label}</dt>
+    <dd className="font-display text-3xl font-bold lg:text-4xl">{children}</dd>
   </div>
 );
 
-/** Une seule série, donc une seule couleur ; chaque barre porte son nom et sa valeur en toutes lettres. */
+/** Une couleur neutre, sauf pour les formats, qui gardent celle de leur bandeau ; chaque barre porte son nom et sa valeur en toutes lettres. */
 function Bars({ title, note, unit, rows }: {
-  title: string; note?: string; unit: string; rows: { label: string; count: number; to?: string }[];
+  title: string; note?: string; unit: string; rows: { label: string; count: number; to?: string; color?: string }[];
 }) {
   if (rows.length === 0) return null;
   const max = Math.max(...rows.map((r) => r.count));
   return (
-    <section className="rounded-2xl border border-line bg-surface p-4">
+    <section className="mb-9 break-inside-avoid">
       <h2 className="font-display text-lg font-bold">{title}</h2>
       {note && <p className="text-sm text-muted">{note}</p>}
       <ul className="mt-1.5">
-        {rows.map(({ label, count, to }) => {
+        {rows.map(({ label, count, to, color = 'bg-control group-hover:bg-accent' }) => {
           const content = (
             <>
               <span className="flex justify-between gap-3 text-sm">
                 <span className="min-w-0 wrap-anywhere">{label}</span>
                 <span className="shrink-0 font-semibold tabular-nums">{count.toLocaleString('fr-FR')}<span className="sr-only"> {unit}{count > 1 && 's'}</span></span>
               </span>
-              <span aria-hidden="true" className="h-2 rounded-r bg-accent group-hover:brightness-125" style={{ width: `max(4px, ${(count / max) * 100}%)` }} />
+              <span aria-hidden="true" className={`h-2.5 rounded-xs ${color}`} style={{ width: `max(4px, ${(count / max) * 100}%)` }} />
             </>
           );
           const box = 'group flex min-h-11 flex-col justify-center gap-1.5 py-1';

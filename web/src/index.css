@@ -1,41 +1,169 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/bricolage-grotesque';
-@import '@fontsource-variable/inter-tight';
+@import '@fontsource-variable/bricolage-grotesque/wdth.css';
+@import '@fontsource-variable/outfit';
+@import '@fontsource-variable/nunito-sans';
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/bitter';
+@import '@fontsource/lilita-one';
 
-/* Valeurs du kit de marque (docs/brand, 04-tokens). */
+@custom-variant salle ([data-theme='salle'] &);
+@custom-variant videoclub ([data-theme='videoclub'] &);
+@custom-variant galerie ([data-theme='galerie'] &);
+@custom-variant bibliotheque ([data-theme='bibliotheque'] &);
+
+/* Noms des couleurs, avec les valeurs du thème de départ. */
 @theme {
   --color-*: initial;
   --color-black: #000;
   --color-white: #fff;
-  --color-bg: #0f1217;
-  --color-surface: #181d25;
-  --color-raised: #232a35;
-  --color-line: #333c4a;
+  --color-bg: #000;
+  --color-surface: #18181b;
+  --color-raised: #2a2a2f;
+  --color-line: #35353b;
   /* Contour des champs : 3:1 sur le fond, exigé pour les contrôles. */
-  --color-control: #667385;
-  --color-text: #f3f6fa;
-  --color-muted: #9da8b8;
-  --color-accent: #4da3ff;
-  --color-on-accent: #0f1217;
+  --color-control: #7b7b85;
+  --color-text: #fff;
+  --color-muted: #b4b4bc;
+  --color-accent: #fff;
+  --color-on-accent: #000;
   --color-success: #4cc38a;
   --color-danger: #ff7a6b;
   --color-bluray: #4450e0;
-  --color-bluray-on: #ffffff;
+  --color-bluray-on: #fff;
   --color-uhd4k: #e5b23c;
   --color-uhd4k-on: #0f1217;
   --color-steelbook: #aeb9c6;
   --color-steelbook-on: #0f1217;
   --color-dvd: #a8412f;
-  --color-dvd-on: #ffffff;
+  --color-dvd-on: #fff;
 
-  --font-sans: 'Inter Tight Variable', system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-sans: 'Outfit Variable', system-ui, sans-serif;
+  --font-display: 'Outfit Variable', system-ui, sans-serif;
+}
+
+@layer theme {
+  /* Répété pour les morceaux d'écran qui gardent ce thème : scan, aperçus des réglages. */
+  [data-theme='salle'] {
+    color-scheme: dark;
+    --color-bg: #000;
+    --color-surface: #18181b;
+    --color-raised: #2a2a2f;
+    --color-line: #35353b;
+    --color-control: #7b7b85;
+    --color-text: #fff;
+    --color-muted: #b4b4bc;
+    --color-accent: #fff;
+    --color-on-accent: #000;
+    --color-success: #4cc38a;
+    --color-danger: #ff7a6b;
+    --font-sans: 'Outfit Variable', system-ui, sans-serif;
+    --font-display: 'Outfit Variable', system-ui, sans-serif;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.625rem;
+    --radius-2xl: 0.875rem;
+    --nav-bg: #0c0c0e;
+    --band: #000;
+  }
+
+  [data-theme='videoclub'] {
+    color-scheme: light;
+    --color-bg: #fff;
+    --color-surface: #f1edfd;
+    --color-raised: #e6dffb;
+    --color-line: #d9d2f0;
+    --color-control: #7d72a3;
+    --color-text: #23124f;
+    --color-muted: #5a4d80;
+    --color-accent: #bd1538;
+    --color-on-accent: #fff;
+    --color-success: #0b6b4b;
+    --color-danger: #b3152f;
+    --color-bluray: #1268d4;
+    --color-uhd4k: #7b2ff2;
+    --color-uhd4k-on: #fff;
+    --color-dvd: #d2203c;
+    --font-sans: 'Nunito Sans Variable', system-ui, sans-serif;
+    --font-display: 'Lilita One', system-ui, sans-serif;
+    --font-weight-medium: 600;
+    --font-weight-semibold: 800;
+    --radius-lg: 1rem;
+    --radius-xl: 1.625rem;
+    --radius-2xl: 1.75rem;
+    --nav-bg: #fff;
+    --band: #ffcf33;
+  }
+
+  [data-theme='galerie'] {
+    color-scheme: light;
+    --color-bg: #fff;
+    --color-surface: #f2f4f7;
+    --color-raised: #e4e8ed;
+    --color-line: #dfe3e8;
+    --color-control: #7c8694;
+    --color-text: #14171c;
+    --color-muted: #56606d;
+    --color-accent: #0b6b4b;
+    --color-on-accent: #fff;
+    --color-success: #0b6b4b;
+    --color-danger: #b3261e;
+    --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+    --font-display: 'Hanken Grotesk Variable', system-ui, sans-serif;
+    --radius-lg: 0.25rem;
+    --radius-xl: 0.75rem;
+    --radius-2xl: 1rem;
+    --nav-bg: #fff;
+    --band: #fff;
+  }
+
+  [data-theme='bibliotheque'] {
+    color-scheme: dark;
+    --color-bg: #6b4122;
+    --color-surface: #fff1d6;
+    --color-raised: #4a2913;
+    --color-line: #8d6038;
+    --color-control: #d0a878;
+    --color-text: #fff3da;
+    --color-muted: #efd8b4;
+    --color-accent: #ffd874;
+    --color-on-accent: #2e1606;
+    --color-success: #b5e8a8;
+    --color-danger: #ffc2b3;
+    --font-sans: 'Bitter Variable', Georgia, serif;
+    --font-display: 'Bitter Variable', Georgia, serif;
+    --radius-lg: 0.1875rem;
+    --radius-xl: 0.5rem;
+    --radius-2xl: 0.5rem;
+    --nav-bg: #4a2913;
+    --band: linear-gradient(#6b3d1c, #54300f);
+    --plank: linear-gradient(#c98b50, #a9683a 20%, #7f4b24);
+    --brass: linear-gradient(#f3dc97, #d3ae57);
+  }
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
     background: var(--color-bg);
+  }
+  [data-theme] {
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+  :root[data-theme='bibliotheque'] {
+    background: repeating-linear-gradient(91deg, #0000 0 38px, #0000000f 39px 41px, #0000 43px 71px, #ffffff08 73px 74px), #6b4122;
+  }
+  /* Fiches en papier posées sur le bois : l'encre devient foncée à l'intérieur. */
+  [data-theme='bibliotheque'] .bg-surface:not([data-theme='salle'] *) {
+    color-scheme: light;
+    --color-bg: #fffaf0;
+    --color-raised: #f1ddb6;
+    --color-line: #dcc59b;
+    --color-control: #8f6f45;
+    --color-text: #2e1a0c;
+    --color-muted: #6a4a2c;
+    --color-accent: #8e2c1c;
+    --color-on-accent: #fff;
+    --color-success: #2c6b3c;
+    --color-danger: #a3231a;
     color: var(--color-text);
   }
   :focus-visible {
@@ -46,8 +174,103 @@
   h1:focus {
     outline: none;
   }
+  /* Flèche dessinée ici : celle du navigateur colle au bord. */
+  select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-position: right 1.05rem center, right 0.75rem center;
+    background-size: 0.3rem 0.3rem;
+    background-repeat: no-repeat;
+    padding-right: 2rem !important;
+  }
   button,
+  select,
   summary {
     cursor: pointer;
   }
+}
+
+@layer components {
+  /* Lilita One n'a qu'une graisse : pas de faux gras. */
+  [data-theme='videoclub'] .font-display {
+    font-synthesis: none;
+    letter-spacing: 0.01em;
+  }
+
+  /* Haut de page coloré, d'un bord à l'autre du téléphone. */
+  @media (width < 64rem) {
+    [data-theme='videoclub'] .page-head,
+    [data-theme='bibliotheque'] .page-head {
+      margin: calc(-1.25rem - env(safe-area-inset-top)) calc(50% - 50vw) 0;
+      padding: calc(1.25rem + env(safe-area-inset-top)) calc(50vw - 50%) 1.25rem;
+      background: var(--band);
+    }
+    [data-theme='videoclub'] .page-head {
+      border-radius: 0 0 2rem 2rem;
+      --color-surface: #fff;
+      --color-raised: #ffe184;
+      --color-muted: #4a3a75;
+      --color-accent: #23124f;
+      --color-control: #7d72a3;
+    }
+    [data-theme] .page-head .page-head {
+      margin: 0;
+      padding: 0;
+      background: none;
+    }
+  }
+  /* Sur ordinateur, le menu du vidéoclub porte le jaune. */
+  @media (width >= 64rem) {
+    [data-theme='videoclub'] .app-nav {
+      --nav-bg: var(--band);
+      --color-muted: #3d2b6b;
+    }
+  }
+
+  /* Chaque film est posé sur sa planche ; la dernière va jusqu'au bord. */
+  [data-theme='bibliotheque'] .tiles {
+    margin-inline: calc(50% - 50vw);
+    /* Colonnes jointives : les planches se touchent. */
+    gap: 1.5rem 0 !important;
+    overflow-x: clip;
+    padding-bottom: 0.75rem;
+  }
+  @media (width >= 64rem) {
+    [data-theme='bibliotheque'] .tiles {
+      margin-inline: -0.625rem;
+    }
+  }
+  [data-theme='bibliotheque'] .tiles > li {
+    position: relative;
+    isolation: isolate;
+    padding: 0 0.625rem;
+  }
+  [data-theme='bibliotheque'] .tiles > li::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: 1.75rem;
+    background: var(--plank);
+    box-shadow: 0 8px 10px -4px #0008;
+  }
+  [data-theme='bibliotheque'] .tiles > li:last-child::before {
+    right: -100vw;
+  }
+}
+
+@utility bleed {
+  margin-inline: calc(50% - 50vw);
+}
+@utility brass {
+  background: var(--brass);
+  color: #2e1a0c;
+}
+
+/* Lettrage étroit des tranches et des jaquettes, commun à tous les thèmes. */
+@utility type-spine {
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-stretch: 75%;
+  font-weight: 600;
 }

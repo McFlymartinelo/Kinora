@@ -125,6 +125,10 @@ export class EanService {
     copy.films.forEach((film, i) => insert.run(copy.ean, film.id, i));
   }
 
+  isKnown(ean: string): boolean {
+    return this.db.prepare('SELECT 1 FROM ean_mapping_films WHERE ean = ?').get(ean) !== undefined;
+  }
+
   private known(ean: string): EanLookup | null {
     const films = this.db
       .prepare(

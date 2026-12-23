@@ -11,8 +11,8 @@ export function Loans() {
   const giveBack = useReturn();
   const [returned, setReturned] = useState<string>();
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-4">
-      <PageTitle back>Mes prêts</PageTitle>
+    <div className="flex flex-col gap-5">
+      <PageTitle>Mes prêts</PageTitle>
       {error && (
         <ErrorMessage error={error}>
           <button type="button" className={secondaryButton} onClick={() => refetch()}>Réessayer</button>
@@ -22,12 +22,12 @@ export function Loans() {
       <p role="status" className={returned ? 'rounded-xl border border-success bg-surface px-4 py-3' : 'sr-only'}>{returned}</p>
       {giveBack.isError && <ErrorMessage error={giveBack.error} />}
       {data && data.open.length === 0 && (
-        <p className="py-6 text-center text-muted">Aucun boîtier prêté. Pour en prêter un, ouvre sa fiche.</p>
+        <p className="py-6 text-center text-muted">Tout est chez toi. Pour prêter un boîtier, ouvre sa fiche.</p>
       )}
       {data && data.open.length > 0 && (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {data.open.map((loan) => (
-            <li key={loan.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3">
+            <li key={loan.id} className="flex flex-col justify-between gap-4 rounded-2xl bg-surface p-4">
               <LoanSummary loan={loan}>
                 <p className="text-sm">Depuis le {longDate(loan.loanedOn)} <span className="text-muted">({daysSince(loan.loanedOn)})</span></p>
               </LoanSummary>
@@ -40,9 +40,9 @@ export function Loans() {
         </ul>
       )}
       {data && data.returned.length > 0 && (
-        <details className="rounded-2xl border border-line bg-surface p-3">
+        <details className="max-w-2xl rounded-2xl border border-line px-4 py-1">
           <summary className="flex min-h-11 items-center font-semibold">Historique : {plural(data.returned.length, 'retour')}</summary>
-          <ul className="mt-2 flex flex-col gap-4">
+          <ul className="mt-2 mb-3 flex flex-col gap-4">
             {data.returned.map((loan) => (
               <li key={loan.id}>
                 <LoanSummary loan={loan}>
@@ -60,11 +60,11 @@ export function Loans() {
 function LoanSummary({ loan, children }: { loan: Loan; children: React.ReactNode }) {
   return (
     <div className="flex gap-3.5">
-      <Poster title={loan.title} path={loan.posterPath} size="w185" decorative className="w-14 shrink-0 self-start p-1! [&_span]:text-[9px]" />
+      <Poster title={loan.title} path={loan.posterPath} size="w185" decorative className="w-20 shrink-0 self-start" />
       <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
         <Link to={`/films/${loan.filmId}`} className="font-display text-lg leading-tight font-bold">{loan.title}</Link>
         <p className="text-sm text-muted">{FORMAT_LABELS[loan.format]}{loan.isSteelbook && ' · Steelbook'}</p>
-        <p className="text-sm font-semibold text-accent">{loan.borrower}</p>
+        <p className="mt-1 font-semibold">{loan.returnedOn ? 'Prêté à' : 'Chez'} <span>{loan.borrower}</span></p>
         {children}
         {loan.notes && <p className="text-sm whitespace-pre-line text-muted">{loan.notes}</p>}
       </div>

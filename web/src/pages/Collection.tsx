@@ -4,10 +4,11 @@ import { Link, useLocation, useNavigationType, useSearchParams } from 'react-rou
 import { api } from '../api';
 import { CopyTile } from '../components/CopyTile';
 import { SearchIcon } from '../components/icons';
+import { Showcase } from '../components/Showcase';
 import { ErrorMessage, inputStyle, Loading, Notice, PageTitle, primaryButton, secondaryButton } from '../components/ui';
-import { ViewToggle } from '../components/ViewToggle';
 import { useDebounced } from '../hooks';
 import { plural } from '../labels';
+import { useTheme } from '../theme';
 
 const PAGE = 60;
 
@@ -24,6 +25,11 @@ const SORTS: Record<string, { label: string; query: Record<string, string> }> = 
   annee: { label: 'Année', query: { sort: 'year', order: 'desc' } },
   note: { label: 'Note TMDB', query: { sort: 'rating', order: 'desc' } },
 };
+
+const chip =
+  'min-h-11 shrink-0 rounded-xl bg-surface px-4 text-sm font-medium hover:bg-raised aria-pressed:bg-text aria-pressed:font-semibold aria-pressed:text-bg ' +
+  'galerie:rounded-none galerie:border-b-3 galerie:border-transparent galerie:bg-transparent galerie:px-0 galerie:text-muted ' +
+  'galerie:hover:text-text galerie:aria-pressed:border-accent galerie:aria-pressed:bg-transparent galerie:aria-pressed:text-text';
 
 export function Collection() {
   // Recherche et filtres vivent dans l'adresse : ils survivent à l'aller-retour vers une fiche.
@@ -60,6 +66,9 @@ export function Collection() {
     ...(/^\d+$/.test(genre) && { genre }),
   };
   const filtered = Boolean(q || filter || genre);
+  // La Salle obscure s'ouvre sur une vitrine ; toute recherche ou « Tous » mène à la grille.
+  const cinema = useTheme() === 'salle';
+  const showcase = cinema && !filtered && !text.trim() && !sort && !params.get('vue');
 
   const summary = useQuery({ queryKey: ['copies', 'summary'], queryFn: api.summary });
   const copies = useInfiniteQuery({
@@ -68,16 +77,24 @@ export function Collection() {
     initialPageParam: 0,
     getNextPageParam: (last, pages) => (pages.length * PAGE < last.total ? pages.length * PAGE : undefined),
     placeholderData: keepPreviousData,
+    enabled: !showcase,
   });
   const total = copies.data?.pages[0]?.total;
   const reset = () => {
     setText('');
-    setParams(sort ? { tri: sort } : {}, { replace: true });
+    setParams({ ...(sort && { tri: sort }), ...(cinema && { vue: 'tout' }) }, { replace: true });
   };
 
-  const select = `${inputStyle} min-h-11! text-sm!`;
+  const select = 'min-h-11 min-w-0 rounded-xl bg-transparent px-2 text-sm font-medium text-muted hover:text-text [&>option]:bg-raised [&>option]:text-text';
+  const choose = (value: string) => {
+    // « Tous » quitte la vitrine : il lui faut une adresse à lui.
+    if (cinema && !value) reset();
+    else set('filtre', value);
+  };
+  const empty = summary.data?.total === 0;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
+      <div className="page-head flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
       <div>
         <PageTitle>Ma collection</PageTitle>
         {!!summary.data?.total && (
@@ -90,31 +107,33 @@ export function Collection() {
           </p>
         )}
       </div>
-      <ViewToggle current="/" />
+      {!empty && (
+        <div role="search" className="relative lg:w-96">
+          <label htmlFor="q" className="sr-only">Rechercher dans ma collection</label>
+          <span className="pointer-events-none absolute top-3.5 left-3.5 z-1 text-muted bibliotheque:text-[#6a4a2c]"><SearchIcon size={20} /></span>
+          <input id="q" type="search" value={text} onChange={(e) => setText(e.target.value)} maxLength={200}
+            placeholder="Titre, réalisateur, acteur…" autoComplete="off" enterKeyHint="search" className={`${inputStyle} pl-11`} />
+        </div>
+      )}
+      </div>
       <Notice />
-      {summary.data?.total === 0 ? (
+      {empty ? (
         <div className="mx-auto flex max-w-sm flex-col gap-5 py-12 text-center">
           <p className="text-muted">Ta collection est vide. Commence par ton premier boîtier.</p>
           <Link to="/scanner" className={primaryButton}>Ajouter un film</Link>
         </div>
       ) : (
         <>
-          <div role="search" className="flex flex-col gap-3">
-            <div className="relative">
-              <label htmlFor="q" className="sr-only">Rechercher dans ma collection</label>
-              <span className="pointer-events-none absolute top-3.5 left-3.5 text-muted"><SearchIcon size={20} /></span>
-              <input id="q" type="search" value={text} onChange={(e) => setText(e.target.value)} maxLength={200}
-                placeholder="Titre, réalisateur, acteur…" autoComplete="off" enterKeyHint="search" className={`${inputStyle} pl-11`} />
-            </div>
-            <div role="group" aria-label="Format" className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div role="group" aria-label="Format" className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] galerie:gap-6 galerie:border-b galerie:border-line galerie:py-0 lg:galerie:border-0">
               {Object.entries(FILTERS).map(([value, { label }]) => (
-                <button key={value} type="button" aria-pressed={filter === value} onClick={() => set('filtre', value)}
-                  className="min-h-11 shrink-0 rounded-full border border-control bg-surface px-4 text-sm font-medium aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent">
+                <button key={value} type="button" aria-pressed={!showcase && filter === value} onClick={() => choose(value)} className={chip}>
                   {label}
                 </button>
               ))}
             </div>
-            <div className="flex gap-3">
+            {!showcase && (
+            <div className="-mx-2 -my-2 flex justify-between gap-2">
               <select aria-label="Genre" value={genre} onChange={(e) => set('genre', e.target.value)} className={select}>
                 <option value="">Tous les genres</option>
                 {summary.data?.genres.map((g) => <option key={g.id} value={g.id}>{g.name} ({g.count})</option>)}
@@ -123,29 +142,31 @@ export function Collection() {
                 {Object.entries(SORTS).map(([value, { label }]) => <option key={value} value={value}>{label}</option>)}
               </select>
             </div>
+            )}
           </div>
           <p role="status" className={filtered ? 'text-sm text-muted' : 'sr-only'}>
-            {total !== undefined && (total ? plural(total, 'résultat') : 'Aucun exemplaire ne correspond.')}
+            {!showcase && total !== undefined && (total ? plural(total, 'résultat') : 'Aucun exemplaire ne correspond.')}
           </p>
-          {copies.isPending && <Loading />}
+          {showcase && <Showcase genres={summary.data?.genres ?? []} />}
+          {!showcase && copies.isPending && <Loading />}
           {copies.isError && (
             <ErrorMessage error={copies.error}>
               <button type="button" className={secondaryButton} onClick={() => copies.refetch()}>Réessayer</button>
             </ErrorMessage>
           )}
           {total === 0 && filtered && (
-            <button type="button" className={secondaryButton} onClick={reset}>Effacer les filtres</button>
+            <button type="button" className={`${secondaryButton} max-w-sm`} onClick={reset}>Effacer les filtres</button>
           )}
-          {!!total && (
+          {!showcase && !!total && (
             <ul
               // Ouvrir une fiche juste après avoir tapé ne doit pas perdre la recherche.
               onClickCapture={() => text.trim() !== (params.get('q') ?? '') && set('q', text.trim())}
-              className={`grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 ${copies.isPlaceholderData ? 'opacity-60' : ''}`}>
+              className={`tiles grid grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] gap-x-3.5 gap-y-6 videoclub:gap-x-5 galerie:gap-x-5 sm:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] lg:gap-x-6 lg:gap-y-8 ${copies.isPlaceholderData ? 'opacity-60' : ''}`}>
               {copies.data!.pages.flatMap((p) => p.items).map((copy) => <CopyTile key={copy.id} copy={copy} />)}
             </ul>
           )}
-          {copies.hasNextPage && (
-            <button type="button" className={secondaryButton} onClick={() => copies.fetchNextPage()}>
+          {!showcase && copies.hasNextPage && (
+            <button type="button" className={`${secondaryButton} mx-auto max-w-sm`} onClick={() => copies.fetchNextPage()}>
               {copies.isFetchingNextPage ? 'Chargement…' : 'Afficher la suite'}
             </button>
           )}

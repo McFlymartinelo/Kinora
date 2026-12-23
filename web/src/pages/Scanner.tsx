@@ -75,7 +75,7 @@ export function Scanner() {
   }
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-y-auto bg-black">
+    <div data-theme="salle" className="fixed inset-0 z-20 flex flex-col overflow-y-auto bg-black">
       <div className="relative flex min-h-90 flex-1 flex-col">
         {/* Sans piste sonore ni contenu à décrire : seule la zone de visée compte. */}
         <video ref={video} muted playsInline aria-hidden="true" className="absolute inset-0 size-full object-cover" />

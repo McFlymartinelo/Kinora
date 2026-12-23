@@ -75,13 +75,18 @@ export class CopyService {
     })();
   }
 
-  /** Import d'une sauvegarde : ni réseau, ni rangement automatique. À appeler dans une transaction. */
+  /** Import d'une sauvegarde : ni réseau, ni rangement automatique, ni code-barres retenu (voir `learnEan`). À appeler dans une transaction. */
   importOne(fields: CopyFields, filmIds: number[], addedAt?: string): number {
     const id = Number(this.db.prepare('INSERT INTO copies (format) VALUES (?)').run(fields.format).lastInsertRowid);
     this.write(id, fields, filmIds.map((filmId) => ({ filmId })));
     if (addedAt) this.db.prepare('UPDATE copies SET added_at = ? WHERE id = ?').run(addedAt, id);
-    this.remembered(id);
     return id;
+  }
+
+  /** Après un import : retient le code-barres d'un boîtier, sans toucher à un code déjà connu. */
+  learnEan(id: number): void {
+    const copy = this.get(id);
+    if (copy.ean && !this.eans.isKnown(copy.ean)) this.eans.remember(copy);
   }
 
   /** Toute la collection, dans l'ordre d'ajout. */

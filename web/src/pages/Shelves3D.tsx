@@ -36,11 +36,13 @@ export function Shelves3D() {
   const selected = spot?.shelf ? spot : undefined;
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <PageTitle>Étagère 3D</PageTitle>
-        <p className="mt-1 text-sm text-muted">Glisse pour tourner · pince pour zoomer</p>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="page-head">
+          <PageTitle>Mes étagères</PageTitle>
+          <p className="mt-1 text-sm text-muted">Glisse pour tourner, pince pour zoomer</p>
+        </div>
+        <ViewToggle current="/etageres/3d" shelfId={shelf?.id} />
       </div>
-      <ViewToggle current="/etageres/3d" shelfId={shelf?.id} />
       {error && (
         <ErrorMessage error={error}>
           <button type="button" className={secondaryButton} onClick={() => refetch()}>Réessayer</button>

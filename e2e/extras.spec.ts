@@ -22,6 +22,7 @@ test('prête un boîtier, le retrouve partout, puis note son retour', async ({ p
   await page.getByRole('link', { name: 'Collection' }).click();
   await expect(page.getByRole('link', { name: /^Quai 13.*prêté à Sacha/ })).toBeVisible();
   await page.getByRole('link', { name: '2 prêtés' }).click();
+  await expect(page.getByRole('heading', { name: 'Mes prêts' })).toBeVisible();
   await expect(page.getByText('Alex')).toBeVisible();
   await audit(page);
   await page.getByRole('button', { name: "On me l'a rendu : Quai 13" }).click();
@@ -64,6 +65,10 @@ test('note une envie, la modifie, puis la transforme en exemplaire', async ({ pa
   await page.getByRole('button', { name: 'Retirer de mes envies' }).click();
   await page.getByRole('button', { name: 'Confirmer : retirer cette envie' }).click();
   await expect(page.getByRole('button', { name: 'Modifier : Film perdu' })).toHaveCount(0);
+
+  // La base est commune à tous les fichiers : ils comptent sur neuf exemplaires.
+  const { items } = await (await page.request.get('/api/copies?q=phare')).json();
+  for (const copy of items) await page.request.delete(`/api/copies/${copy.id}`);
 });
 
 test('montre les statistiques, qui mènent à la collection filtrée', async ({ page }) => {

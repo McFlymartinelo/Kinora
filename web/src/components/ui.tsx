@@ -4,9 +4,9 @@ import { ApiError, loginUrl } from '../api';
 import { BackIcon } from './icons';
 
 export const primaryButton =
-  'flex min-h-13 w-full items-center justify-center rounded-[14px] bg-accent px-5 font-semibold text-on-accent disabled:opacity-60';
+  'flex min-h-13 w-full items-center justify-center rounded-xl bg-accent px-5 font-semibold text-on-accent hover:brightness-110 disabled:opacity-60';
 export const secondaryButton =
-  'flex min-h-12 w-full items-center justify-center rounded-xl border border-control bg-surface px-4 font-semibold';
+  'flex min-h-12 w-full items-center justify-center rounded-xl border border-control px-4 text-center font-semibold hover:bg-raised';
 export const textButton = 'flex min-h-11 w-full items-center justify-center font-semibold text-accent';
 export const inputStyle =
   'w-full min-h-12 rounded-xl border border-control bg-surface px-3.5 text-base text-text placeholder:text-muted aria-invalid:border-danger';
@@ -20,13 +20,13 @@ export function PageTitle({ children, back, size }: { children: string; back?: s
     if (arrivedByLink) ref.current?.focus({ preventScroll: true });
   }, [arrivedByLink]);
   return (
-    <div className="flex items-center gap-3">
+    <div className={`flex items-center gap-3 ${size ? '' : 'page-head'}`}>
       <title>{`${children} · Kinora`}</title>
       {back && (
-        <BackLink to={back} className="shrink-0 rounded-xl border border-control bg-surface" />
+        <BackLink to={back} className="-ml-2.5 shrink-0 rounded-xl hover:bg-raised" />
       )}
       <h1 ref={ref} tabIndex={-1}
-        className={`font-display font-bold leading-tight wrap-anywhere text-text ${size ?? (back ? 'text-2xl' : 'text-3xl')}`}>
+        className={`font-display font-bold leading-tight wrap-anywhere text-text ${size ?? (back ? 'text-2xl' : 'text-[1.75rem] lg:text-4xl')}`}>
         {children}
       </h1>
     </div>

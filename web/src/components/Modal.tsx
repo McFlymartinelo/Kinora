@@ -11,7 +11,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   }, []);
   return (
     <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose(); }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(26rem,calc(100%-2.5rem))] overflow-y-auto rounded-2xl border border-line bg-raised p-5 text-text backdrop:bg-black/70">
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(26rem,calc(100%-2.5rem))] overflow-y-auto rounded-2xl border border-line bg-surface p-5 text-text backdrop:bg-black/70">
       <div className="flex flex-col gap-4">
         <h2 id={id} className="font-display text-xl font-bold wrap-anywhere">{title}</h2>
         {children}

@@ -33,20 +33,20 @@ export function LoanPanel({ copy, title }: { copy: Copy; title: string }) {
           <span className="text-muted"> ({daysSince(copy.loan.loanedOn)})</span>
         </p>
         {giveBack.isError && <ErrorMessage error={giveBack.error} />}
-        <button type="button" className={secondaryButton} disabled={giveBack.isPending} onClick={() => giveBack.mutate(copy.loan!.id)}>
+        <button type="button" className={primaryButton} disabled={giveBack.isPending} onClick={() => giveBack.mutate(copy.loan!.id)}>
           On me l'a rendu
         </button>
       </div>
     );
   return (
     <>
-      <button type="button" className={secondaryButton} onClick={() => setLending(true)}>Prêter à un ami</button>
+      <button type="button" className={primaryButton} onClick={() => setLending(true)}>Prêter à un ami</button>
       {lending && <LoanForm copyId={copy.id} title={title} onClose={() => setLending(false)} />}
     </>
   );
 }
 
-function LoanForm({ copyId, title, onClose }: { copyId: number; title: string; onClose: () => void }) {
+export function LoanForm({ copyId, title, onClose }: { copyId: number; title: string; onClose: () => void }) {
   const client = useQueryClient();
   const [errors, setErrors] = useState<FieldErrors>({});
   const borrowers = useLoans().data?.borrowers ?? [];
