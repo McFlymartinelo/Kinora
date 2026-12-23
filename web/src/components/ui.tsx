@@ -20,7 +20,7 @@ export function PageTitle({ children, back, size }: { children: string; back?: s
     if (arrivedByLink) ref.current?.focus({ preventScroll: true });
   }, [arrivedByLink]);
   return (
-    <div className="flex items-center gap-3">
+    <div className={`flex items-center gap-3 ${size ? '' : 'page-head'}`}>
       <title>{`${children} · Kinora`}</title>
       {back && (
         <BackLink to={back} className="-ml-2.5 shrink-0 rounded-xl hover:bg-raised" />

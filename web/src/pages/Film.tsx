@@ -3,12 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api';
-import { FORMAT_COLORS } from '../components/CopyTile';
+import { FORMAT_COLORS, Sticker } from '../components/CopyTile';
 import { EditIcon, PlayIcon } from '../components/icons';
 import { LoanPanel } from '../components/LoanPanel';
 import { Poster } from '../components/Poster';
 import { BackLink, ErrorMessage, Loading, PageTitle, secondaryButton, textButton } from '../components/ui';
 import { WishForm } from '../components/WishForm';
+import { useTheme } from '../theme';
 import { forgetCollection } from '../shelves';
 import { ageLabel, CONDITION_LABELS, duration, FORMAT_LABELS, languageName, PRIORITY_LABELS, REGIONS } from '../labels';
 
@@ -35,52 +36,9 @@ export function Film() {
 
 function Sheet({ film }: { film: FilmDetail }) {
   const only = film.copies.length === 1 ? film.copies[0] : undefined;
-  const tool = `grid size-11 place-items-center rounded-full ${film.backdropPath ? 'bg-black/60 text-white' : 'bg-surface hover:bg-raised'}`;
   return (
     <article className="mx-auto max-w-5xl">
-      <div className={`relative flex items-start justify-between ${film.backdropPath
-        ? '-mx-5 -mt-[calc(1.25rem+env(safe-area-inset-top))] h-60 px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] sm:h-80 lg:mx-0 lg:mt-0 lg:pt-5' : 'mb-5'}`}>
-        {film.backdropPath && (
-          <>
-            <img src={`/api/images/w780${film.backdropPath}`} alt="" className="absolute inset-0 size-full object-cover lg:rounded-2xl" />
-            <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-bg to-transparent" />
-          </>
-        )}
-        <BackLink to className={`relative ${tool}`} />
-        {only && (
-          <Link to={`/exemplaires/${only.id}`} state={{ filmId: film.id }} aria-label="Modifier l'exemplaire" className={`relative ${tool}`}>
-            <EditIcon size={20} />
-          </Link>
-        )}
-      </div>
-      <header className={`relative flex gap-5 sm:gap-7 ${film.backdropPath ? '-mt-16 sm:-mt-24 lg:px-8' : ''}`}>
-        <Poster title={film.title} path={film.posterPath} size="w342" decorative
-          className="w-28 shrink-0 self-start inset-ring inset-ring-white/10 sm:w-44" />
-        <div className="flex min-w-0 flex-col gap-1.5 self-end text-muted">
-          <PageTitle size="text-2xl sm:text-4xl">{film.title}</PageTitle>
-          <p>{[film.year, film.runtimeMinutes && duration(film.runtimeMinutes)].filter(Boolean).join(' · ')}</p>
-          {film.directors.length > 0 && <p>De {film.directors.map((d) => d.name).join(', ')}</p>}
-          {film.originalTitle && film.originalTitle !== film.title && <p className="text-sm">Titre original : {film.originalTitle}</p>}
-          {(film.rating !== null || film.certification) && (
-            <dl className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-              {film.rating !== null && (
-                <div className="flex items-baseline gap-1.5">
-                  <dt>Note TMDB</dt>
-                  <dd className="font-semibold text-text">
-                    {film.rating.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} /10
-                  </dd>
-                </div>
-              )}
-              {film.certification && (
-                <div>
-                  <dt className="sr-only">Âge conseillé</dt>
-                  <dd className="rounded-md border border-control px-1.5 font-semibold text-text">{ageLabel(film.certification)}</dd>
-                </div>
-              )}
-            </dl>
-          )}
-        </div>
-      </header>
+      <Head film={film} only={only} />
 
       {/* Ce que l'on vient chercher d'abord : son propre boîtier, puis le film. */}
       <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
@@ -142,6 +100,90 @@ function Sheet({ film }: { film: FilmDetail }) {
     </article>
   );
 }
+
+const tool = 'grid size-11 place-items-center rounded-full';
+
+/** Haut de la fiche, propre à chaque thème : l'image en grand, ou le boîtier mis en scène. */
+function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
+  const theme = useTheme();
+  const image = theme === 'salle' ? film.backdropPath ?? film.posterPath : null;
+  const skin = image ? 'bg-black/60 text-white' : theme === 'videoclub' ? 'hover:bg-white/40' : 'bg-surface hover:bg-raised';
+  const tools = (
+    <div className="relative z-1 flex items-start justify-between">
+      <BackLink to className={`${tool} ${skin}`} />
+      {only && (
+        <Link to={`/exemplaires/${only.id}`} state={{ filmId: film.id }} aria-label="Modifier l'exemplaire" className={`${tool} ${skin}`}>
+          <EditIcon size={20} />
+        </Link>
+      )}
+    </div>
+  );
+  if (image)
+    return (
+      <header className="flex min-h-[58svh] flex-col justify-between lg:min-h-[60svh]">
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[calc(58svh+1.25rem)] overflow-hidden lg:h-[calc(60svh+2.5rem)]">
+          <img src={`/api/images/${film.backdropPath ? 'w1280' : 'w780'}${image}`} alt="" className="size-full object-cover object-top" />
+          <div className="absolute inset-0 bg-linear-to-b from-black/20 via-black/30 via-40% to-black" />
+        </div>
+        {tools}
+        <div className="flex flex-col gap-1.5 text-muted">
+          <PageTitle size="text-4xl lg:text-6xl">{film.title}</PageTitle>
+          <Facts film={film} />
+        </div>
+      </header>
+    );
+  const place = only?.place;
+  return (
+    <header className="relative isolate">
+      {theme === 'videoclub' && (
+        <div aria-hidden="true" className="absolute -top-[calc(1.25rem+env(safe-area-inset-top))] -z-10 h-[calc(14rem+env(safe-area-inset-top))] inset-x-[calc(50%-50vw)] rounded-b-[2rem] bg-(--band) lg:-top-10 lg:h-64" />
+      )}
+      {tools}
+      <div className="flex flex-col galerie:sm:flex-row galerie:sm:items-end galerie:sm:gap-10">
+        <div className="relative mx-auto -mt-8 w-44 shrink-0 videoclub:-rotate-3 galerie:sm:mx-0 galerie:sm:mt-5 sm:w-52">
+          <Poster title={film.title} path={film.posterPath} size="w500" decorative
+            className="w-full galerie:shadow-xl bibliotheque:shadow-xl bibliotheque:shadow-black/50" />
+          {theme === 'videoclub' && only && <Sticker format={only.format} className="-right-4 -bottom-4 size-16 text-xl" />}
+        </div>
+        {theme === 'bibliotheque' && (
+          <div className="bleed flex h-8 items-center justify-center bg-(image:--plank) shadow-lg shadow-black/40">
+            {place && <span aria-hidden="true" className="max-w-[80%] truncate rounded-xs brass px-3 text-sm leading-6 font-semibold">{place.shelf}, rangée {place.row}</span>}
+          </div>
+        )}
+        <div className={`mt-7 flex min-w-0 flex-col gap-1.5 text-muted videoclub:items-center videoclub:text-center ${theme === 'bibliotheque' ? 'rounded-2xl bg-surface p-5' : ''}`}>
+          <PageTitle size="text-3xl sm:text-4xl">{film.title}</PageTitle>
+          <Facts film={film} />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+const Facts = ({ film }: { film: FilmDetail }) => (
+  <>
+    <p>{[film.year, film.runtimeMinutes && duration(film.runtimeMinutes)].filter(Boolean).join(' · ')}</p>
+    {film.directors.length > 0 && <p>De {film.directors.map((d) => d.name).join(', ')}</p>}
+    {film.originalTitle && film.originalTitle !== film.title && <p className="text-sm">Titre original : {film.originalTitle}</p>}
+    {(film.rating !== null || film.certification) && (
+      <dl className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        {film.rating !== null && (
+          <div className="flex items-baseline gap-1.5">
+            <dt>Note TMDB</dt>
+            <dd className="font-semibold text-text">
+              {film.rating.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} /10
+            </dd>
+          </div>
+        )}
+        {film.certification && (
+          <div>
+            <dt className="sr-only">Âge conseillé</dt>
+            <dd className="rounded-md border border-control px-1.5 font-semibold text-text">{ageLabel(film.certification)}</dd>
+          </div>
+        )}
+      </dl>
+    )}
+  </>
+);
 
 /** Films cherchés, y compris dans un meilleur format que celui possédé. */
 function Wishes({ film }: { film: FilmDetail }) {

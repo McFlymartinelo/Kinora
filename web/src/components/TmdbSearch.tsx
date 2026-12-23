@@ -36,7 +36,7 @@ export function TmdbSearch({ initial = '', onQuery, renderResult }: Props) {
       {/* Pas de <form> : ce champ sert aussi à l'intérieur du formulaire d'un exemplaire. */}
       <div role="search" className="relative">
         <label htmlFor={id} className="sr-only">Titre du film</label>
-        <span className="pointer-events-none absolute top-3.5 left-3.5 text-muted"><SearchIcon size={20} /></span>
+        <span className="pointer-events-none absolute top-3.5 left-3.5 z-1 text-muted bibliotheque:text-[#6a4a2c]"><SearchIcon size={20} /></span>
         <input id={id} type="search" value={text} onChange={(e) => setText(e.target.value)} maxLength={200}
           onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
           placeholder="Titre du film…" autoComplete="off" enterKeyHint="search" className={`${inputStyle} pl-11`} />

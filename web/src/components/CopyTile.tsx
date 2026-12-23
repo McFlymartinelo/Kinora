@@ -1,6 +1,7 @@
 import type { Copy } from '@kinora/shared';
 import { Link } from 'react-router';
 import { FORMAT_LABELS } from '../labels';
+import { useTheme } from '../theme';
 import { Poster } from './Poster';
 
 export const FORMAT_COLORS = {
@@ -8,34 +9,58 @@ export const FORMAT_COLORS = {
   uhd4k: 'bg-uhd4k text-uhd4k-on',
   dvd: 'bg-dvd text-dvd-on',
 } as const;
+const SHORT = { bluray: 'BD', uhd4k: '4K', dvd: 'DVD' } as const;
 
-/** Un film se présente comme son boîtier : le bandeau du format coiffe la jaquette. */
+/** Pastille ronde du thème Vidéoclub. */
+export const Sticker = ({ format, className }: { format: Copy['format']; className: string }) => (
+  <span aria-hidden="true"
+    className={`absolute grid rotate-8 place-items-center rounded-full border-3 border-bg font-display leading-none ${FORMAT_COLORS[format]} ${className}`}>
+    {SHORT[format]}
+  </span>
+);
+
 export function CopyTile({ copy }: { copy: Copy }) {
+  const theme = useTheme();
   const film = copy.films[0];
   // Le titre vient de l'affiche ; ceci complète le nom lu par les lecteurs d'écran.
   const details = [
     film?.year, FORMAT_LABELS[copy.format], copy.isSteelbook && 'Steelbook', copy.loan && `prêté à ${copy.loan.borrower}`,
     copy.films.length > 1 && `coffret de ${copy.films.length} films`,
   ].filter(Boolean).join(', ');
+  const format = FORMAT_LABELS[copy.format] + (copy.isSteelbook ? ' Steelbook' : '');
+  const about = copy.films.length > 1 ? `Coffret, ${copy.films.length} films`
+    : { salle: film?.year, videoclub: film?.year, galerie: format, bibliotheque: null }[theme];
   return (
-    <li>
+    <li className="min-w-0">
       <Link to={`/films/${film?.id}`} className="group block rounded-lg">
-        <span className="block overflow-hidden rounded-lg inset-ring inset-ring-white/10 transition-transform duration-150 group-hover:-translate-y-1 motion-reduce:transition-none">
-          <span aria-hidden="true" className="flex h-5 text-[11px] leading-5 font-semibold whitespace-nowrap">
-            <span className={`flex-1 px-1 sm:px-1.5 ${FORMAT_COLORS[copy.format]}`}>{FORMAT_LABELS[copy.format]}</span>
-            {copy.isSteelbook && <span className="bg-steelbook px-1 sm:px-1.5 text-steelbook-on">Steelbook</span>}
-          </span>
+        <span className="relative block transition-transform duration-150 group-hover:-translate-y-1 motion-reduce:transition-none">
           <Poster title={copy.displayTitle} path={film?.posterPath ?? null} size="w342"
-            className={`w-full rounded-none! ${copy.loan ? 'grayscale' : ''}`} />
+            className={`w-full galerie:shadow-md bibliotheque:shadow-lg bibliotheque:shadow-black/50 ${copy.loan ? 'grayscale' : ''}`} />
+          {theme === 'videoclub' && <Sticker format={copy.format} className="-right-1.5 -bottom-2 size-9 text-xs sm:size-11 sm:text-sm" />}
+          {(theme === 'salle' || theme === 'bibliotheque') && (
+            <span aria-hidden="true" className={`absolute right-1.5 bottom-1.5 rounded-sm px-1.5 text-[11px] leading-5 font-semibold ${FORMAT_COLORS[copy.format]}`}>
+              {SHORT[copy.format]}
+            </span>
+          )}
+          {theme === 'bibliotheque' && copy.loan && (
+            <span aria-hidden="true" className="absolute inset-x-0 top-3 truncate bg-surface px-1.5 text-center text-xs leading-6 font-semibold text-accent">
+              Chez {copy.loan.borrower}
+            </span>
+          )}
         </span>
         <span className="sr-only">{details}</span>
-        <span aria-hidden="true" className="mt-2 block text-sm leading-snug">
-          <span className="line-clamp-2 font-semibold wrap-anywhere">{copy.displayTitle}</span>
-          <span className="block truncate text-muted">
-            {copy.loan ? <span className="text-accent">Chez {copy.loan.borrower}</span>
-              : copy.films.length > 1 ? `Coffret, ${copy.films.length} films` : film?.year}
+        {theme === 'bibliotheque' ? (
+          <span aria-hidden="true" className="flex h-7 items-center justify-center">
+            <span className="max-w-full truncate rounded-xs brass px-1.5 text-[11px] leading-5 font-semibold">{copy.displayTitle}</span>
           </span>
-        </span>
+        ) : (
+          <span aria-hidden="true" className="mt-2.5 block text-sm leading-snug">
+            <span className="line-clamp-2 font-semibold wrap-anywhere">{copy.displayTitle}</span>
+            <span className="block truncate text-muted">
+              {copy.loan ? <span className="font-semibold text-accent">Chez {copy.loan.borrower}</span> : about}
+            </span>
+          </span>
+        )}
       </Link>
     </li>
   );

@@ -28,8 +28,8 @@ export default defineConfig({
         lang: 'fr',
         start_url: '/',
         display: 'standalone',
-        background_color: '#0F1217',
-        theme_color: '#0F1217',
+        background_color: '#000000',
+        theme_color: '#000000',
         icons: [
           icon('kinora-pwa', 192, 'any'),
           icon('kinora-pwa', 512, 'any'),
@@ -38,7 +38,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['index.html', 'assets/*.{js,css}', 'assets/*latin*.woff2', 'icons/*.svg'],
+        globPatterns: ['index.html', 'theme.js', 'assets/*.{js,css}', 'assets/*latin*.woff2', 'icons/*.svg'],
         // La 3D est lourde et facultative : téléchargée à la première ouverture seulement.
         globIgnores: ['assets/Shelf3D-*'],
         // À laisser au réseau : API, reconnexion et pages internes de Cloudflare Access.

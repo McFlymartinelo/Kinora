@@ -151,6 +151,22 @@ describe('export et import', () => {
     expect(comparable(await get('/export/json', other))).toEqual(comparable(backup));
   });
 
+  it('garde les codes-barres de la sauvegarde, sans écraser un choix plus récent', async () => {
+    await add('Nuit', { ean: '3333297313544', edition: 'Boîtier' });
+    // Le code a été corrigé après l'ajout : il ne dit plus la même chose que le boîtier.
+    w.db.prepare("UPDATE ean_mappings SET edition = 'Corrigée', validated_at = '2025-05-05T05:05:05Z'").run();
+    const backup = await get<Backup>('/export/json');
+    const other = world();
+    await load(JSON.stringify(backup), 'replace', false, other).expect(200);
+    const kept = (await get<Backup>('/export/json', other)).eans;
+    expect(kept).toMatchObject([{ edition: 'Corrigée', validatedAt: '2025-05-05T05:05:05Z' }]);
+
+    const recent = world();
+    await add('Autre', { ean: '3333297313544', edition: 'Récente' }, recent);
+    await load(JSON.stringify(backup), 'add', false, recent).expect(200);
+    expect((await get<Backup>('/export/json', recent)).eans).toMatchObject([{ edition: 'Récente' }]);
+  });
+
   it('un essai à blanc ou un fichier fautif ne change rien', async () => {
     await fill();
     const before = await get<Backup>('/export/json');

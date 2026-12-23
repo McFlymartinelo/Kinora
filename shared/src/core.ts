@@ -255,7 +255,7 @@ export interface CollectionSummary {
 
 // Images --------------------------------------------------------------------------
 
-export const IMAGE_SIZES = ['w92', 'w185', 'w342', 'w500', 'w780'] as const;
+export const IMAGE_SIZES = ['w92', 'w185', 'w342', 'w500', 'w780', 'w1280'] as const;
 export type ImageSize = (typeof IMAGE_SIZES)[number];
 
 // Erreurs de validation --------------------------------------------------------------

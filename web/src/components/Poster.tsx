@@ -3,7 +3,7 @@ import { useState } from 'react';
 interface Props {
   title: string;
   path: string | null;
-  size: 'w92' | 'w185' | 'w342';
+  size: 'w92' | 'w185' | 'w342' | 'w500';
   /** Vrai si le titre est déjà écrit à côté : l'image devient décorative. */
   decorative?: boolean;
   className?: string;
@@ -24,7 +24,7 @@ export function Poster({ title, path, size, decorative = false, className = '' }
     );
   // Sans affiche, le titre devient la jaquette ; il suit la largeur de la vignette.
   return (
-    <span aria-hidden={decorative || undefined} style={{ backgroundColor: tint(title) }} className={`${box} @container`}>
+    <span aria-hidden={decorative || undefined} style={{ backgroundColor: tint(title) }} className={`${box} text-white @container`}>
       <span className="m-[9cqw] line-clamp-5 type-spine text-[17cqw] leading-[1.02] hyphens-auto wrap-break-word">{title}</span>
     </span>
   );

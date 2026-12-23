@@ -7,6 +7,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { spineColors } from '../shelves';
+import { useTheme } from '../theme';
 import { tint } from './Poster';
 
 // Dimensions réelles, en centimètres.
@@ -55,7 +56,7 @@ function drawSpine(ctx: CanvasRenderingContext2D, copy: ShelfCopy, x: number, y:
   ctx.translate(x + w / 2, y + h * 0.52);
   ctx.rotate(Math.PI / 2);
   ctx.fillStyle = fg;
-  ctx.font = `600 ${w * 0.62}px 'Inter Tight Variable', sans-serif`;
+  ctx.font = `600 ${w * 0.62}px 'Bricolage Grotesque Variable', sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const max = h * 0.86;
@@ -91,7 +92,7 @@ function useFontsReady(): boolean {
   useEffect(() => {
     let alive = true;
     const done = () => alive && setReady(true);
-    document.fonts.load("600 20px 'Inter Tight Variable'").then(done, done);
+    document.fonts.load("600 20px 'Bricolage Grotesque Variable'").then(done, done);
     return () => {
       alive = false;
     };
@@ -176,18 +177,25 @@ function Cases({ slots, hidden, onSelect }: { slots: Slot[]; hidden: number | nu
   );
 }
 
+/** Planches, montants et fond du meuble. */
+const LIGHT = ['#c3c9d4', '#adb4c1', '#e2e6ec'] as const;
+const WOOD = {
+  salle: ['#4a5364', '#3a4250', '#1c222c'], videoclub: LIGHT, galerie: LIGHT, bibliotheque: ['#b0733f', '#8a5528', '#3d210e'],
+} as const;
+
 function Furniture({ width, height, planks }: Pick<ReturnType<typeof layout>, 'width' | 'height' | 'planks'>) {
   const box = useDisposed(useMemo(() => new BoxGeometry(), []));
   const depth = DEPTH + 2;
+  const [plank, side, back] = WOOD[useTheme()];
   return (
     <group>
       {planks.map((y) => (
-        <mesh key={y} geometry={box} position={[0, y, -0.4]} scale={[width, PLANK, depth]}><meshLambertMaterial color="#4a5364" /></mesh>
+        <mesh key={y} geometry={box} position={[0, y, -0.4]} scale={[width, PLANK, depth]}><meshLambertMaterial color={plank} /></mesh>
       ))}
-      {[-1, 1].map((side) => (
-        <mesh key={side} geometry={box} position={[(side * (width + PLANK)) / 2, 0, -0.4]} scale={[PLANK, height, depth]}><meshLambertMaterial color="#3a4250" /></mesh>
+      {[-1, 1].map((edge) => (
+        <mesh key={edge} geometry={box} position={[(edge * (width + PLANK)) / 2, 0, -0.4]} scale={[PLANK, height, depth]}><meshLambertMaterial color={side} /></mesh>
       ))}
-      <mesh geometry={box} position={[0, 0, -FRONT - 1.2]} scale={[width, height, 0.4]}><meshLambertMaterial color="#1c222c" /></mesh>
+      <mesh geometry={box} position={[0, 0, -FRONT - 1.2]} scale={[width, height, 0.4]}><meshLambertMaterial color={back} /></mesh>
     </group>
   );
 }

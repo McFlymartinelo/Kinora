@@ -44,7 +44,7 @@ export function Shelves() {
   return (
     <div className={`flex flex-col gap-4 ${spot ? 'pb-40' : ''}`}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
+        <div className="page-head">
         <PageTitle>Mes étagères</PageTitle>
         {shelf && (
           <p className="mt-1 text-sm text-muted">
@@ -83,7 +83,7 @@ export function Shelves() {
         </>
       )}
       {data && spot && (
-        <div className="fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 mx-auto max-w-xl px-5 lg:bottom-6 lg:left-60">
+        <div className="fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 mx-auto max-w-xl px-5 lg:bottom-6">
           <SelectedCopy spot={spot} onClose={() => select(null)}>
             <MoveControls spot={spot} shelves={data.shelves} move={move} />
           </SelectedCopy>

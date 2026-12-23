@@ -37,7 +37,7 @@ export function Shelves3D() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
+        <div className="page-head">
           <PageTitle>Mes étagères</PageTitle>
           <p className="mt-1 text-sm text-muted">Glisse pour tourner, pince pour zoomer</p>
         </div>

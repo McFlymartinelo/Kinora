@@ -145,7 +145,7 @@ function Row({ rowId, label, copies, overfull = false, empty, selected, onSelect
             {copies.length === 0 && <li className="grid mb-1.5 h-[calc(100%-0.375rem)] w-full place-items-center rounded border border-dashed border-line text-sm text-muted">{empty}</li>}
           </ul>
         </SortableContext>
-        {!pile && <div aria-hidden="true" className="h-3 rounded-xs border-t border-control bg-raised" />}
+        {!pile && <div aria-hidden="true" className="h-3 rounded-xs border-t border-control bg-raised bibliotheque:border-0 bibliotheque:bg-(image:--plank)" />}
       </div>
     </section>
   );

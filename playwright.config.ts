@@ -13,6 +13,11 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     locale: 'fr-FR',
+    // Une grille dès l'accueil ; les autres thèmes ont leurs essais dans themes.spec.ts.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: `http://127.0.0.1:${port}`, localStorage: [{ name: 'kinora-theme', value: process.env.E2E_THEME ?? 'galerie' }] }],
+    },
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     trace: 'retain-on-failure',
