@@ -39,6 +39,7 @@ Toutes les routes sont sous `/api`. Les erreurs ont la forme `{ "error": { "code
 | `GET /shelves` | étagères, rangées et boîtiers, plus la pile « à ranger » |
 | `POST /shelves`, `PUT\|DELETE /shelves/:id` | décrire un meuble ; les boîtiers ne sont jamais supprimés |
 | `POST /shelves/move` | déplacer un boîtier (`copyId`, `rowId` ou `null`, `index`) |
+| `POST /shelves/:id/position` | changer la place d'une étagère dans la pile (`index`, 0 = tout en haut) |
 | `POST /shelves/:id/sort` | trier de A à Z (`addUnplaced` ajoute la pile « à ranger ») |
 | `GET /loans`, `POST /loans`, `POST /loans/:id/return` | prêts en cours et historique |
 | `GET\|POST /wishlist`, `PUT\|DELETE /wishlist/:id` | envies ; ajouter un exemplaire du bon format retire l'envie |

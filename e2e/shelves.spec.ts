@@ -186,7 +186,7 @@ test('en 3D : choisit par la liste, au doigt, et n’est chargée qu’à la dem
   await start(page);
   expect(scripts.some((u) => u.includes('Shelf3D'))).toBe(false);
   await page.getByRole('link', { name: '3D' }).click();
-  const scene = page.getByRole('img', { name: /Salon en 3D : 7 boîtiers/ });
+  const scene = page.getByRole('img', { name: /2 étagères empilées en 3D : 7 boîtiers/ });
   await expect(scene.locator('canvas')).toBeVisible();
   expect(scripts.some((u) => u.includes('Shelf3D'))).toBe(true);
   await page.waitForTimeout(1000);
@@ -213,4 +213,29 @@ test('en 3D : choisit par la liste, au doigt, et n’est chargée qu’à la dem
   await page.mouse.move(box.x + 200, box.y + 90, { steps: 8 });
   await page.mouse.up();
   expect(await card.innerText()).toBe(chosen);
+});
+
+test('en 3D : empile les étagères, change leur ordre et range un boîtier', async ({ page }) => {
+  await page.goto('/etageres/3d');
+  const tabs = page.getByRole('group', { name: 'Étagère' }).getByRole('button');
+  await expect(tabs).toHaveText(['Toutes', 'Salon', 'Chambre']);
+  await expect(tabs.first()).toHaveAttribute('aria-pressed', 'true');
+  await tabs.nth(2).click();
+  await expect(tabs.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await tabs.first().click();
+
+  await page.getByRole('button', { name: 'Monter Chambre' }).click();
+  await expect(tabs).toHaveText(['Toutes', 'Chambre', 'Salon']);
+  await expect(page.getByText('Chambre : position 1 sur 2.')).toBeAttached();
+  await audit(page);
+  await page.reload();
+  await expect(tabs).toHaveText(['Toutes', 'Chambre', 'Salon']);
+  await page.getByRole('button', { name: 'Descendre Chambre' }).click();
+  await expect(tabs).toHaveText(['Toutes', 'Salon', 'Chambre']);
+
+  await page.getByRole('combobox', { name: 'Choisir un boîtier' }).selectOption('Horizon Perdu');
+  const card = page.getByRole('region', { name: 'Boîtier choisi' });
+  await card.getByRole('button', { name: 'Déplacer vers la gauche' }).click();
+  await expect(card).toContainText('Salon · Rangée 1 · Position 1');
+  await page.waitForLoadState('networkidle');
 });

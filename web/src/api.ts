@@ -69,6 +69,7 @@ export const api = {
   addShelf: (input: ShelfInput) => send<Shelves & { id: number }>('POST', '/shelves', input),
   updateShelf: (id: number, input: ShelfInput) => send<Shelves>('PUT', `/shelves/${id}`, input),
   deleteShelf: (id: number) => call<Shelves>(`/shelves/${id}`, { method: 'DELETE' }),
+  reorderShelf: (id: number, index: number) => send<Shelves>('POST', `/shelves/${id}/position`, { index }),
   sortShelf: (id: number, addUnplaced: boolean) => send<Shelves>('POST', `/shelves/${id}/sort`, { addUnplaced }),
   moveCopy: (move: Move) => send<Shelves>('POST', '/shelves/move', move),
   loans: () => call<Loans>('/loans'),

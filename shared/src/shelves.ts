@@ -27,6 +27,8 @@ export const moveSchema = z.strictObject({
   index: z.number().int().min(0),
 });
 export type Move = z.infer<typeof moveSchema>;
+/** Place d'une étagère dans la pile, à partir de 0 (tout en haut). */
+export const shelfPositionSchema = z.strictObject({ index: z.number().int().min(0) });
 export const shelfSortSchema = z.strictObject({ addUnplaced: z.boolean() });
 
 export interface ShelfCopy {
