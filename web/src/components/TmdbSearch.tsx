@@ -9,7 +9,7 @@ import { Poster } from './Poster';
 import { ErrorMessage, inputStyle } from './ui';
 
 export const resultStyle =
-  'flex w-full gap-4 rounded-2xl border border-line bg-surface p-3 text-left hover:border-accent';
+  'flex w-full gap-4 rounded-2xl border border-transparent bg-surface p-3 text-left hover:border-control';
 
 interface Props {
   initial?: string;

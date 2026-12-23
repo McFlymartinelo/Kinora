@@ -43,15 +43,17 @@ export function Shelves() {
   const small = `${secondaryButton} min-h-11! text-sm`;
   return (
     <div className={`flex flex-col gap-4 ${spot ? 'pb-40' : ''}`}>
-      <div>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
         <PageTitle>Mes étagères</PageTitle>
         {shelf && (
           <p className="mt-1 text-sm text-muted">
             {shelf.label} · {plural(shelf.rows.length, 'rangée')} · {plural(count, 'boîtier')}
           </p>
         )}
+        </div>
+        <ViewToggle current="/etageres" shelfId={shelf?.id} />
       </div>
-      <ViewToggle current="/etageres" shelfId={shelf?.id} />
       {error && (
         <ErrorMessage error={error}>
           <button type="button" className={secondaryButton} onClick={() => refetch()}>Réessayer</button>
@@ -74,14 +76,14 @@ export function Shelves() {
             ? <p className="py-6 text-center text-muted">Aucun boîtier à ranger. <Link to="/scanner" className="font-semibold text-accent underline">Ajouter un film</Link></p>
             : <p className="text-sm text-muted">Maintiens une tranche pour la déplacer, ou touche-la pour la choisir.</p>}
           <ShelfBoard data={data} shelf={shelf} selected={spot?.copy.id ?? null} onSelect={select} move={move} />
-          <div className="flex gap-3">
+          <div className="flex max-w-md gap-3">
             <button type="button" className={small} onClick={() => open('sort')}>Trier de A à Z</button>
             <button type="button" className={small} onClick={() => open('edit')}>Modifier l'étagère</button>
           </div>
         </>
       )}
       {data && spot && (
-        <div className="fixed inset-x-0 bottom-[calc(6.75rem+env(safe-area-inset-bottom))] mx-auto max-w-xl px-5">
+        <div className="fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 mx-auto max-w-xl px-5 lg:bottom-6 lg:left-60">
           <SelectedCopy spot={spot} onClose={() => select(null)}>
             <MoveControls spot={spot} shelves={data.shelves} move={move} />
           </SelectedCopy>

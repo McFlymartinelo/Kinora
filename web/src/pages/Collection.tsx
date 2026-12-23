@@ -5,18 +5,18 @@ import { api } from '../api';
 import { CopyTile } from '../components/CopyTile';
 import { SearchIcon } from '../components/icons';
 import { ErrorMessage, inputStyle, Loading, Notice, PageTitle, primaryButton, secondaryButton } from '../components/ui';
-import { ViewToggle } from '../components/ViewToggle';
 import { useDebounced } from '../hooks';
 import { plural } from '../labels';
 
 const PAGE = 60;
 
-const FILTERS: Record<string, { label: string; query: Record<string, string> }> = {
+/** `color` : celle du bandeau des boîtiers, dont ces boutons servent aussi de légende. */
+const FILTERS: Record<string, { label: string; color?: string; query: Record<string, string> }> = {
   '': { label: 'Tous', query: {} },
-  '4k': { label: '4K UHD', query: { format: 'uhd4k' } },
-  bluray: { label: 'Blu-ray', query: { format: 'bluray' } },
-  dvd: { label: 'DVD', query: { format: 'dvd' } },
-  steelbook: { label: 'Steelbook', query: { steelbook: 'true' } },
+  '4k': { label: '4K UHD', color: 'bg-uhd4k', query: { format: 'uhd4k' } },
+  bluray: { label: 'Blu-ray', color: 'bg-bluray', query: { format: 'bluray' } },
+  dvd: { label: 'DVD', color: 'bg-dvd', query: { format: 'dvd' } },
+  steelbook: { label: 'Steelbook', color: 'bg-steelbook', query: { steelbook: 'true' } },
 };
 const SORTS: Record<string, { label: string; query: Record<string, string> }> = {
   '': { label: 'Ajouts récents', query: { sort: 'added', order: 'desc' } },
@@ -75,9 +75,9 @@ export function Collection() {
     setParams(sort ? { tri: sort } : {}, { replace: true });
   };
 
-  const select = `${inputStyle} min-h-11! text-sm!`;
+  const select = 'min-h-11 min-w-0 rounded-xl bg-transparent px-2 text-sm font-medium text-muted hover:text-text [&>option]:bg-raised [&>option]:text-text';
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div>
         <PageTitle>Ma collection</PageTitle>
         {!!summary.data?.total && (
@@ -90,7 +90,6 @@ export function Collection() {
           </p>
         )}
       </div>
-      <ViewToggle current="/" />
       <Notice />
       {summary.data?.total === 0 ? (
         <div className="mx-auto flex max-w-sm flex-col gap-5 py-12 text-center">
@@ -99,22 +98,23 @@ export function Collection() {
         </div>
       ) : (
         <>
-          <div role="search" className="flex flex-col gap-3">
-            <div className="relative">
+          <div role="search" className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
+            <div className="relative lg:min-w-72 lg:flex-1">
               <label htmlFor="q" className="sr-only">Rechercher dans ma collection</label>
               <span className="pointer-events-none absolute top-3.5 left-3.5 text-muted"><SearchIcon size={20} /></span>
               <input id="q" type="search" value={text} onChange={(e) => setText(e.target.value)} maxLength={200}
                 placeholder="Titre, réalisateur, acteur…" autoComplete="off" enterKeyHint="search" className={`${inputStyle} pl-11`} />
             </div>
             <div role="group" aria-label="Format" className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
-              {Object.entries(FILTERS).map(([value, { label }]) => (
+              {Object.entries(FILTERS).map(([value, { label, color }]) => (
                 <button key={value} type="button" aria-pressed={filter === value} onClick={() => set('filtre', value)}
-                  className="min-h-11 shrink-0 rounded-full border border-control bg-surface px-4 text-sm font-medium aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:font-semibold aria-pressed:text-on-accent">
+                  className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-surface px-3.5 text-sm font-medium hover:bg-raised aria-pressed:bg-text aria-pressed:font-semibold aria-pressed:text-bg">
+                  {color && <span aria-hidden="true" className={`h-4 w-1.5 rounded-xs inset-ring inset-ring-white/20 ${color}`} />}
                   {label}
                 </button>
               ))}
             </div>
-            <div className="flex gap-3">
+            <div className="-mx-2 -my-2 flex justify-between gap-2 lg:w-full lg:justify-start">
               <select aria-label="Genre" value={genre} onChange={(e) => set('genre', e.target.value)} className={select}>
                 <option value="">Tous les genres</option>
                 {summary.data?.genres.map((g) => <option key={g.id} value={g.id}>{g.name} ({g.count})</option>)}
@@ -134,18 +134,18 @@ export function Collection() {
             </ErrorMessage>
           )}
           {total === 0 && filtered && (
-            <button type="button" className={secondaryButton} onClick={reset}>Effacer les filtres</button>
+            <button type="button" className={`${secondaryButton} max-w-sm`} onClick={reset}>Effacer les filtres</button>
           )}
           {!!total && (
             <ul
               // Ouvrir une fiche juste après avoir tapé ne doit pas perdre la recherche.
               onClickCapture={() => text.trim() !== (params.get('q') ?? '') && set('q', text.trim())}
-              className={`grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 ${copies.isPlaceholderData ? 'opacity-60' : ''}`}>
+              className={`grid grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] gap-x-3 gap-y-5 sm:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] lg:gap-x-5 lg:gap-y-7 ${copies.isPlaceholderData ? 'opacity-60' : ''}`}>
               {copies.data!.pages.flatMap((p) => p.items).map((copy) => <CopyTile key={copy.id} copy={copy} />)}
             </ul>
           )}
           {copies.hasNextPage && (
-            <button type="button" className={secondaryButton} onClick={() => copies.fetchNextPage()}>
+            <button type="button" className={`${secondaryButton} mx-auto max-w-sm`} onClick={() => copies.fetchNextPage()}>
               {copies.isFetchingNextPage ? 'Chargement…' : 'Afficher la suite'}
             </button>
           )}

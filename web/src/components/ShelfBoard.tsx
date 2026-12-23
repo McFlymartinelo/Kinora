@@ -107,7 +107,7 @@ export function ShelfBoard({ data, shelf, selected, onSelect, move }: Props) {
           draggable: 'Entrée pour sélectionner. Espace pour déplacer, puis les flèches, Espace pour poser, Échap pour annuler.',
         },
       }}>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 lg:gap-6">
         {rows.map((row, i) => (
           <Row key={row.id} rowId={row.id} copies={row.copies} selected={selected} onSelect={onSelect}
             label={[`Rangée ${i + 1}`, `${row.copies.length}/${row.capacity}`,
@@ -133,19 +133,19 @@ function Row({ rowId, label, copies, overfull = false, empty, selected, onSelect
   const pile = rowId === null;
   return (
     <section aria-label={label}>
-      <h2 className="truncate text-xs text-muted">
+      <h2 className="truncate text-sm text-muted">
         {label}{overfull && <span className="font-semibold text-danger"> · trop pleine</span>}
       </h2>
       <div ref={setNodeRef} className={`-mx-5 overflow-x-auto px-5 pt-3 [scrollbar-width:thin] ${pile ? 'pb-1' : ''}`}>
         <SortableContext items={copies.map((c) => c.id)} strategy={horizontalListSortingStrategy}>
-          <ul className="flex h-23 w-max min-w-full items-end gap-0.5">
+          <ul className="flex h-24 w-max min-w-full items-end gap-px px-1.5 lg:h-40">
             {copies.map((copy) => (
               <SortableSpine key={copy.id} copy={copy} rowId={rowId} selected={copy.id === selected} onSelect={onSelect} />
             ))}
-            {copies.length === 0 && <li className="grid h-full w-full place-items-center rounded border border-dashed border-line text-sm text-muted">{empty}</li>}
+            {copies.length === 0 && <li className="grid mb-1.5 h-[calc(100%-0.375rem)] w-full place-items-center rounded border border-dashed border-line text-sm text-muted">{empty}</li>}
           </ul>
         </SortableContext>
-        {!pile && <div aria-hidden="true" className="h-2 rounded-xs bg-raised" />}
+        {!pile && <div aria-hidden="true" className="h-3 rounded-xs border-t border-control bg-raised" />}
       </div>
     </section>
   );
@@ -174,9 +174,9 @@ function Spine({ copy, lifted }: { copy: ShelfCopy; lifted?: boolean }) {
   const { bg, fg, band } = spineColors(copy);
   return (
     <span style={{ background: bg, color: fg, borderTopColor: band }}
-      className={`flex h-23 w-6 items-center justify-center overflow-hidden rounded-xs border-t-4 inset-ring inset-ring-white/20 ${
+      className={`flex h-24 w-7 items-center justify-center overflow-hidden rounded-xs border-t-8 inset-ring lg:h-40 lg:w-9 inset-ring-white/20 ${
         lifted ? '-translate-y-2.5 outline-2 outline-accent' : ''}`}>
-      <span className="max-h-19 truncate text-[11px] font-semibold [writing-mode:vertical-rl]">{copy.title}</span>
+      <span className="max-h-21 truncate type-spine text-[13px] [writing-mode:vertical-rl] lg:max-h-35 lg:text-lg">{copy.title}</span>
     </span>
   );
 }

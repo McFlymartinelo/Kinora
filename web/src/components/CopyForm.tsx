@@ -6,6 +6,7 @@ import { type FormEvent, type ReactNode, useState } from 'react';
 import {
   COMMON_LANGUAGES, CONDITION_LABELS, FORMAT_LABELS, languageName, OTHER_LANGUAGES, REGIONS,
 } from '../labels';
+import { FORMAT_COLORS } from './CopyTile';
 import { type FieldErrors, focusFirstError, manualFilmFrom, ManualFilmFields, optional, Select, TextField } from './fields';
 import { Poster } from './Poster';
 import { resultStyle, TmdbSearch } from './TmdbSearch';
@@ -13,7 +14,7 @@ import { forgetCollection, useShelves } from '../shelves';
 import { ErrorMessage, primaryButton, secondaryButton, textButton } from './ui';
 
 const chip =
-  'flex min-h-11 items-center justify-center border border-control bg-surface px-4 text-sm font-medium has-checked:border-accent has-checked:bg-accent has-checked:font-semibold has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent';
+  'flex min-h-11 items-center justify-center border border-control bg-surface px-4 text-sm font-medium has-checked:border-text has-checked:bg-text has-checked:font-semibold has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent';
 
 function Languages({ name, label, initial }: { name: string; label: string; initial: string[] }) {
   const [shown, setShown] = useState([...new Set([...COMMON_LANGUAGES, ...initial])]);
@@ -82,7 +83,7 @@ function BoxFilms({ films, onChange }: { films: FilmEntry[]; onChange: (films: F
         <ul className="flex flex-col gap-2">
           {films.map((f, i) => (
             <li key={`${f.filmId}-${f.tmdbId}-${f.title}`} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-2">
-              <Poster title={f.title} path={f.posterPath} size="w92" decorative className="w-9 shrink-0 rounded text-[0]" />
+              <Poster title={f.title} path={f.posterPath} size="w92" decorative className="w-9 shrink-0 rounded" />
               <span className="min-w-0 flex-1 wrap-anywhere">
                 {f.title} {f.year && <span className="text-sm text-muted">({f.year})</span>}
               </span>
@@ -201,7 +202,8 @@ export function CopyForm({ copy, films: initialFilms, manualTitle, submitLabel, 
         <legend className="mb-2 text-sm text-muted">Format</legend>
         <div className="flex gap-2">
           {(['bluray', 'uhd4k', 'dvd'] as const).map((f) => (
-            <label key={f} className={`${chip} flex-1 rounded-xl`}>
+            <label key={f} className={`${chip} relative min-h-14! flex-1 overflow-hidden rounded-xl px-2! pt-2`}>
+              <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-2 ${FORMAT_COLORS[f]}`} />
               <input type="radio" name="format" value={f} checked={format === f} onChange={() => setFormat(f)} className="sr-only" />
               {FORMAT_LABELS[f]}
             </label>
@@ -212,25 +214,28 @@ export function CopyForm({ copy, films: initialFilms, manualTitle, submitLabel, 
         <input type="checkbox" name="isSteelbook" defaultChecked={copy?.isSteelbook} className="size-5 accent-accent" />
         Boîtier Steelbook
       </label>
-      <TextField name="edition" label="Édition" errors={errors} placeholder="Collector, version longue…" defaultValue={copy?.edition} />
-      <div className="flex gap-3">
-        {/* La clé réinitialise la zone quand le format change : les zones ne sont pas les mêmes. */}
-        <Select key={format} name="region" label="Zone" defaultValue={region}>
-          <option value="">Non précisée</option>
-          {regions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          {region && !regions.some(([value]) => value === region) && <option value={region}>{region}</option>}
-        </Select>
-        <Select name="condition" label="État" defaultValue={copy?.condition ?? ''}>
-          <option value="">Non précisé</option>
-          {CONDITIONS.map((c) => <option key={c} value={c}>{CONDITION_LABELS[c]}</option>)}
-        </Select>
-      </div>
       <RowSelect defaultValue={initialRow ?? 'auto'} title={films?.length === 1 && !copy?.title ? films[0]!.title : undefined} />
-      <Languages name="audio" label="Langues des pistes" initial={copy?.audio ?? []} />
-      <Languages name="subtitles" label="Sous-titres" initial={copy?.subtitles ?? []} />
-      <details className="rounded-2xl border border-line bg-surface">
-        <summary className="min-h-12 px-4 py-3 font-semibold">Plus de détails</summary>
-        <div className="flex flex-col gap-5 px-4 pt-1 pb-4 [&_input]:bg-bg [&_textarea]:bg-bg">
+      {/* Ouvert pour un exemplaire existant : on vient justement compléter ces champs. */}
+      <details open={copy?.id !== undefined} className="rounded-2xl bg-surface">
+        <summary className="min-h-12 rounded-2xl px-4 py-3 font-semibold">
+          Plus de détails <span className="text-sm font-normal text-muted">édition, langues, état…</span>
+        </summary>
+        <div className="flex flex-col gap-5 px-4 pt-1 pb-4 [&_input]:bg-bg [&_select]:bg-bg [&_textarea]:bg-bg">
+          <TextField name="edition" label="Édition" errors={errors} placeholder="Collector, version longue…" defaultValue={copy?.edition} />
+          <div className="flex gap-3">
+            {/* La clé réinitialise la zone quand le format change : les zones ne sont pas les mêmes. */}
+            <Select key={format} name="region" label="Zone" defaultValue={region}>
+              <option value="">Non précisée</option>
+              {regions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              {region && !regions.some(([value]) => value === region) && <option value={region}>{region}</option>}
+            </Select>
+            <Select name="condition" label="État" defaultValue={copy?.condition ?? ''}>
+              <option value="">Non précisé</option>
+              {CONDITIONS.map((c) => <option key={c} value={c}>{CONDITION_LABELS[c]}</option>)}
+            </Select>
+          </div>
+          <Languages name="audio" label="Langues des pistes" initial={copy?.audio ?? []} />
+          <Languages name="subtitles" label="Sous-titres" initial={copy?.subtitles ?? []} />
           <TextField name="ean" label="Code-barres (EAN)" errors={errors} inputMode="numeric" defaultValue={copy?.ean} />
           <TextField name="video" label="Image" errors={errors} placeholder="2160p · HDR10 · Dolby Vision" defaultValue={copy?.video} />
           <TextField name="audioDetails" label="Formats audio" errors={errors} placeholder="DTS-HD MA 5.1 (FR, EN)" defaultValue={copy?.audioDetails} />
@@ -240,12 +245,15 @@ export function CopyForm({ copy, films: initialFilms, manualTitle, submitLabel, 
         </div>
       </details>
       {saving.isError && <ErrorMessage error={saving.error} />}
-      <div className="flex flex-col gap-2.5">
-        <button type="submit" aria-disabled={saving.isPending} className={primaryButton}>
-          {saving.isPending ? 'Enregistrement…' : submitLabel}
-        </button>
+      <>
+        {/* Toujours sous le pouce, même quand les détails sont ouverts. */}
+        <div className="sticky bottom-0 z-1 bg-bg pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <button type="submit" aria-disabled={saving.isPending} className={primaryButton}>
+            {saving.isPending ? 'Enregistrement…' : submitLabel}
+          </button>
+        </div>
         {footer}
-      </div>
+      </>
     </form>
   );
 }

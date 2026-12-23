@@ -11,9 +11,9 @@ const square = 'grid size-11 shrink-0 place-items-center rounded-xl border borde
 export function SelectedCopy({ spot, onClose, children }: { spot: Spot; onClose: () => void; children?: ReactNode }) {
   const { copy } = spot;
   return (
-    <section aria-label="Boîtier choisi" className="flex flex-col gap-3 rounded-2xl border border-accent bg-surface p-3">
+    <section aria-label="Boîtier choisi" className="flex flex-col gap-3 rounded-2xl border border-control bg-raised p-3 shadow-2xl shadow-black/60">
       <div className="flex items-center gap-3.5">
-        <Poster title={copy.title} path={copy.posterPath} size="w185" decorative className="w-12 shrink-0 p-1! [&_span]:text-[9px]" />
+        <Poster title={copy.title} path={copy.posterPath} size="w185" decorative className="w-12 shrink-0" />
         <div className="min-w-0 flex-1" aria-live="polite">
           <p className="truncate font-display text-lg leading-tight font-bold">{copy.title}</p>
           <p className="mt-0.5 text-sm text-muted">{copyMeta(copy)}</p>

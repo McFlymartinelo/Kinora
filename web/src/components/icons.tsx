@@ -35,8 +35,8 @@ export const GridIcon = icon(
 export const HeartIcon = icon(<path d="M12 20S4 15 4 9.3A4.3 4.3 0 0112 7a4.3 4.3 0 018 2.3C20 15 12 20 12 20z" />);
 export const ChartIcon = icon(<path d="M5 20v-7M12 20V4M19 20v-10" />);
 export const SettingsIcon = icon(
-  <>
-    <circle cx="12" cy="12" r="3" />
-    <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
-  </>,
+  <><path d="M4 8h7M17 8h3M4 16h3M13 16h7" /><circle cx="14" cy="8" r="2.5" /><circle cx="10" cy="16" r="2.5" /></>,
 );
+export const ShelfIcon = icon(<path d="M3 20h18M5 16V5h3v11zM10.5 16V8h3v8zM16 6l2.6-.8L21 15l-2.7.8z" />);
+export const LoanIcon = icon(<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" />);
+export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />);

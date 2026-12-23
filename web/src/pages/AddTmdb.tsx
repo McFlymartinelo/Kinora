@@ -30,7 +30,7 @@ export function AddTmdb() {
       )}
       {film && !code.isLoading && (
         <>
-          <section aria-label="Film choisi" className="flex gap-4 rounded-2xl border border-line bg-surface p-3.5">
+          <section aria-label="Film choisi" className="flex gap-4 rounded-2xl bg-surface p-3.5">
             <Poster title={film.title} path={film.posterPath} size="w185" decorative className="w-24 shrink-0 self-start" />
             <div className="flex min-w-0 flex-col gap-1.5 text-sm text-muted">
               {code.data?.match?.tmdbId === film.tmdbId && (

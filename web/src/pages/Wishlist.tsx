@@ -8,7 +8,7 @@ import { CopyForm } from '../components/CopyForm';
 import { type FieldErrors, focusFirstError, issuesByField, optional, TextField } from '../components/fields';
 import { Poster } from '../components/Poster';
 import { resultStyle, TmdbSearch } from '../components/TmdbSearch';
-import { ErrorMessage, Loading, Notice, PageTitle, primaryButton, secondaryButton } from '../components/ui';
+import { ErrorMessage, Loading, Notice, PageTitle, secondaryButton } from '../components/ui';
 import { WishForm } from '../components/WishForm';
 import { useAdded } from '../ean';
 import { FORMAT_LABELS, PRIORITY_LABELS } from '../labels';
@@ -18,12 +18,14 @@ export const useWishlist = () => useQuery({ queryKey: ['wishlist'], queryFn: api
 export function Wishlist() {
   const { data, error, refetch } = useWishlist();
   const [editing, setEditing] = useState<Wish>();
-  const action = 'flex min-h-11 flex-1 items-center justify-center rounded-xl border border-control bg-bg px-3 text-sm font-semibold';
+  const action = 'flex min-h-11 flex-1 items-center justify-center rounded-xl border border-control px-3 text-sm font-semibold hover:bg-raised';
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-4">
-      <PageTitle>Mes envies</PageTitle>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <PageTitle>Mes envies</PageTitle>
+        <Link to="/envies/ajouter" className={`${secondaryButton} lg:w-auto!`}>Ajouter une envie</Link>
+      </div>
       <Notice />
-      <Link to="/envies/ajouter" className={primaryButton}>Ajouter une envie</Link>
       {error && (
         <ErrorMessage error={error}>
           <button type="button" className={secondaryButton} onClick={() => refetch()}>Réessayer</button>
@@ -32,15 +34,15 @@ export function Wishlist() {
       {!data && !error && <Loading />}
       {data?.length === 0 && <p className="py-6 text-center text-muted">Note ici les films que tu cherches, avec le format voulu.</p>}
       {data && data.length > 0 && (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {data.map((wish) => (
-            <li key={wish.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3">
+            <li key={wish.id} className="flex flex-col justify-between gap-4 rounded-2xl bg-surface p-4">
               <div className="flex gap-3.5">
-                <Poster title={wish.film.title} path={wish.film.posterPath} size="w185" decorative className="w-16 shrink-0 self-start p-1! [&_span]:text-[10px]" />
+                <Poster title={wish.film.title} path={wish.film.posterPath} size="w185" decorative className="w-20 shrink-0 self-start" />
                 <div className="flex min-w-0 flex-col gap-0.5 text-sm wrap-anywhere">
                   <Link to={`/films/${wish.film.id}`} className="font-display text-lg leading-tight font-bold">{wish.film.title}</Link>
                   <p className="text-muted">{[wish.film.year, wish.format ? FORMAT_LABELS[wish.format] : 'Tous formats'].filter(Boolean).join(' · ')}</p>
-                  <p className="font-semibold text-accent">{PRIORITY_LABELS[wish.priority]}</p>
+                  <p className="mt-1 font-semibold">{PRIORITY_LABELS[wish.priority]}</p>
                   {wish.owned.length > 0 && <p className="text-muted">Déjà en {wish.owned.map((f) => FORMAT_LABELS[f]).join(', ')}</p>}
                   {wish.notes && <p className="whitespace-pre-line text-muted">{wish.notes}</p>}
                 </div>

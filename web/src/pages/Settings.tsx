@@ -7,10 +7,10 @@ import { PageTitle } from '../components/ui';
 export function Settings() {
   const me = useQuery({ queryKey: ['me'], queryFn: api.me });
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-5">
+    <div className="flex max-w-2xl flex-col gap-5">
       <PageTitle>Réglages</PageTitle>
       {me.data?.email && (
-        <p className="flex flex-wrap items-center justify-between gap-x-4 text-muted">
+        <p className="flex flex-wrap items-center justify-between gap-x-4 rounded-2xl bg-surface px-5 py-3 text-muted">
           Connecté avec {me.data.email}
           {me.data.account ? (
             <button type="button" className="flex min-h-11 items-center font-semibold text-accent"
@@ -23,7 +23,7 @@ export function Settings() {
         </p>
       )}
       <Transfer />
-      <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+      <section className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
         <h2 className="font-display text-lg font-bold">À propos</h2>
         <p>Kinora, catalogue personnel de films physiques.</p>
         <p>
