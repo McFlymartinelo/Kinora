@@ -24,7 +24,7 @@ const REACH = 110;
 interface Props {
   className: string;
   /** Variable CSS donnée au décor du haut de page, de 0 (en haut) à 1 (après un peu de défilement). */
-  light: `--${string}`;
+  light?: `--${string}`;
   /** Prépare les particules et rend de quoi dessiner une image ; à définir hors du composant. */
   start: () => (pen: Pen, width: number, height: number, seconds: number, time: number) => void;
 }
@@ -42,6 +42,7 @@ export function Weather({ className, light, start }: Props) {
     let sky: HTMLElement | null = null;
     let shown = 0;
     const follow = () => {
+      if (!light) return;
       const scene = document.querySelector<HTMLElement>('main :is(.page-head, .film-scene)');
       const level = motion.matches ? 0 : Math.min(1, Math.max(0, window.scrollY) / REACH);
       if (scene === sky && level === shown) return;
@@ -74,7 +75,7 @@ export function Weather({ className, light, start }: Props) {
     document.addEventListener('visibilitychange', run);
     return () => {
       cancelAnimationFrame(frame);
-      sky?.style.removeProperty(light);
+      if (light) sky?.style.removeProperty(light);
       window.removeEventListener('scroll', follow);
       window.removeEventListener('resize', resize);
       motion.removeEventListener('change', run);

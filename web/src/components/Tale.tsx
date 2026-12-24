@@ -26,7 +26,7 @@ function Parchment({ film }: { film: FilmDetail }) {
     <>
       <div className="parchment">
         <span aria-hidden="true" className="rod" />
-        <Told text={film.overview!} className="sheet" initial onWord={write}>
+        <Told text={film.overview!} className="sheet" framed initial onWord={write}>
           <h2 className="font-display">{film.title}</h2>
         </Told>
         <span aria-hidden="true" className="rod" />

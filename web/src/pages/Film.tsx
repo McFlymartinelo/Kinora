@@ -11,6 +11,7 @@ import { LoanPanel } from '../components/LoanPanel';
 import { Poster } from '../components/Poster';
 import { BackLink, ErrorMessage, Loading, PageTitle, secondaryButton, textButton } from '../components/ui';
 import { Tale } from '../components/Tale';
+import { Vigil } from '../components/Vigil';
 import { Voice } from '../components/Voice';
 import { WishForm } from '../components/WishForm';
 import { useEffects } from '../effects';
@@ -168,6 +169,7 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
         {theme === 'galaxie' && isOn('generique') && film.overview && <Crawl film={film} />}
         {theme === 'dune' && isOn('voix') && film.overview && <Voice film={film} />}
         {theme === 'terre' && isOn('conte') && film.overview && <Tale film={film} />}
+        {theme === 'noel' && isOn('veillee') && film.overview && <Vigil film={film} />}
       </div>
     </header>
   );

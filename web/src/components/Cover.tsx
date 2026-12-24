@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { calm, type Effect, isOn, useEffects } from '../effects';
 import type { Theme } from '../theme';
 import { Hologram, ignite } from './Galaxy';
@@ -10,7 +11,7 @@ type Reveal = (cover: HTMLElement | null) => (() => void) | undefined;
  * Joue l'arrivée d'un boîtier quand il atteint l'écran : `data-<effet>` vaut `attend`, puis `vient`, puis disparaît.
  * Les styles sont dans la feuille du thème.
  */
-function reveal(effect: Effect & ('sable' | 'filet')): Reveal {
+function reveal(effect: Effect & ('sable' | 'filet' | 'papier')): Reveal {
   let watcher: IntersectionObserver | undefined;
   return (cover) => {
     if (!cover || !window.IntersectionObserver || !isOn(effect) || calm()) return;
@@ -34,11 +35,12 @@ function reveal(effect: Effect & ('sable' | 'filet')): Reveal {
 }
 
 /** À poser en `ref` sur un `.cover`. */
-export const REVEAL: Partial<Record<Theme, Reveal>> = { galaxie: ignite, dune: reveal('sable'), terre: reveal('filet') };
+export const REVEAL: Partial<Record<Theme, Reveal>> = { galaxie: ignite, dune: reveal('sable'), terre: reveal('filet'), noel: reveal('papier') };
 
-/** Ce qui recouvre l'affiche dans un `.cover` : projection d'un film prêté, ou filet d'or. */
+/** Ce qui recouvre l'affiche dans un `.cover` : projection ou papier cadeau d'un film prêté, ou filet d'or. */
 export function Dressing({ theme, loaned }: { theme: Theme; loaned: boolean }) {
   if (theme === 'galaxie') return loaned && <Hologram />;
+  if (theme === 'noel') return <Wrapping loaned={loaned} />;
   return theme === 'terre' && <Fillet />;
 }
 
@@ -49,5 +51,17 @@ function Fillet() {
       <rect x=".5" y=".5" width="99" height="149" rx="2" pathLength="1" strokeWidth="1.4" />
       <rect x="5" y="5" width="90" height="140" pathLength="1" strokeWidth=".9" />
     </svg>
+  );
+}
+
+/** Papier cadeau d'un film prêté ; il se plie sous les yeux (`data-neuf`) quand le prêt vient d'être noté. */
+function Wrapping({ loaned }: { loaned: boolean }) {
+  const isOn = useEffects();
+  const [already, setAlready] = useState(loaned);
+  if (already && !loaned) setAlready(false);
+  return loaned && isOn('papier') && (
+    <span aria-hidden="true" className="pack" data-neuf={already ? undefined : ''}>
+      <span className="flap" /><span className="flap" /><i className="tie" /><i className="tie" /><b className="knot" />
+    </span>
   );
 }

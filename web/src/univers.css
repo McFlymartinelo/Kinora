@@ -146,7 +146,7 @@
     z-index: 5;
     overflow: hidden;
   }
-  /* Le sable de Dune et la porte de Terre du Milieu couvrent aussi la navigation. */
+  /* Le sable de Dune, la porte de Terre du Milieu et le cadeau de Noël couvrent aussi la navigation. */
   .overall {
     z-index: 20;
   }
@@ -366,12 +366,12 @@
     .font-display {
       font-synthesis: none;
     }
-    /* Neige qui tombe derrière la page. */
+    /* Neige fixe derrière la page ; Winter.tsx la remplace par une neige qui tombe. */
     body::before {
       content: '';
       position: fixed;
       z-index: -1;
-      inset: -360px 0 0;
+      inset: 0;
       background: url('./decors/flocons.svg');
       pointer-events: none;
     }
@@ -437,8 +437,8 @@
       }
     }
     @media (prefers-reduced-motion: no-preference) {
-      body::before {
-        animation: neige 36s linear infinite;
+      :scope:not([data-sans~='neige']) body::before {
+        content: none;
       }
     }
   }
@@ -523,11 +523,5 @@
       padding: 0;
       background: none;
     }
-  }
-}
-
-@keyframes neige {
-  to {
-    transform: translateY(360px);
   }
 }
