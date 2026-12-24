@@ -2,6 +2,7 @@ import type { ComponentType, CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { Advent } from '../components/Advent';
+import { Channels } from '../components/Channels';
 import { Cockpit, Plans } from '../components/Cockpit';
 import { EffectsPanel } from '../components/EffectsPanel';
 import { TmdbLogo } from '../components/icons';
@@ -13,7 +14,7 @@ import { isLively, type LivelyTheme } from '../effects';
 import { setTheme, type Theme, THEMES, useTheme } from '../theme';
 
 /** Choix du thème propre aux thèmes animés. */
-const PICKERS: Record<LivelyTheme, ComponentType> = { galaxie: Cockpit, dune: Sietch, terre: Journey, noel: Advent };
+const PICKERS: Record<LivelyTheme, ComponentType> = { videoclub: Channels, galaxie: Cockpit, dune: Sietch, terre: Journey, noel: Advent };
 
 export function Settings() {
   const me = useQuery({ queryKey: ['me'], queryFn: api.me });

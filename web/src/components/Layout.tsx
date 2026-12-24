@@ -2,6 +2,7 @@ import { type ComponentType, useLayoutEffect, useRef } from 'react';
 import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { useWide } from '../hooks';
 import { type Theme, useTheme } from '../theme';
+import { Club, clubPassage } from './Club';
 import { Desert, dunePassage } from './Dune';
 import { GalaxySky, galaxyPassage } from './Galaxy';
 import { ChartIcon, GridIcon, HeartIcon, LoanIcon, PlusIcon, SettingsIcon, ShelfIcon } from './icons';
@@ -55,6 +56,7 @@ function useScrollMemory() {
 
 /** Mouvement des thèmes animés : leur décor, et leur passage d'une page à l'autre. */
 const MOTION: Partial<Record<Theme, { Decor: ComponentType; scene: Scene }>> = {
+  videoclub: { Decor: Club, scene: clubPassage },
   galaxie: { Decor: GalaxySky, scene: galaxyPassage },
   dune: { Decor: Desert, scene: dunePassage },
   terre: { Decor: Realm, scene: middlePassage },

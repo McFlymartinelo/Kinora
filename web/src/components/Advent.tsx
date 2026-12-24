@@ -6,7 +6,7 @@ import { primaryButton } from './ui';
 import { unwrap } from './Winter';
 
 /** Fenêtre de chaque thème : place en pour cent sur la façade, jour peint sur les volets, et vue de 80 × 70. */
-const WINDOWS: Record<Theme, { x: number; y: number; day: number; scene: ReactNode }> = {
+export const WINDOWS: Record<Theme, { x: number; y: number; day: number; scene: ReactNode }> = {
   salle: { x: 31, y: 10.5, day: 7, scene: <><path d="M0 0h80v70H0z" fill="#000" /><path d="M12 12h56v30H12z" fill="#dfe6f5" /><path d="M0 70V54q10-10 20 0 10-10 20 0 10-10 20 0 10-10 20 0v16z" fill="#262b36" /></> },
   videoclub: { x: 69, y: 10.5, day: 12, scene: <><path d="M0 0h80v70H0z" fill="#ffcf33" /><circle cx="40" cy="35" r="24" fill="#6a35d0" /><path d="M33 23v24l20-12z" fill="#fff" /></> },
   galerie: { x: 18, y: 42, day: 3, scene: <><path d="M0 0h80v70H0z" fill="#fff" /><path d="M12 14h24v34H12z" fill="#2458d3" /><path d="M44 14h24v34H44z" fill="#d6dce6" /><path d="M0 60h80" stroke="#14171c" strokeWidth="3" /></> },

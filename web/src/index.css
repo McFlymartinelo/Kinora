@@ -10,6 +10,7 @@
 @import './dune.css';
 @import './terre.css';
 @import './noel.css';
+@import './videoclub.css';
 
 @custom-variant salle ([data-theme='salle'] &);
 @custom-variant videoclub ([data-theme='videoclub'] &);

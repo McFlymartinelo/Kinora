@@ -16,13 +16,14 @@ interface MapProps {
 }
 
 const MAPS = {
+  videoclub: { Map: Pile, note: 'Plus la cassette est épaisse, plus tu as de films.' },
   galaxie: { Map: Worlds, note: 'Plus la planète est grosse, plus tu as de films.' },
   dune: { Map: Dunes, note: 'Plus la dune est haute, plus tu as de films.' },
   terre: { Map: Tree, note: 'Plus le feuillage est large, plus tu as de films.' },
   noel: { Map: Fir, note: 'Plus la boule est grosse, plus tu as de films.' },
 };
 
-/** Les genres en paysage : planètes, dunes, arbre ou sapin, selon le thème. */
+/** Les genres en paysage : cassettes, planètes, dunes, arbre ou sapin, selon le thème. */
 export function GenreMap({ theme, genres, films }: { theme: LivelyTheme; genres: Genre[]; films: number }) {
   const shown = genres.slice(0, 8);
   const [picked, setPicked] = useState(shown[0]!.id);
@@ -48,6 +49,24 @@ export function GenreMap({ theme, genres, films }: { theme: LivelyTheme; genres:
 const button = (g: Genre, pressed: boolean, pick: MapProps['pick']) => ({
   type: 'button' as const, 'aria-label': `${g.label}, ${plural(g.count, 'film')}`, 'aria-pressed': pressed, onClick: () => pick(g.id),
 });
+
+/** Couleur de chaque cassette, et décalage dans la pile en pour cent. */
+const SPINES = [['#e0254b', 3], ['#ff7a59', 0], ['#1268d4', 6], ['#7b2ff2', 2], ['#0b8a5f', 7], ['#ffb300', 1], ['#e85fae', 5], ['#5a6b8a', 3]] as const;
+
+/** Une pile de cassettes, la plus épaisse en bas. */
+function Pile({ genres, at, pick }: MapProps) {
+  const largest = Math.max(...genres.map((g) => g.count));
+  return (
+    <div className="pile mt-4">
+      {genres.map((g, i) => (
+        <button key={g.id} {...button(g, i === at, pick)} className="spine"
+          style={{ '--rang': i, '--epaisseur': `${44 + (28 * g.count) / largest}px`, '--rayure': SPINES[i]![0], '--ecart': `${SPINES[i]![1]}%` } as CSSProperties}>
+          <span className="spine-label" data-nombre={g.count.toLocaleString('fr-FR')}><span>{g.label}</span></span>
+        </button>
+      )).reverse()}
+    </div>
+  );
+}
 
 /** Places sur les orbites, dans un cadre de 332 × 340 : ni planètes ni noms ne se touchent. */
 const PLACES = [[78, 216], [232, 87], [282, 212], [97, 45], [182, 226], [142, 298], [112, 122], [32, 141]] as const;
