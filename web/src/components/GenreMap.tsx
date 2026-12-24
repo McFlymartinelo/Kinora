@@ -15,7 +15,12 @@ interface MapProps {
   pick: (id: number) => void;
 }
 
+/** Fauteuils de la rangée la plus pleine. */
+const SEATS = 13;
+const perSeat = (genres: Genre[]) => Math.max(1, Math.ceil(genres[0]!.count / SEATS));
+
 const MAPS = {
+  salle: { Map: Stalls, note: 'Plus la rangée est pleine, plus tu as de films.' },
   videoclub: { Map: Pile, note: 'Plus la cassette est épaisse, plus tu as de films.' },
   bibliotheque: { Map: Books, note: 'Plus le livre est grand, plus tu as de films.' },
   galaxie: { Map: Worlds, note: 'Plus la planète est grosse, plus tu as de films.' },
@@ -24,17 +29,34 @@ const MAPS = {
   noel: { Map: Fir, note: 'Plus la boule est grosse, plus tu as de films.' },
 };
 
-/** Les genres en paysage : cassettes, livres, planètes, dunes, arbre ou sapin, selon le thème. */
+/** Les genres en paysage : rangées de fauteuils, cassettes, livres, planètes, dunes, arbre ou sapin, selon le thème. */
 export function GenreMap({ theme, genres, films }: { theme: LivelyTheme; genres: Genre[]; films: number }) {
   const shown = genres.slice(0, 8);
   const [picked, setPicked] = useState(shown[0]!.id);
   const at = Math.max(0, shown.findIndex((g) => g.id === picked));
   const genre = shown[at]!;
   const { Map, note } = MAPS[theme];
-  return (
-    <section className="mb-9 max-w-md break-inside-avoid">
+  const heading = (
+    <>
       <h2 className="font-display text-lg font-bold">Genres</h2>
       <p className="text-sm text-muted">{note} Un film peut avoir plusieurs genres.</p>
+    </>
+  );
+  // Dans la salle, le genre choisi est à l'écran, devant les fauteuils.
+  if (theme === 'salle')
+    return (
+      <section className="mb-9 max-w-md break-inside-avoid">
+        {heading}
+        <div className="genre-screen">
+          <p role="status"><span className="genre-name">{genre.label}</span> {plural(genre.count, 'film')} sur {films.toLocaleString('fr-FR')}</p>
+          <Link to={`/?genre=${genre.id}`}>Voir les films</Link>
+        </div>
+        <Map genres={shown} at={at} pick={setPicked} />
+      </section>
+    );
+  return (
+    <section className="mb-9 max-w-md break-inside-avoid">
+      {heading}
       <Map genres={shown} at={at} pick={setPicked} />
       <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3">
         <p role="status" className="min-w-0 wrap-anywhere">
@@ -50,6 +72,22 @@ export function GenreMap({ theme, genres, films }: { theme: LivelyTheme; genres:
 const button = (g: Genre, pressed: boolean, pick: MapProps['pick']) => ({
   type: 'button' as const, 'aria-label': `${g.label}, ${plural(g.count, 'film')}`, 'aria-pressed': pressed, onClick: () => pick(g.id),
 });
+
+/** Une rangée par genre, la plus pleine au premier plan. */
+function Stalls({ genres, at, pick }: MapProps) {
+  const films = perSeat(genres);
+  return (
+    <div className="stalls">
+      {genres.map((g, i) => ({ g, i })).reverse().map(({ g, i }, row) => (
+        <button key={g.id} {...button(g, i === at, pick)} className="stall text-muted"
+          style={{ '--rang': row, '--large': `${97.6 - i * 4.8}%` } as CSSProperties}>
+          <span>{Array.from({ length: Math.max(1, Math.round(g.count / films)) }, (_, k) => <i key={k} style={{ '--place': k } as CSSProperties} />)}</span>
+          <span className="stall-name" data-nombre={g.count.toLocaleString('fr-FR')}>{g.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** Couleur de chaque cassette, et décalage dans la pile en pour cent. */
 const SPINES = [['#e0254b', 3], ['#ff7a59', 0], ['#1268d4', 6], ['#7b2ff2', 2], ['#0b8a5f', 7], ['#ffb300', 1], ['#e85fae', 5], ['#5a6b8a', 3]] as const;

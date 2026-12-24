@@ -8,12 +8,14 @@ import { Crawl } from '../components/Crawl';
 import { Dressing, REVEAL } from '../components/Cover';
 import { Feature } from '../components/Feature';
 import { EditIcon, PlayIcon } from '../components/icons';
+import { Beam, Crowd } from '../components/Audience';
 import { Cat, Lamp } from '../components/Lamp';
 import { LoanPanel } from '../components/LoanPanel';
 import { Poster } from '../components/Poster';
 import { BackLink, ErrorMessage, Loading, PageTitle, secondaryButton, textButton } from '../components/ui';
 import { Sign } from '../components/Sign';
 import { Tale } from '../components/Tale';
+import { Silent } from '../components/Silent';
 import { Typist } from '../components/Typist';
 import { Vigil } from '../components/Vigil';
 import { Voice } from '../components/Voice';
@@ -131,21 +133,34 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
   );
   if (image)
     return (
+      <>
       <header className="flex min-h-[58svh] flex-col justify-between lg:min-h-[60svh]">
         <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[calc(58svh+1.25rem)] overflow-hidden lg:h-[calc(60svh+2.5rem)]">
           <img src={`/api/images/${film.backdropPath ? 'w1280' : 'w780'}${image}`} alt="" className="size-full object-cover object-top" />
           <div className="absolute inset-0 bg-linear-to-b from-black/20 via-black/30 via-40% to-black" />
         </div>
+        <Beam />
         {tools}
         <div className="flex flex-col gap-1.5 text-muted">
           <PageTitle size="text-4xl lg:text-6xl">{film.title}</PageTitle>
           <Facts film={film} />
         </div>
       </header>
+      <Crowd />
+      <div className="flex items-center gap-5">
+        <div ref={REVEAL.salle} data-loan={only?.loan ? '' : undefined} className="cover film-cover relative w-28 shrink-0">
+          <Poster title={film.title} path={film.posterPath} size="w342" decorative className="w-full" />
+          <Dressing theme={theme} loan={only?.loan} />
+        </div>
+        {isOn('muet') && film.overview && <Silent film={film} align="self-center" />}
+      </div>
+      </>
     );
   const place = only?.place;
   return (
-    <header className="relative isolate">
+    // Le faisceau de la Salle obscure passe derrière toute la page.
+    <header className={theme === 'salle' ? '' : 'relative isolate'}>
+      {theme === 'salle' && <Beam />}
       {theme === 'videoclub' && (
         <div aria-hidden="true" className="absolute -top-[calc(1.25rem+env(safe-area-inset-top))] -z-10 h-[calc(14rem+env(safe-area-inset-top))] inset-x-[calc(50%-50vw)] rounded-b-[2rem] bg-(--band) lg:-top-10 lg:h-64">
           <Sign />
@@ -164,6 +179,7 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
           <Dressing theme={theme} loan={only?.loan} />
           {theme === 'videoclub' && only && <Sticker format={only.format} className="-right-4 -bottom-4 size-16 text-xl" />}
         </div>
+        {theme === 'salle' && <Crowd />}
         {theme === 'bibliotheque' && (
           <div className="bleed flex h-8 items-center justify-center bg-(image:--plank) shadow-lg shadow-black/40">
             {place && <span aria-hidden="true" className="max-w-[80%] truncate rounded-xs brass px-3 text-sm leading-6 font-semibold">{place.shelf}, rangée {place.row}</span>}
@@ -174,6 +190,7 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
           <PageTitle size="text-3xl sm:text-4xl">{film.title}</PageTitle>
           <Facts film={film} />
         </div>
+        {theme === 'salle' && isOn('muet') && film.overview && <Silent film={film} align="self-start" />}
         {theme === 'videoclub' && isOn('annonce') && film.overview && <Feature film={film} />}
         {theme === 'bibliotheque' && isOn('machine') && film.overview && <Typist film={film} />}
         {theme === 'galaxie' && isOn('generique') && film.overview && <Crawl film={film} />}

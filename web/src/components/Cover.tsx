@@ -13,7 +13,7 @@ type Reveal = (cover: HTMLElement | null) => (() => void) | undefined;
  * Joue l'arrivée d'un boîtier quand il atteint l'écran : `data-<effet>` vaut `attend`, puis `vient`, puis disparaît.
  * Les styles sont dans la feuille du thème.
  */
-function reveal(effect: Effect & ('sable' | 'filet' | 'papier' | 'tampon' | 'rayon'), end: 'transitionend' | 'animationend' = 'transitionend'): Reveal {
+function reveal(effect: Effect & ('sable' | 'filet' | 'papier' | 'tampon' | 'rayon' | 'affiche'), end: 'transitionend' | 'animationend' = 'transitionend'): Reveal {
   let watcher: IntersectionObserver | undefined;
   return (cover) => {
     if (!cover || !window.IntersectionObserver || !isOn(effect) || calm()) return;
@@ -37,12 +37,13 @@ function reveal(effect: Effect & ('sable' | 'filet' | 'papier' | 'tampon' | 'ray
 }
 
 /** À poser en `ref` sur un `.cover`. */
-export const REVEAL: Partial<Record<Theme, Reveal>> = { videoclub: reveal('tampon'), bibliotheque: reveal('rayon', 'animationend'), galaxie: ignite, dune: reveal('sable'), terre: reveal('filet'), noel: reveal('papier') };
+export const REVEAL: Partial<Record<Theme, Reveal>> = { salle: reveal('affiche', 'animationend'), videoclub: reveal('tampon'), bibliotheque: reveal('rayon', 'animationend'), galaxie: ignite, dune: reveal('sable'), terre: reveal('filet'), noel: reveal('papier') };
 
-/** Ce qui recouvre l'affiche dans un `.cover` : projection, papier cadeau, tampon ou fantôme d'un film prêté, ou filet d'or. */
+/** Ce qui recouvre l'affiche dans un `.cover` : projection, papier cadeau, tampon, ticket ou fantôme d'un film prêté, ou filet d'or. */
 export function Dressing({ theme, loan }: { theme: Theme; loan?: Slip | null }) {
   const loaned = !!loan;
   if (theme === 'galaxie') return loaned && <Hologram />;
+  if (theme === 'salle') return <Ticket loan={loan} />;
   if (theme === 'videoclub') return <Stamp loaned={loaned} />;
   if (theme === 'bibliotheque') return <Ghost loan={loan} />;
   if (theme === 'noel') return <Wrapping loaned={loaned} />;
@@ -71,6 +72,17 @@ function Stamp({ loaned }: { loaned: boolean }) {
   const isOn = useEffects();
   const fresh = useFresh(loaned);
   return loaned && isOn('tampon') && <span aria-hidden="true" className="stamped" data-neuf={fresh}><b>LOUÉ</b></span>;
+}
+
+/** Ticket d'un film prêté, au nom de l'emprunteur ; son talon se déchire au moment du prêt. */
+function Ticket({ loan }: { loan?: Slip | null }) {
+  const isOn = useEffects();
+  const fresh = useFresh(!!loan);
+  return loan && isOn('affiche') && (
+    <span aria-hidden="true" className="ticket" data-neuf={fresh}>
+      <span><small>Prêté</small><b>{loan.borrower}</b><u>{shortDate(loan.loanedOn)}</u><i /></span>
+    </span>
+  );
 }
 
 /** Fantôme d'un film prêté : le carton qui garde sa place en rayon, au nom de l'emprunteur. */

@@ -16,8 +16,8 @@ beforeEach(() => {
   posted = [];
   respond = () => undefined;
   vi.stubGlobal('scrollTo', () => {});
-  // Un téléphone : le bouton d'ajout ouvre la caméra.
-  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  // Un téléphone : le bouton d'ajout ouvre la caméra. Sans animations, que jsdom ne sait pas jouer.
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduced-motion'), addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const special = respond(url);
     if (special) return special;

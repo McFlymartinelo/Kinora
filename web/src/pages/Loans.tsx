@@ -62,7 +62,7 @@ export function Loans() {
 
 function LoanSummary({ loan, children }: { loan: Loan; children: React.ReactNode }) {
   const theme = useTheme();
-  // Un film sorti est mis en scène : projeté, enseveli, à demi effacé, emballé, tamponné ou remplacé par un carton.
+  // Un film sorti est mis en scène : projeté, enseveli, à demi effacé, emballé, tamponné, couvert d'un ticket ou remplacé par un carton.
   const staged = isLively(theme) && !loan.returnedOn;
   const poster = (size: string) => <Poster title={loan.title} path={loan.posterPath} size="w185" decorative className={size} />;
   return (

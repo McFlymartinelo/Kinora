@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { ApiError, loginUrl } from '../api';
 import { useTheme } from '../theme';
+import { Beam } from './Audience';
 import { BackIcon } from './icons';
 import { Cat, Lamp } from './Lamp';
 import { Sign } from './Sign';
@@ -25,6 +26,7 @@ export function PageTitle({ children, back, size }: { children: string; back?: s
   }, [arrivedByLink]);
   return (
     <div className={`flex items-center gap-3 ${size ? '' : 'page-head'}`}>
+      {!size && theme === 'salle' && <Beam />}
       {!size && theme === 'videoclub' && <Sign />}
       {!size && theme === 'bibliotheque' && <><Lamp /><Cat /></>}
       <title>{`${children} · Kinora`}</title>

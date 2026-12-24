@@ -8,6 +8,7 @@ import { Cockpit, Plans } from '../components/Cockpit';
 import { EffectsPanel } from '../components/EffectsPanel';
 import { TmdbLogo } from '../components/icons';
 import { Journey } from '../components/Journey';
+import { Seating } from '../components/Seating';
 import { Sietch } from '../components/Sietch';
 import { Transfer } from '../components/Transfer';
 import { PageTitle } from '../components/ui';
@@ -15,7 +16,7 @@ import { isLively, type LivelyTheme } from '../effects';
 import { setTheme, type Theme, THEMES, useTheme } from '../theme';
 
 /** Choix du thème propre aux thèmes animés. */
-const PICKERS: Record<LivelyTheme, ComponentType> = { videoclub: Channels, bibliotheque: Cabinet, galaxie: Cockpit, dune: Sietch, terre: Journey, noel: Advent };
+const PICKERS: Record<LivelyTheme, ComponentType> = { salle: Seating, videoclub: Channels, bibliotheque: Cabinet, galaxie: Cockpit, dune: Sietch, terre: Journey, noel: Advent };
 
 export function Settings() {
   const me = useQuery({ queryKey: ['me'], queryFn: api.me });
