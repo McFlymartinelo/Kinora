@@ -5,11 +5,13 @@ import { Link, useParams } from 'react-router';
 import { api } from '../api';
 import { FORMAT_COLORS, Sticker } from '../components/CopyTile';
 import { Crawl } from '../components/Crawl';
+import { emerge } from '../components/Dune';
 import { Hologram, ignite } from '../components/Galaxy';
 import { EditIcon, PlayIcon } from '../components/icons';
 import { LoanPanel } from '../components/LoanPanel';
 import { Poster } from '../components/Poster';
 import { BackLink, ErrorMessage, Loading, PageTitle, secondaryButton, textButton } from '../components/ui';
+import { Voice } from '../components/Voice';
 import { WishForm } from '../components/WishForm';
 import { useEffects } from '../effects';
 import { useTheme } from '../theme';
@@ -147,7 +149,7 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
       )}
       {tools}
       <div className="flex flex-col galerie:sm:flex-row galerie:sm:items-end galerie:sm:gap-10">
-        <div ref={theme === 'galaxie' ? ignite : undefined} data-format={only?.format} data-loan={only?.loan ? '' : undefined}
+        <div ref={theme === 'galaxie' ? ignite : theme === 'dune' ? emerge : undefined} data-format={only?.format} data-loan={only?.loan ? '' : undefined}
           className="cover film-cover relative mx-auto -mt-8 w-44 shrink-0 terre:mt-2 terre:mb-3 terre:w-40 videoclub:-rotate-3 galerie:sm:mx-0 galerie:sm:mt-5 sm:w-52">
           <Poster title={film.title} path={film.posterPath} size="w500" decorative
             className="w-full galerie:shadow-xl bibliotheque:shadow-xl bibliotheque:shadow-black/50" />
@@ -164,6 +166,7 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
           <Facts film={film} />
         </div>
         {theme === 'galaxie' && isOn('generique') && film.overview && <Crawl film={film} />}
+        {theme === 'dune' && isOn('voix') && film.overview && <Voice film={film} />}
       </div>
     </header>
   );

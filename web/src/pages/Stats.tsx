@@ -17,7 +17,7 @@ function watchTime(minutes: number): string {
 
 export function StatsPage() {
   const { data, error, refetch } = useQuery({ queryKey: ['stats'], queryFn: api.stats });
-  const galaxy = useTheme() === 'galaxie';
+  const theme = useTheme();
   return (
     <div className="flex flex-col gap-8">
       <PageTitle>Statistiques</PageTitle>
@@ -46,8 +46,8 @@ export function StatsPage() {
           </dl>
           <div className="gap-10 lg:columns-2">
           <Bars title="Formats" unit="exemplaire" rows={data.formats.map((f) => ({ label: FORMAT_LABELS[f.format], count: f.count, format: f.format, color: FORMAT_COLORS[f.format], to: `/?filtre=${FORMAT_FILTERS[f.format]}` }))} />
-          {galaxy && data.genres.length > 0
-            ? <GenreMap genres={data.genres} films={data.films} />
+          {(theme === 'galaxie' || theme === 'dune') && data.genres.length > 0
+            ? <GenreMap theme={theme} genres={data.genres} films={data.films} />
             : <Bars title="Genres" note="Un film peut en avoir plusieurs." unit="film" rows={data.genres.map((g) => ({ ...g, to: `/?genre=${g.id}` }))} />}
           <Bars title="Décennies" unit="film" rows={data.decades} />
           <Bars title="Réalisation" unit="film" rows={data.directors.map((d) => ({ ...d, to: `/?${new URLSearchParams({ q: d.label })}` }))} />
@@ -69,7 +69,9 @@ const Tile = ({ label, children }: { label: string; children: ReactNode }) => (
 function Bars({ title, note, unit, rows }: {
   title: string; note?: string; unit: string; rows: { label: string; count: number; to?: string; color?: string; format?: string }[];
 }) {
-  const galaxy = useTheme() === 'galaxie';
+  const theme = useTheme();
+  // Un sabre dans Galaxie, un canal dans Dune ; ailleurs, une barre.
+  const drawn = theme === 'galaxie' ? 'stat-blade' : theme === 'dune' ? 'stat-canal' : null;
   if (rows.length === 0) return null;
   const max = Math.max(...rows.map((r) => r.count));
   return (
@@ -84,8 +86,8 @@ function Bars({ title, note, unit, rows }: {
                 <span className="min-w-0 wrap-anywhere">{label}</span>
                 <span className="shrink-0 font-semibold tabular-nums">{count.toLocaleString('fr-FR')}<span className="sr-only"> {unit}{count > 1 && 's'}</span></span>
               </span>
-              {galaxy
-                ? <span aria-hidden="true" data-format={format} className="stat-blade" style={{ '--part': count / max, '--rang': i } as CSSProperties} />
+              {drawn
+                ? <span aria-hidden="true" data-format={format} className={drawn} style={{ '--part': count / max, '--rang': i } as CSSProperties} />
                 : <span aria-hidden="true" className={`h-2.5 rounded-xs ${color}`} style={{ width: `max(4px, ${(count / max) * 100}%)` }} />}
             </>
           );

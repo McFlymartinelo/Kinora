@@ -1,35 +1,51 @@
 import { useSyncExternalStore } from 'react';
 
-/** Effets du thème Galaxie, chacun débrayable. `calm` : gardé par le préréglage sans transitions. */
-export const EFFECTS = [
-  { id: 'saut', label: 'Saut en hyperespace', hint: 'Quand on ouvre un film', calm: false },
-  { id: 'volet', label: 'Volet', hint: 'Entre les pages', calm: false },
-  { id: 'sabres', label: 'Sabres animés', hint: "Ils s'allument sous les films", calm: true },
-  { id: 'holo', label: 'Hologrammes', hint: 'Pour les films prêtés', calm: true },
-  { id: 'generique', label: 'Générique', hint: 'Un bouton sur la fiche', calm: true },
-  { id: 'ciel', label: 'Ciel vivant', hint: 'Étoiles et vaisseaux', calm: true },
-] as const;
-export type Effect = (typeof EFFECTS)[number]['id'];
+/** Effets des thèmes animés, chacun débrayable. `calm` : gardé par le préréglage sans transitions. */
+export const EFFECTS = {
+  galaxie: [
+    { id: 'saut', label: 'Saut en hyperespace', hint: 'Quand on ouvre un film', calm: false },
+    { id: 'volet', label: 'Volet', hint: 'Entre les pages', calm: false },
+    { id: 'sabres', label: 'Sabres animés', hint: "Ils s'allument sous les films", calm: true },
+    { id: 'holo', label: 'Hologrammes', hint: 'Pour les films prêtés', calm: true },
+    { id: 'generique', label: 'Générique', hint: 'Un bouton sur la fiche', calm: true },
+    { id: 'ciel', label: 'Ciel vivant', hint: 'Étoiles et vaisseaux', calm: true },
+  ],
+  dune: [
+    { id: 'ver', label: 'Ver des sables', hint: 'Quand on ouvre un film', calm: false },
+    { id: 'rafale', label: 'Rafale', hint: 'Entre les pages', calm: false },
+    { id: 'sable', label: 'Films qui émergent', hint: "Prêtés, ils s'enfoncent", calm: true },
+    { id: 'voix', label: 'La Voix', hint: 'Un bouton sur la fiche', calm: true },
+    { id: 'vent', label: 'Vent et couchant', hint: 'Sable, soleil et lunes', calm: true },
+    { id: 'onde', label: 'Ondes', hint: 'À chaque appui', calm: true },
+  ],
+} as const;
+export type LivelyTheme = keyof typeof EFFECTS;
+export type Effect = (typeof EFFECTS)[LivelyTheme][number]['id'];
 
-const KEY = 'kinora-galaxie-sans';
+export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const LIVELY = Object.keys(EFFECTS) as LivelyTheme[];
+const key = (theme: LivelyTheme) => `kinora-${theme}-sans`;
 const listeners = new Set<() => void>();
 const root = document.documentElement;
 
-/** Effets coupés, séparés par des espaces ; `data-sans` les donne aussi aux styles. */
+/** Effets coupés, tous thèmes confondus, séparés par des espaces ; `data-sans` les donne aussi aux styles. */
 let off = '';
-const apply = (ids: string[]) => {
-  off = EFFECTS.filter((e) => ids.includes(e.id)).map((e) => e.id).join(' ');
+const cut: Record<LivelyTheme, string> = { galaxie: '', dune: '' };
+function apply(theme: LivelyTheme, ids: string[]) {
+  cut[theme] = EFFECTS[theme].filter((e) => ids.includes(e.id)).map((e) => e.id).join(' ');
+  off = LIVELY.map((t) => cut[t]).filter(Boolean).join(' ');
   root.dataset.sans = off;
   listeners.forEach((notify) => notify());
-};
+}
 
 export const isOn = (id: Effect) => !off.split(' ').includes(id);
 
 /** Comme le thème, le choix reste sur cet appareil. */
-export function turnOff(ids: Effect[]) {
-  apply(ids);
+export function turnOff(theme: LivelyTheme, ids: Effect[]) {
+  apply(theme, ids);
   try {
-    localStorage.setItem(KEY, off);
+    localStorage.setItem(key(theme), cut[theme]);
   } catch {
     // Navigation privée : le choix vaut jusqu'à la fermeture.
   }
@@ -44,8 +60,9 @@ export function useEffects() {
   return isOn;
 }
 
-try {
-  apply((localStorage.getItem(KEY) ?? '').split(' '));
-} catch {
-  apply([]);
-}
+for (const theme of LIVELY)
+  try {
+    apply(theme, (localStorage.getItem(key(theme)) ?? '').split(' '));
+  } catch {
+    apply(theme, []);
+  }

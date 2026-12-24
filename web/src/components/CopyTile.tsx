@@ -2,6 +2,8 @@ import type { Copy } from '@kinora/shared';
 import { Link } from 'react-router';
 import { FORMAT_LABELS } from '../labels';
 import { useTheme } from '../theme';
+import { useEffects } from '../effects';
+import { emerge } from './Dune';
 import { Hologram, ignite } from './Galaxy';
 import { Poster } from './Poster';
 
@@ -22,6 +24,7 @@ export const Sticker = ({ format, className }: { format: Copy['format']; classNa
 
 export function CopyTile({ copy }: { copy: Copy }) {
   const theme = useTheme();
+  const sinking = useEffects()('sable') && theme === 'dune';
   const film = copy.films[0];
   // Le titre vient de l'affiche ; ceci complète le nom lu par les lecteurs d'écran.
   const details = [
@@ -33,18 +36,18 @@ export function CopyTile({ copy }: { copy: Copy }) {
   const plain = theme === 'galerie' || theme === 'galaxie';
   const about = copy.films.length > 1 ? `Coffret, ${copy.films.length} films` : plain ? format : film?.year;
   // Au-dessus du sable de Dune, à l'intérieur du filet de Terre du Milieu.
-  const corner = theme === 'dune' ? `right-1.5 ${copy.loan ? 'bottom-1/2' : 'bottom-[18%]'}` : theme === 'terre' ? 'right-2.5 bottom-2.5' : 'right-1.5 bottom-1.5';
+  const corner = theme === 'dune' ? `right-1.5 ${copy.loan ? (sinking ? 'bottom-[30%]' : 'bottom-1/2') : 'bottom-[18%]'}` : theme === 'terre' ? 'right-2.5 bottom-2.5' : 'right-1.5 bottom-1.5';
   return (
     <li className="min-w-0">
       <Link to={`/films/${film?.id}`} className="group block rounded-lg">
-        <span ref={theme === 'galaxie' ? ignite : undefined} data-format={copy.format} data-loan={copy.loan ? '' : undefined}
+        <span ref={theme === 'galaxie' ? ignite : theme === 'dune' ? emerge : undefined} data-format={copy.format} data-loan={copy.loan ? '' : undefined}
           className="cover relative block transition-transform duration-150 group-hover:-translate-y-1 motion-reduce:transition-none">
           <Poster title={copy.displayTitle} path={film?.posterPath ?? null} size="w342"
-            className={`w-full galerie:shadow-md bibliotheque:shadow-lg bibliotheque:shadow-black/50 ${copy.loan && theme !== 'galaxie' ? 'grayscale' : ''}`} />
+            className={`w-full galerie:shadow-md bibliotheque:shadow-lg bibliotheque:shadow-black/50 ${copy.loan && theme !== 'galaxie' && !sinking ? 'grayscale' : ''}`} />
           {theme === 'galaxie' && copy.loan && <Hologram />}
           {theme === 'videoclub' && <Sticker format={copy.format} className="-right-1.5 -bottom-2 size-9 text-xs sm:size-11 sm:text-sm" />}
           {!plain && theme !== 'videoclub' && (
-            <span aria-hidden="true" className={`absolute ${corner} z-1 rounded-sm px-1.5 text-[11px] leading-5 font-semibold ${FORMAT_COLORS[copy.format]}`}>
+            <span aria-hidden="true" className={`tag absolute ${corner} z-1 rounded-sm px-1.5 text-[11px] leading-5 font-semibold ${FORMAT_COLORS[copy.format]}`}>
               {SHORT[copy.format]}
             </span>
           )}
