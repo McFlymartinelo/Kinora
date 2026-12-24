@@ -2,7 +2,7 @@ import { Component, type ReactNode, type RefObject, useEffect, useRef, useState 
 import { calm, type Effect, isOn } from '../effects';
 import { setTheme, type Theme } from '../theme';
 
-/* Passage animé d'une page à l'autre ; chaque thème qui en a un décrit le sien (Galaxy.tsx, Dune.tsx, Middle.tsx, Winter.tsx). */
+/* Passage animé d'une page à l'autre ; chaque thème qui en a un décrit le sien (Club.tsx, Galaxy.tsx, Dune.tsx, Middle.tsx, Winter.tsx). */
 
 /** Les pages reliées par la navigation principale. */
 const TABS = ['/', '/etageres', '/envies', '/prets', '/statistiques', '/reglages'];

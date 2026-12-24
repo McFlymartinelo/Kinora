@@ -28,9 +28,9 @@ npm run build && npm run demo   # http://localhost:3000
 Huit thèmes se choisissent dans Réglages (Salle obscure, Vidéoclub, Galerie claire, Bibliothèque, Galaxie lointaine,
 Noël, Dune, Terre du Milieu) ; le choix reste sur l'appareil. Leurs couleurs, polices et arrondis sont dans
 `web/src/index.css` et `web/src/univers.css`, leurs décors dans `web/src/decors/`, leur liste dans `web/src/theme.ts`.
-Le mouvement de Galaxie lointaine, Dune, Terre du Milieu et Noël est dans `web/src/components/` (`Galaxy.tsx`,
-`Dune.tsx`, `Middle.tsx`, `Winter.tsx`), et s'arrête si l'appareil demande de réduire les animations. Chaque effet se
-coupe dans Réglages (`web/src/effects.ts`).
+Le mouvement de Vidéoclub, Galaxie lointaine, Dune, Terre du Milieu et Noël est dans `web/src/components/`
+(`Club.tsx`, `Galaxy.tsx`, `Dune.tsx`, `Middle.tsx`, `Winter.tsx`), et s'arrête si l'appareil demande de réduire les
+animations. Chaque effet se coupe dans Réglages (`web/src/effects.ts`).
 
 `shared/` contient les types et schémas communs, `server/` l'API Express et SQLite, `web/` le front React.
 

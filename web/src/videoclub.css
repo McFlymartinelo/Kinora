@@ -1,0 +1,724 @@
+/* Mouvement, réglages et statistiques du thème Vidéoclub ; ses couleurs sont dans index.css. */
+@property --balayage {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes chenillard {
+  from { opacity: 1; }
+  33.4%, to { opacity: 0; }
+}
+@keyframes flotte {
+  from { transform: translate(-3px, 5px) rotate(-9deg); }
+  to { transform: translate(4px, -6px) rotate(9deg); }
+}
+@keyframes derive {
+  to { transform: translateY(calc(var(--vitesse) * -160px)) rotate(calc(var(--vitesse) * 130deg)); }
+}
+@keyframes tampon {
+  from { transform: rotate(-40deg) scale(5); opacity: 0; }
+  60% { transform: rotate(-16deg) scale(0.86); opacity: 1; }
+}
+@keyframes choc {
+  25% { transform: translate(4px, 6px) rotate(2deg); }
+  60% { transform: translate(-3px, -2px) rotate(-2deg); }
+}
+@keyframes decompte {
+  to { --balayage: 360deg; }
+}
+@keyframes claque-0 {
+  from { transform: scale(3); opacity: 0; }
+  26% { transform: scale(0.94); opacity: 1; }
+  36% { transform: rotate(-2deg); }
+}
+@keyframes claque-1 {
+  from { transform: translateX(-120%) rotate(-12deg); opacity: 0; }
+  26% { transform: scale(0.94); opacity: 1; }
+  36% { transform: rotate(2deg); }
+}
+@keyframes claque-2 {
+  from { transform: scale(0.1) rotate(25deg); opacity: 0; }
+  26% { transform: scale(1.06); opacity: 1; }
+  36% { transform: rotate(-2deg); }
+}
+@keyframes claque-3 {
+  from { transform: translateY(110%) rotate(8deg); opacity: 0; }
+  26% { transform: scale(0.94); opacity: 1; }
+  36% { transform: rotate(2deg); }
+}
+@keyframes tourne {
+  to { transform: rotate(1turn); }
+}
+@keyframes defile {
+  from { transform: scaleX(0); }
+}
+@keyframes zappe {
+  from { opacity: 1; background-position: 0 0; }
+  70% { opacity: 1; background-position: 70px 120px; }
+  to { background-position: 20px 60px; }
+}
+@keyframes empile {
+  from { transform: translateY(-16rem); opacity: 0; }
+  20% { opacity: 1; }
+  72% { transform: none; }
+  84% { transform: translateY(-9px); }
+}
+@keyframes deroule {
+  from { width: 1.625rem; }
+}
+@keyframes bobine {
+  from { transform: rotate(-2turn); }
+}
+
+@layer components {
+  @scope ([data-theme='videoclub']) to ([data-theme]) {
+    /* Enseigne : ampoules sur le bord des bandeaux jaunes, formes derrière les titres. */
+    @media (width < 64rem) {
+      .page-head {
+        position: relative;
+        isolation: isolate;
+        .page-head {
+          position: static;
+          isolation: auto;
+        }
+      }
+    }
+    @media (width >= 64rem) {
+      .page-head .sign {
+        display: none;
+      }
+    }
+    .sign {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+    }
+    .sign-line {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 11;
+      height: 4.5rem;
+    }
+    .shapes {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 0 0 2rem 2rem;
+    }
+    .lamps {
+      overflow: visible;
+      clip-path: inset(calc(100% - 2.75rem) -12px -14px);
+    }
+    .sign-line .lamps {
+      clip-path: inset(calc(100% - 14px) -12px -14px);
+    }
+    .lit + .lit {
+      opacity: 0;
+    }
+    .drift {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      margin: -28px;
+    }
+
+    /* Un film prêté est tamponné ; l'affiche pâlit dessous. */
+    :scope:not([data-sans~='tampon']) .cover[data-loan] > :first-child {
+      filter: saturate(0.25) brightness(0.8);
+    }
+    .cover[data-tampon='attend'] > * {
+      opacity: 0;
+      transform: translateY(2.5rem) scale(0.6) rotate(-10deg);
+    }
+    .cover[data-tampon='attend'] > .rounded-full {
+      transform: rotate(60deg) scale(2.6);
+    }
+    .stamped {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      container-type: inline-size;
+      > b {
+        margin-top: 10cqw;
+        padding: 2cqw 6cqw 1cqw;
+        border: 4cqw double #fff;
+        border-radius: 6cqw;
+        background: var(--color-accent);
+        color: #fff;
+        font: 24cqw / 1.05 var(--font-display);
+        transform: rotate(-16deg);
+      }
+    }
+
+    /* Bulles de BD sous les appuis. */
+    .pop {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 6.5rem;
+      height: 6.5rem;
+      margin: -3.25rem;
+      background: url('./decors/pop.svg') 0 0 / 400% 100%;
+      color: #fff;
+      font: normal 1.5rem / 1 var(--font-display);
+      letter-spacing: 0.05em;
+      -webkit-text-stroke: 5px #23124f;
+      paint-order: stroke fill;
+      &::before { content: 'Pop !'; }
+    }
+    .pop-1 {
+      background-position-x: calc(100% / 3);
+      &::before { content: 'Hop !'; }
+    }
+    .pop-2 {
+      background-position-x: calc(200% / 3);
+      &::before { content: 'Clac !'; }
+    }
+    .pop-3 {
+      background-position-x: 100%;
+      &::before { content: 'Yes !'; }
+    }
+    .pop-4::before { content: 'Bim !'; }
+    .confetti {
+      position: absolute;
+      width: 0.75rem;
+      height: 0.75rem;
+      margin: -0.375rem;
+      border-radius: 50%;
+      background: #ffcf33;
+    }
+    .confetti-1 { background: #e0254b; }
+    .confetti-2 { background: #1268d4; }
+    .confetti-3 { background: #7b2ff2; }
+
+    /* Magnétoscope qui couvre l'écran ; sa fente est au milieu. */
+    .deck {
+      position: absolute;
+      inset: 0;
+    }
+    .jaw {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 50.5%;
+      overflow: hidden;
+      border-bottom: 1rem solid #14082f;
+      background: #5a22bd;
+      > b,
+      > span {
+        position: absolute;
+        bottom: 1.625rem;
+      }
+      > b {
+        left: 1.5rem;
+        color: #ffcf33;
+        font: 1.5rem / 1 var(--font-display);
+      }
+      > span {
+        right: 1.5rem;
+        color: #d8c6ff;
+        font-size: 0.875rem;
+        font-weight: 800;
+      }
+      & + .jaw {
+        inset: auto 0 0;
+        border-top: 1rem solid #14082f;
+        border-bottom: 0;
+      }
+      > .lcd {
+        top: 1.75rem;
+        bottom: auto;
+        display: grid;
+        place-items: center;
+        width: 8.5rem;
+        height: 3.375rem;
+        border-radius: 0.75rem;
+        background: #14082f;
+        color: #6dffb0;
+      }
+    }
+    .vent {
+      position: absolute;
+      inset: 2.125rem 1.5rem auto;
+      height: 4.5rem;
+      border-radius: 0.875rem;
+      background: repeating-linear-gradient(#43168f 0 7px, #5a22bd 7px 14px);
+    }
+    .keys {
+      position: absolute;
+      top: 1.75rem;
+      right: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+      > svg {
+        width: 2.75rem;
+        height: 3.375rem;
+        padding: 0 0.75rem;
+        border-radius: 0.875rem;
+        background: #ffcf33;
+        box-shadow: 0 6px 0 #c4920a;
+        fill: #23124f;
+        &:first-child {
+          background: #ff7a59;
+          box-shadow: 0 6px 0 #b53c1f;
+        }
+      }
+    }
+    .stripes {
+      position: absolute;
+      inset: 8rem 0 auto;
+      height: 3.375rem;
+      background: linear-gradient(#ffcf33 0 33%, #ff7a59 0 67%, #e0254b 0);
+    }
+    .slot {
+      position: absolute;
+      inset: 0 0 50%;
+      overflow: hidden;
+    }
+    .cassette {
+      position: absolute;
+      bottom: 0;
+      left: calc(50% - 125px);
+      width: 250px;
+      height: 146px;
+      > b {
+        position: absolute;
+        inset: 14px 26px auto;
+        overflow: hidden;
+        color: #23124f;
+        font: 19px / 33px var(--font-display);
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+    .hub {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+    }
+
+    /* Rembobinage. */
+    .rewind {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(#0000 0 3px, #14082f2b 3px 5px);
+      > i {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 4.375rem;
+        background: var(--grain) 0 0 / 180px;
+        & + i { height: 1.625rem; }
+        & + i + i { height: 2.875rem; }
+      }
+      > b {
+        position: absolute;
+        bottom: calc(7rem + env(safe-area-inset-bottom));
+        left: 1.5rem;
+        color: #fff;
+        font: 1.875rem / 1 var(--font-display);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        -webkit-text-stroke: 7px #23124f;
+        paint-order: stroke fill;
+      }
+    }
+
+    /* Résumé en bande-annonce. */
+    .feature {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      overflow: hidden;
+      background: #ffcf33;
+      color: #23124f;
+      --color-raised: #fff;
+      --color-accent: #23124f;
+    }
+    .feature-text {
+      height: 100%;
+      overflow: hidden auto;
+      padding: calc(6.5rem + env(safe-area-inset-top)) max(1.625rem, 50% - 20rem) 2.5rem;
+      font-size: 1.1875rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      h2 {
+        margin-bottom: 1.125rem;
+        font-size: 2.5rem;
+        line-height: 1.02;
+      }
+      p + p {
+        margin-top: 0.75rem;
+      }
+    }
+    .reel {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: var(--font-display);
+    }
+    .leader {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(#23124f3d var(--balayage), #0000 0), #efe6d0;
+      > span {
+        display: grid;
+        place-items: center;
+        width: 17rem;
+        aspect-ratio: 1;
+        border: 5px solid #23124f;
+        border-radius: 50%;
+        box-shadow: 0 0 0 16px #efe6d0, 0 0 0 20px #23124f;
+        font-size: 12rem;
+        line-height: 1;
+      }
+    }
+    .card {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 2.5rem 1.5rem;
+      background: #e0254b;
+      color: #fff;
+      font-size: clamp(2.5rem, 1.6rem + 5vw, 6.5rem);
+      line-height: 1.02;
+      text-align: center;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 150vmax;
+        aspect-ratio: 1;
+        margin: -75vmax;
+        background: repeating-conic-gradient(#ffffff24 0 10deg, #0000 10deg 20deg);
+      }
+      > span {
+        position: relative;
+        max-width: 16em;
+      }
+    }
+    .card-1 { background: #7b2ff2; }
+    .card-2 { background: #1268d4; }
+    .card-3 { background: #d8481f; }
+    .card-4 { background: #23124f; }
+    .reel-time {
+      position: absolute;
+      inset: auto 0 0;
+      height: 0.5rem;
+      background: #fff;
+      transform-origin: 0 50%;
+    }
+
+    /* Réglages : téléviseur, télécommande, touches lecture et pause. */
+    .tv {
+      position: relative;
+      isolation: isolate;
+      margin-top: 3.25rem;
+      padding: 1rem 1rem 2.125rem;
+      border-radius: 2.125rem;
+      background: #ff7a59;
+      box-shadow: inset 0 -10px 0 #d9512f;
+      &::before,
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        z-index: -1;
+        width: 6px;
+        height: 2.875rem;
+        border-radius: 3px;
+        background: var(--color-text);
+        transform: rotate(-38deg);
+        transform-origin: 50% 100%;
+      }
+      &::after {
+        transform: rotate(38deg);
+      }
+    }
+    .tv-glass {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 4 / 2.9;
+      border: 9px solid var(--color-text);
+      border-radius: 1.875rem;
+      > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      > p {
+        position: absolute;
+        inset: 0.625rem 0.875rem auto;
+        color: #6dffb0;
+        font: 1.3125rem / 1.1 var(--font-display);
+        letter-spacing: 0.08em;
+        -webkit-text-stroke: 5px #0b0420;
+        paint-order: stroke fill;
+      }
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(#0000 0 3px, #0000001f 3px 5px), linear-gradient(115deg, #ffffff40 0 18%, #fff0 18.5%);
+      }
+    }
+    .tv-static {
+      position: absolute;
+      inset: 0;
+      background-size: 180px;
+      opacity: 0;
+    }
+    .tv-knob {
+      position: absolute;
+      bottom: 0.75rem;
+      left: 1.875rem;
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background: var(--color-text);
+      & + .tv-knob { left: 3.125rem; }
+      &:last-child {
+        right: 1.875rem;
+        left: auto;
+        border: 2px solid var(--color-text);
+        background: #6dffb0;
+      }
+    }
+    .remote {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem 0.625rem;
+      padding: 1rem 0.875rem 1.125rem;
+      border-radius: 2.125rem;
+      background: #23124f;
+      color: #fff;
+      container-type: inline-size;
+    }
+    .channel {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 3.25rem;
+      padding: 0 0.5rem 0 0.3125rem;
+      border-radius: 1.625rem;
+      background: #3a2670;
+      box-shadow: 0 5px 0 #14082f;
+      font-size: clamp(0.75rem, 4cqw, 0.9375rem);
+      font-weight: 800;
+      line-height: 1.1;
+      cursor: pointer;
+      &:has(:checked) {
+        background: #fff;
+        box-shadow: 0 1px 0 #14082f;
+        color: #23124f;
+        transform: translateY(4px);
+      }
+      &:has(:focus-visible) {
+        outline: 3px solid #ffcf33;
+        outline-offset: 3px;
+      }
+    }
+    .channel-key {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: clamp(1.875rem, 11cqw, 2.5rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--touche);
+      color: #23124f;
+      font: 1.1875rem / 1 var(--font-display);
+    }
+    .effect-switch {
+      appearance: none;
+      position: relative;
+      width: 4.125rem;
+      height: 2.375rem;
+      border-radius: 1.1875rem;
+      background: var(--color-control);
+      cursor: pointer;
+      /* Deux barres à l'arrêt, un triangle en marche. */
+      &::before,
+      &::after {
+        content: '';
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      &::after {
+        background: var(--color-control);
+        clip-path: polygon(33% 30%, 45% 30%, 45% 70%, 55% 70%, 55% 30%, 67% 30%, 67% 70%, 33% 70%);
+      }
+      &:checked {
+        background: var(--color-accent);
+        &::before,
+        &::after {
+          transform: translateX(28px);
+        }
+        &::after {
+          background: var(--color-accent);
+          clip-path: polygon(38% 28%, 72% 50%, 38% 72%);
+        }
+      }
+    }
+
+    /* Statistiques : une cassette par genre, un film par barre. */
+    .pile {
+      padding: 0 0.875rem 0.875rem;
+      border-radius: 0 0 0.5rem 0.5rem;
+      background: linear-gradient(#ff7a59 0 9px, #d9512f 0) 0 100% / 100% 14px no-repeat;
+    }
+    .spine {
+      position: relative;
+      display: block;
+      width: 92%;
+      height: var(--epaisseur);
+      border-radius: 7px;
+      background: #1b1030;
+      box-shadow: inset 0 -5px 0 #0c0518, inset 0 3px 0 #48366e;
+      translate: var(--ecart);
+      &[aria-pressed='true'] {
+        translate: calc(8% + 6px);
+      }
+    }
+    .spine-label {
+      position: absolute;
+      inset: 5px 1.25rem 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0 0.625rem 0 2.25rem;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--rayure) 0 16px, #fff 16px 20px, var(--rayure) 20px 26px, #fffaf0 26px);
+      color: #23124f;
+      font: 1.0625rem / 1.2 var(--font-display);
+      white-space: nowrap;
+      > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      &::after {
+        content: attr(data-nombre);
+        font: 800 0.9375rem / 1 var(--font-sans);
+      }
+      [aria-pressed='true'] > & {
+        background: linear-gradient(90deg, var(--rayure) 0 16px, #fff 16px 20px, var(--rayure) 20px 26px, #ffcf33 26px);
+      }
+    }
+    .stat-film {
+      position: relative;
+      width: calc(2.75rem + (100% - 2.75rem) * var(--part));
+      height: 1.625rem;
+      --pellicule: #a78bfa;
+      &[data-format='bluray'] { --pellicule: #4b9bff; }
+      &[data-format='dvd'] { --pellicule: #ff6b80; }
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 4px 13px 4px 0;
+        border-radius: 3px;
+        background:
+          repeating-linear-gradient(90deg, #fff 0 4px, #0000 4px 8px) 2px 2px / 100% 2.5px no-repeat,
+          repeating-linear-gradient(90deg, #fff 0 4px, #0000 4px 8px) 2px calc(100% - 2px) / 100% 2.5px no-repeat,
+          repeating-linear-gradient(90deg, var(--pellicule) 0 20px, #23124f 20px 22px) 0 50% / 100% 8px no-repeat,
+          #23124f;
+      }
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 1.625rem;
+        border-radius: 50%;
+        background: url('./decors/bobine.svg') var(--pellicule);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .lit {
+        animation: chenillard 1.2s step-end calc(var(--rang) * 0.4s - 1.2s) infinite;
+      }
+      .bob {
+        animation: flotte 5s ease-in-out calc(var(--rang) * -1.1s) infinite alternate;
+      }
+      /* Les formes glissent avec le défilement, là où le navigateur sait le faire. */
+      @supports (animation-timeline: scroll()) {
+        .drift {
+          animation: derive linear both;
+          animation-timeline: scroll(root);
+          animation-range: 0 160px;
+        }
+      }
+      .cover[style*='--rang'] {
+        > * {
+          transition: transform 0.6s cubic-bezier(0.3, 1.9, 0.5, 1) calc(var(--rang) * 90ms), opacity 0.15s calc(var(--rang) * 90ms);
+        }
+        > .rounded-full {
+          transition: transform 0.35s cubic-bezier(0.4, 1.7, 0.6, 1) calc(var(--rang) * 90ms + 0.38s), opacity 0.1s calc(var(--rang) * 90ms + 0.38s);
+        }
+      }
+      .stamped[data-neuf] > b {
+        animation: tampon 0.5s cubic-bezier(0.6, 0, 0.9, 0.4) backwards;
+      }
+      .cover:has(> .stamped[data-neuf]) > :first-child {
+        animation: choc 0.3s 0.3s;
+      }
+      .leader {
+        animation: decompte 0.62s linear;
+      }
+      .card::before {
+        animation: tourne 14s linear infinite;
+      }
+      .slam-0 { animation: claque-0 0.82s cubic-bezier(0.3, 0, 0.3, 1); }
+      .slam-1 { animation: claque-1 0.82s cubic-bezier(0.3, 0, 0.3, 1); }
+      .slam-2 { animation: claque-2 0.82s cubic-bezier(0.3, 0, 0.3, 1); }
+      .slam-3 { animation: claque-3 0.82s cubic-bezier(0.3, 0, 0.3, 1); }
+      .reel-time {
+        animation: defile calc(1.86s + var(--cartons) * 0.82s) linear;
+      }
+      .tv-static {
+        animation: zappe 0.42s steps(9);
+      }
+      .channel {
+        transition: transform 0.12s, box-shadow 0.12s;
+      }
+      .effect-switch,
+      .effect-switch::before,
+      .effect-switch::after {
+        transition: background 0.2s, transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+      }
+      .spine {
+        transition: translate 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+        animation: empile 0.55s cubic-bezier(0.5, 0, 0.8, 0.6) calc(var(--rang) * 90ms) backwards;
+      }
+      .stat-film {
+        animation: deroule 0.8s cubic-bezier(0.15, 0.8, 0.3, 1) calc(var(--rang) * 90ms) backwards;
+        &::after {
+          animation: bobine 0.8s cubic-bezier(0.15, 0.8, 0.3, 1) calc(var(--rang) * 90ms) backwards;
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,9 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { ApiError, loginUrl } from '../api';
+import { useTheme } from '../theme';
 import { BackIcon } from './icons';
+import { Sign } from './Sign';
 
 export const primaryButton =
   'flex min-h-13 w-full items-center justify-center rounded-xl bg-accent px-5 font-semibold text-on-accent hover:brightness-110 disabled:opacity-60';
@@ -14,6 +16,7 @@ export const inputStyle =
 /** Titre de page. Après une navigation, il reçoit le focus pour annoncer la page. */
 export function PageTitle({ children, back, size }: { children: string; back?: string | true; size?: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
+  const theme = useTheme();
   // Clé lue à l'arrivée seulement : une mise à jour de l'adresse ne doit pas voler le focus.
   const [arrivedByLink] = useState(useLocation().key !== 'default');
   useEffect(() => {
@@ -21,6 +24,7 @@ export function PageTitle({ children, back, size }: { children: string; back?: s
   }, [arrivedByLink]);
   return (
     <div className={`flex items-center gap-3 ${size ? '' : 'page-head'}`}>
+      {!size && theme === 'videoclub' && <Sign />}
       <title>{`${children} · Kinora`}</title>
       {back && (
         <BackLink to={back} className="-ml-2.5 shrink-0 rounded-xl hover:bg-raised" />

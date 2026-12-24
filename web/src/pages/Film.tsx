@@ -6,10 +6,12 @@ import { api } from '../api';
 import { FORMAT_COLORS, Sticker } from '../components/CopyTile';
 import { Crawl } from '../components/Crawl';
 import { Dressing, REVEAL } from '../components/Cover';
+import { Feature } from '../components/Feature';
 import { EditIcon, PlayIcon } from '../components/icons';
 import { LoanPanel } from '../components/LoanPanel';
 import { Poster } from '../components/Poster';
 import { BackLink, ErrorMessage, Loading, PageTitle, secondaryButton, textButton } from '../components/ui';
+import { Sign } from '../components/Sign';
 import { Tale } from '../components/Tale';
 import { Vigil } from '../components/Vigil';
 import { Voice } from '../components/Voice';
@@ -143,7 +145,9 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
   return (
     <header className="relative isolate">
       {theme === 'videoclub' && (
-        <div aria-hidden="true" className="absolute -top-[calc(1.25rem+env(safe-area-inset-top))] -z-10 h-[calc(14rem+env(safe-area-inset-top))] inset-x-[calc(50%-50vw)] rounded-b-[2rem] bg-(--band) lg:-top-10 lg:h-64" />
+        <div aria-hidden="true" className="absolute -top-[calc(1.25rem+env(safe-area-inset-top))] -z-10 h-[calc(14rem+env(safe-area-inset-top))] inset-x-[calc(50%-50vw)] rounded-b-[2rem] bg-(--band) lg:-top-10 lg:h-64">
+          <Sign />
+        </div>
       )}
       {(theme === 'noel' || theme === 'dune' || theme === 'terre') && (
         <div aria-hidden="true" className="film-scene absolute inset-x-[calc(50%-50vw)] -top-[calc(1.25rem+env(safe-area-inset-top))] -z-10 lg:-top-10" />
@@ -166,6 +170,7 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
           <PageTitle size="text-3xl sm:text-4xl">{film.title}</PageTitle>
           <Facts film={film} />
         </div>
+        {theme === 'videoclub' && isOn('annonce') && film.overview && <Feature film={film} />}
         {theme === 'galaxie' && isOn('generique') && film.overview && <Crawl film={film} />}
         {theme === 'dune' && isOn('voix') && film.overview && <Voice film={film} />}
         {theme === 'terre' && isOn('conte') && film.overview && <Tale film={film} />}

@@ -11,7 +11,7 @@ type Reveal = (cover: HTMLElement | null) => (() => void) | undefined;
  * Joue l'arrivée d'un boîtier quand il atteint l'écran : `data-<effet>` vaut `attend`, puis `vient`, puis disparaît.
  * Les styles sont dans la feuille du thème.
  */
-function reveal(effect: Effect & ('sable' | 'filet' | 'papier')): Reveal {
+function reveal(effect: Effect & ('sable' | 'filet' | 'papier' | 'tampon')): Reveal {
   let watcher: IntersectionObserver | undefined;
   return (cover) => {
     if (!cover || !window.IntersectionObserver || !isOn(effect) || calm()) return;
@@ -35,11 +35,12 @@ function reveal(effect: Effect & ('sable' | 'filet' | 'papier')): Reveal {
 }
 
 /** À poser en `ref` sur un `.cover`. */
-export const REVEAL: Partial<Record<Theme, Reveal>> = { galaxie: ignite, dune: reveal('sable'), terre: reveal('filet'), noel: reveal('papier') };
+export const REVEAL: Partial<Record<Theme, Reveal>> = { videoclub: reveal('tampon'), galaxie: ignite, dune: reveal('sable'), terre: reveal('filet'), noel: reveal('papier') };
 
-/** Ce qui recouvre l'affiche dans un `.cover` : projection ou papier cadeau d'un film prêté, ou filet d'or. */
+/** Ce qui recouvre l'affiche dans un `.cover` : projection, papier cadeau ou tampon d'un film prêté, ou filet d'or. */
 export function Dressing({ theme, loaned }: { theme: Theme; loaned: boolean }) {
   if (theme === 'galaxie') return loaned && <Hologram />;
+  if (theme === 'videoclub') return <Stamp loaned={loaned} />;
   if (theme === 'noel') return <Wrapping loaned={loaned} />;
   return theme === 'terre' && <Fillet />;
 }
@@ -54,13 +55,26 @@ function Fillet() {
   );
 }
 
-/** Papier cadeau d'un film prêté ; il se plie sous les yeux (`data-neuf`) quand le prêt vient d'être noté. */
-function Wrapping({ loaned }: { loaned: boolean }) {
-  const isOn = useEffects();
+/** Pour `data-neuf`, posé quand le prêt vient d'être noté : la mise en scène se joue sous les yeux. */
+function useFresh(loaned: boolean) {
   const [already, setAlready] = useState(loaned);
   if (already && !loaned) setAlready(false);
+  return already ? undefined : '';
+}
+
+/** Tampon sur l'affiche d'un film prêté. */
+function Stamp({ loaned }: { loaned: boolean }) {
+  const isOn = useEffects();
+  const fresh = useFresh(loaned);
+  return loaned && isOn('tampon') && <span aria-hidden="true" className="stamped" data-neuf={fresh}><b>LOUÉ</b></span>;
+}
+
+/** Papier cadeau d'un film prêté. */
+function Wrapping({ loaned }: { loaned: boolean }) {
+  const isOn = useEffects();
+  const fresh = useFresh(loaned);
   return loaned && isOn('papier') && (
-    <span aria-hidden="true" className="pack" data-neuf={already ? undefined : ''}>
+    <span aria-hidden="true" className="pack" data-neuf={fresh}>
       <span className="flap" /><span className="flap" /><i className="tie" /><i className="tie" /><b className="knot" />
     </span>
   );
