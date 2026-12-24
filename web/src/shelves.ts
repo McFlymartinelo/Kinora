@@ -74,7 +74,7 @@ export function useMove() {
   });
 }
 
-/** Création, modification, suppression ou tri d'une étagère. */
+/** Création, modification, suppression, place dans la pile ou tri d'une étagère. */
 export function useShelfAction(onDone: (saved: Shelves & { id?: number }) => void) {
   const client = useQueryClient();
   return useMutation({
@@ -83,6 +83,7 @@ export function useShelfAction(onDone: (saved: Shelves & { id?: number }) => voi
       if (action.type === 'create') return api.addShelf(action.input);
       if (action.type === 'update') return api.updateShelf(action.id, action.input);
       if (action.type === 'delete') return api.deleteShelf(action.id);
+      if (action.type === 'reorder') return api.reorderShelf(action.id, action.index);
       return api.sortShelf(action.id, action.addUnplaced);
     },
     onSuccess: async (saved) => {
@@ -96,6 +97,7 @@ export type ShelfAction =
   | { type: 'create'; input: ShelfInput }
   | { type: 'update'; id: number; input: ShelfInput }
   | { type: 'delete'; id: number }
+  | { type: 'reorder'; id: number; index: number }
   | { type: 'sort'; id: number; addUnplaced: boolean };
 
 /** Couleurs des tranches, communes aux vues 2D et 3D. Un boîtier 4K est noir, à liseré doré. */

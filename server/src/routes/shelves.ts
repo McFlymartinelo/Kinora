@@ -1,4 +1,4 @@
-import { moveSchema, shelfInputSchema, shelfSortSchema } from '@kinora/shared';
+import { moveSchema, shelfInputSchema, shelfPositionSchema, shelfSortSchema } from '@kinora/shared';
 import { Router } from 'express';
 import type { Services } from '../services/index.js';
 import { parse, parseId } from '../validate.js';
@@ -15,6 +15,10 @@ export function shelfRoutes({ shelves }: Services): Router {
   });
   router.post('/move', (req, res) => {
     shelves.move(parse(moveSchema, req.body));
+    res.json(shelves.all());
+  });
+  router.post('/:id/position', (req, res) => {
+    shelves.reorder(parseId(req.params.id), parse(shelfPositionSchema, req.body).index);
     res.json(shelves.all());
   });
   router.post('/:id/sort', (req, res) => {

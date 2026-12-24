@@ -5,6 +5,7 @@ const PAGES = ['/', '/films/1', '/films/4', '/etageres?boitier=1', '/envies', '/
 
 for (const [theme, label] of [
   ['salle', 'Salle obscure'], ['videoclub', 'Vidéoclub'], ['galerie', 'Galerie claire'], ['bibliotheque', 'Bibliothèque'],
+  ['galaxie', 'Galaxie lointaine'], ['noel', 'Noël'], ['dune', 'Dune'], ['terre', 'Terre du Milieu'],
 ] as const)
   test(`${label} : choix gardé, écrans accessibles et sans débordement`, async ({ page }) => {
     test.setTimeout(60_000);

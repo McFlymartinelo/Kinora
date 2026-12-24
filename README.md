@@ -25,8 +25,9 @@ Pour essayer l'interface sans jeton TMDB, avec des films fictifs et une base jet
 npm run build && npm run demo   # http://localhost:3000
 ```
 
-Quatre thèmes se choisissent dans Réglages (Salle obscure, Vidéoclub, Galerie claire, Bibliothèque) ; le choix reste
-sur l'appareil. Leurs couleurs, polices et arrondis sont dans `web/src/index.css`, leur liste dans `web/src/theme.ts`.
+Huit thèmes se choisissent dans Réglages (Salle obscure, Vidéoclub, Galerie claire, Bibliothèque, Galaxie lointaine,
+Noël, Dune, Terre du Milieu) ; le choix reste sur l'appareil. Leurs couleurs, polices et arrondis sont dans
+`web/src/index.css` et `web/src/univers.css`, leurs décors dans `web/src/decors/`, leur liste dans `web/src/theme.ts`.
 
 `shared/` contient les types et schémas communs, `server/` l'API Express et SQLite, `web/` le front React.
 
@@ -39,6 +40,7 @@ Toutes les routes sont sous `/api`. Les erreurs ont la forme `{ "error": { "code
 | `GET /shelves` | étagères, rangées et boîtiers, plus la pile « à ranger » |
 | `POST /shelves`, `PUT\|DELETE /shelves/:id` | décrire un meuble ; les boîtiers ne sont jamais supprimés |
 | `POST /shelves/move` | déplacer un boîtier (`copyId`, `rowId` ou `null`, `index`) |
+| `POST /shelves/:id/position` | changer la place d'une étagère dans la pile (`index`, 0 = tout en haut) |
 | `POST /shelves/:id/sort` | trier de A à Z (`addUnplaced` ajoute la pile « à ranger ») |
 | `GET /loans`, `POST /loans`, `POST /loans/:id/return` | prêts en cours et historique |
 | `GET\|POST /wishlist`, `PUT\|DELETE /wishlist/:id` | envies ; ajouter un exemplaire du bon format retire l'envie |

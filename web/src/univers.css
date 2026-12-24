@@ -1,0 +1,338 @@
+/* Thèmes d'univers : un décor en haut de page et des boîtiers mis en scène.
+   `@scope … to ([data-theme])` laisse intacts les morceaux d'écran d'un autre thème (scan, aperçus). */
+@import '@fontsource-variable/libre-franklin';
+@import '@fontsource-variable/jost';
+@import '@fontsource-variable/alegreya';
+@import '@fontsource/berkshire-swash';
+@import '@fontsource/uncial-antiqua';
+
+@layer theme {
+  [data-theme='galaxie'] {
+    color-scheme: dark;
+    --color-bg: #05060b;
+    --color-surface: #131725;
+    --color-raised: #222839;
+    --color-line: #2e364b;
+    --color-control: #7682a0;
+    --color-text: #f3f5fb;
+    --color-muted: #aab3c9;
+    --color-accent: #ffe81f;
+    --color-on-accent: #05060b;
+    --color-success: #5fe08a;
+    --color-danger: #ff8073;
+    --font-sans: 'Libre Franklin Variable', system-ui, sans-serif;
+    --font-display: 'Libre Franklin Variable', system-ui, sans-serif;
+    --font-weight-bold: 800;
+    --radius-lg: 0.25rem;
+    --radius-xl: 0.375rem;
+    --radius-2xl: 0.5rem;
+    --nav-bg: #0b0e17;
+    --band: url('./decors/etoiles.svg'), #05060b;
+  }
+
+  [data-theme='noel'] {
+    color-scheme: dark;
+    --color-bg: #0d3528;
+    --color-surface: #17473a;
+    --color-raised: #205847;
+    --color-line: #2f6a57;
+    --color-control: #86b3a2;
+    --color-text: #fff;
+    --color-muted: #c5ddd2;
+    --color-accent: #ffd166;
+    --color-on-accent: #2b1a00;
+    --color-success: #a5e8b5;
+    --color-danger: #ffb3a8;
+    --font-sans: 'Nunito Sans Variable', system-ui, sans-serif;
+    --font-display: 'Berkshire Swash', Georgia, serif;
+    --font-weight-bold: 400;
+    --radius-lg: 0.5rem;
+    --radius-xl: 1rem;
+    --radius-2xl: 1.25rem;
+    --nav-bg: #09281e;
+    --band: #a31a2a;
+  }
+
+  [data-theme='dune'] {
+    color-scheme: light;
+    --color-bg: #e3a868;
+    --color-surface: #f0c48d;
+    --color-raised: #f7d6a8;
+    --color-line: #c98848;
+    --color-control: #8a4a1c;
+    --color-text: #2c1206;
+    --color-muted: #4f240c;
+    /* Le bleu des yeux du désert. */
+    --color-accent: #0a2f73;
+    --color-on-accent: #fff;
+    --color-success: #1f4a1c;
+    --color-danger: #861010;
+    --font-sans: 'Jost Variable', system-ui, sans-serif;
+    --font-display: 'Jost Variable', system-ui, sans-serif;
+    --font-weight-bold: 400;
+    --radius-lg: 0.125rem;
+    --radius-xl: 0.125rem;
+    --radius-2xl: 0.125rem;
+    --nav-bg: #f0c48d;
+    --band: url('./decors/dunes.svg') center bottom / max(100%, 44rem) var(--relief, 4.5rem) no-repeat,
+      radial-gradient(circle at 84% 34%, #fdebc8 0 var(--astre, 4.75rem), #fdebc800 calc(var(--astre, 4.75rem) + 1px)),
+      linear-gradient(#f4c07a, #e58f4b);
+  }
+
+  [data-theme='terre'] {
+    color-scheme: dark;
+    --color-bg: #1b2420;
+    --color-surface: #28352f;
+    --color-raised: #36463e;
+    --color-line: #43554b;
+    --color-control: #8a9d8f;
+    --color-text: #f0f1e4;
+    --color-muted: #bcc7b8;
+    --color-accent: #ecbf55;
+    --color-on-accent: #1d1504;
+    --color-success: #a9dca0;
+    --color-danger: #ffac9a;
+    --font-sans: 'Alegreya Variable', Georgia, serif;
+    --font-display: 'Uncial Antiqua', Georgia, serif;
+    --font-weight-bold: 400;
+    --radius-lg: 0.1875rem;
+    --radius-xl: 0.375rem;
+    --radius-2xl: 0.5rem;
+    --nav-bg: #131a17;
+    --band: url('./decors/montagnes.svg') center bottom / max(100%, 48rem) var(--relief, 6.5rem) no-repeat,
+      linear-gradient(#111a1d, #2b3b40);
+  }
+}
+
+@layer base {
+  :root[data-theme='galaxie'] {
+    /* L'horizon d'une planète, sur le champ d'étoiles ; assez sombre pour lire par-dessus. */
+    background: radial-gradient(circle 34rem at calc(100% + 13rem) -17rem, #0b1430 0 95%, #28437a 99.4%, #28437a00 100%) no-repeat,
+      radial-gradient(circle 46rem at calc(100% + 13rem) -17rem, #2f62c455 72%, #2f62c400 100%) no-repeat,
+      url('./decors/etoiles.svg'), #05060b;
+  }
+}
+
+@layer components {
+  @scope ([data-theme='galaxie']) to ([data-theme]) {
+    .font-display {
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+    h1.font-display {
+      color: var(--color-accent);
+    }
+    /* Un sabre sous chaque boîtier, de la couleur du format ; éteint quand le film est prêté. */
+    .cover {
+      --lame: #3fa2ff;
+      margin-bottom: var(--garde, 1.125rem);
+    }
+    .cover[data-format='uhd4k'] {
+      --lame: #3ee06c;
+    }
+    .cover[data-format='dvd'] {
+      --lame: #ff4343;
+    }
+    .cover::before,
+    .cover::after {
+      content: '';
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      height: 0.25rem;
+    }
+    .cover::before {
+      left: 0;
+      width: 18%;
+      border-radius: 1px;
+      background: linear-gradient(90deg, #8d95a8 0 20%, #3c4356 20% 30%, #c5cbd9 30% 60%, #3c4356 60% 70%, #aab1c2 70%);
+    }
+    .cover::after {
+      left: 18%;
+      right: 0;
+      border-radius: 0 1rem 1rem 0;
+      background: #fff;
+      box-shadow: 0 0 2px 1px var(--lame), 0 0 9px 2px var(--lame);
+      transform-origin: left;
+      transition: scale 0.25s ease-out;
+    }
+    .cover[data-loan]::after {
+      scale: 0 1;
+    }
+    /* Le titre s'éloigne dans l'espace. */
+    .film-title {
+      align-items: center;
+      text-align: center;
+      transform: perspective(22rem) rotateX(24deg);
+      transform-origin: 50% 100%;
+    }
+  }
+
+  @scope ([data-theme='noel']) to ([data-theme]) {
+    .font-display {
+      font-synthesis: none;
+    }
+    /* Neige qui tombe derrière la page. */
+    body::before {
+      content: '';
+      position: fixed;
+      z-index: -1;
+      inset: -360px 0 0;
+      background: url('./decors/flocons.svg');
+      pointer-events: none;
+    }
+    .cover::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: -4% -3% auto;
+      height: 13%;
+      background: url('./decors/neige.svg') center / 100% 100% no-repeat;
+    }
+    /* Un film prêté est emballé. */
+    .cover[data-loan]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(90deg, #0000 66%, #d32a3c 66% 80%, #0000 80%), linear-gradient(#0000 54%, #d32a3c 54% 65%, #0000 65%);
+    }
+    .film-scene {
+      height: calc(13rem + env(safe-area-inset-top));
+      background: var(--band);
+    }
+    .film-scene::after,
+    .page-head::after,
+    .app-nav::after {
+      content: '';
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 2rem;
+      background: url('./decors/guirlande.svg') center top repeat-x;
+      pointer-events: none;
+    }
+    .page-head .page-head::after {
+      content: none;
+    }
+    @media (width < 64rem) {
+      .app-nav::after {
+        content: none;
+      }
+      .page-head {
+        position: relative;
+        margin: calc(-1.25rem - env(safe-area-inset-top)) calc(50% - 50vw) 1rem;
+        padding: calc(1.25rem + env(safe-area-inset-top)) calc(50vw - 50%) 1.25rem;
+        background: var(--band);
+        --color-surface: #7d0f1c;
+        --color-raised: #8f1523;
+        --color-muted: #ffe0dc;
+        --color-control: #f09a9a;
+      }
+    }
+    @media (width >= 64rem) {
+      .app-nav {
+        --nav-bg: var(--band);
+        --color-muted: #ffe0dc;
+      }
+      .page-head::after,
+      .film-scene {
+        display: none;
+      }
+      main {
+        padding-top: 3.5rem;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      body::before {
+        animation: neige 36s linear infinite;
+      }
+    }
+  }
+
+  @scope ([data-theme='dune']) to ([data-theme]) {
+    .font-display {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .page-head {
+      padding-bottom: 5rem;
+    }
+    .film-scene {
+      height: calc(17rem + env(safe-area-inset-top));
+    }
+    /* Le sable gagne le bas des boîtiers ; un film prêté est à demi enseveli. */
+    .cover::after {
+      content: '';
+      position: absolute;
+      inset: auto -2% -1px;
+      height: 14%;
+      background: url('./decors/sable.svg') center / 100% 100% no-repeat;
+    }
+    .cover[data-loan]::after {
+      height: 46%;
+    }
+  }
+
+  @scope ([data-theme='terre']) to ([data-theme]) {
+    .font-display {
+      font-synthesis: none;
+    }
+    .page-head {
+      padding-bottom: 6rem;
+    }
+    .film-scene {
+      height: calc(15rem + env(safe-area-inset-top));
+    }
+    /* Double filet d'or, comme sur une reliure. */
+    .cover::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px solid #ecbf55;
+      border-radius: var(--radius-lg);
+      outline: 1px solid #ecbf5599;
+      outline-offset: -5px;
+      pointer-events: none;
+    }
+    /* Porte de pierre dessinée au clair de lune, autour du boîtier de la fiche. */
+    .film-cover::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -26% -22% -4%;
+      background: url('./decors/porte.svg') center bottom / 100% 100% no-repeat;
+      filter: drop-shadow(0 0 5px #9fd4e6);
+    }
+  }
+
+  /* Décor d'un bord à l'autre de l'écran, à toutes les largeurs. */
+  @scope ([data-theme='dune'], [data-theme='terre']) to ([data-theme]) {
+    .page-head {
+      margin: calc(-1.25rem - env(safe-area-inset-top)) calc(50% - 50vw) 0;
+      padding-top: calc(1.25rem + env(safe-area-inset-top));
+      padding-inline: calc(50vw - 50%);
+      background: var(--band);
+    }
+    @media (width >= 64rem) {
+      .page-head {
+        margin-top: -2.5rem;
+        padding-top: 2.5rem;
+      }
+    }
+    .film-scene {
+      background: var(--band);
+    }
+  }
+  @scope ([data-theme='noel'], [data-theme='dune'], [data-theme='terre']) to ([data-theme]) {
+    .page-head .page-head {
+      margin: 0;
+      padding: 0;
+      background: none;
+    }
+  }
+}
+
+@keyframes neige {
+  to {
+    transform: translateY(360px);
+  }
+}

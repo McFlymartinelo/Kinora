@@ -72,7 +72,8 @@ test('retrouve la position de défilement', async ({ page }) => {
   await page.goto('/');
   await expect(grid(page)).toHaveCount(9);
   await grid(page).last().scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 400);
+  // Sans la molette : son élan continuerait sur la fiche et la décalerait de quelques pixels.
+  await page.evaluate(() => window.scrollBy(0, 400));
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
   await page.waitForTimeout(200);
   const before = await page.evaluate(() => scrollY);

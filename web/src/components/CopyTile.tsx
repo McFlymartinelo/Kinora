@@ -28,17 +28,21 @@ export function CopyTile({ copy }: { copy: Copy }) {
     copy.films.length > 1 && `coffret de ${copy.films.length} films`,
   ].filter(Boolean).join(', ');
   const format = FORMAT_LABELS[copy.format] + (copy.isSteelbook ? ' Steelbook' : '');
-  const about = copy.films.length > 1 ? `Coffret, ${copy.films.length} films`
-    : { salle: film?.year, videoclub: film?.year, galerie: format, bibliotheque: null }[theme];
+  // Sans pastille sur l'affiche, le format s'écrit sous le titre.
+  const plain = theme === 'galerie' || theme === 'galaxie';
+  const about = copy.films.length > 1 ? `Coffret, ${copy.films.length} films` : plain ? format : film?.year;
+  // Au-dessus du sable de Dune, à l'intérieur du filet de Terre du Milieu.
+  const corner = theme === 'dune' ? `right-1.5 ${copy.loan ? 'bottom-1/2' : 'bottom-[18%]'}` : theme === 'terre' ? 'right-2.5 bottom-2.5' : 'right-1.5 bottom-1.5';
   return (
     <li className="min-w-0">
       <Link to={`/films/${film?.id}`} className="group block rounded-lg">
-        <span className="relative block transition-transform duration-150 group-hover:-translate-y-1 motion-reduce:transition-none">
+        <span data-format={copy.format} data-loan={copy.loan ? '' : undefined}
+          className="cover relative block transition-transform duration-150 group-hover:-translate-y-1 motion-reduce:transition-none">
           <Poster title={copy.displayTitle} path={film?.posterPath ?? null} size="w342"
             className={`w-full galerie:shadow-md bibliotheque:shadow-lg bibliotheque:shadow-black/50 ${copy.loan ? 'grayscale' : ''}`} />
           {theme === 'videoclub' && <Sticker format={copy.format} className="-right-1.5 -bottom-2 size-9 text-xs sm:size-11 sm:text-sm" />}
-          {(theme === 'salle' || theme === 'bibliotheque') && (
-            <span aria-hidden="true" className={`absolute right-1.5 bottom-1.5 rounded-sm px-1.5 text-[11px] leading-5 font-semibold ${FORMAT_COLORS[copy.format]}`}>
+          {!plain && theme !== 'videoclub' && (
+            <span aria-hidden="true" className={`absolute ${corner} z-1 rounded-sm px-1.5 text-[11px] leading-5 font-semibold ${FORMAT_COLORS[copy.format]}`}>
               {SHORT[copy.format]}
             </span>
           )}

@@ -46,6 +46,28 @@ function layout(shelf: Shelf) {
   return { width, height, slots, planks };
 }
 
+type Layout = ReturnType<typeof layout>;
+interface Unit extends Layout {
+  shelf: Shelf;
+  /** Milieu du meuble, dans la pile entière. */
+  y: number;
+}
+
+/** Les étagères posées les unes sur les autres, la première en haut, chacune sous son enseigne. */
+function stack(shelves: Shelf[], layouts: Layout[]) {
+  const furniture = layouts.reduce((sum, l) => sum + l.height, 0);
+  // Plus la pile est haute, plus elle est vue de loin : l'enseigne grandit pour rester lisible.
+  const sign = shelves.length > 1 ? Math.min(12, Math.max(6, furniture * 0.03)) : 0;
+  const height = furniture + sign * shelves.length;
+  let top = height / 2;
+  const units = layouts.map((l, i): Unit => {
+    const y = top - sign - l.height / 2;
+    top -= sign + l.height;
+    return { ...l, shelf: shelves[i]!, y };
+  });
+  return { units, sign, height, width: Math.max(...layouts.map((l) => l.width)) };
+}
+
 function drawSpine(ctx: CanvasRenderingContext2D, copy: ShelfCopy, x: number, y: number, w: number, h: number) {
   const { bg, fg, band } = spineColors(copy);
   ctx.fillStyle = bg;
@@ -181,9 +203,11 @@ function Cases({ slots, hidden, onSelect }: { slots: Slot[]; hidden: number | nu
 const LIGHT = ['#c3c9d4', '#adb4c1', '#e2e6ec'] as const;
 const WOOD = {
   salle: ['#4a5364', '#3a4250', '#1c222c'], videoclub: LIGHT, galerie: LIGHT, bibliotheque: ['#b0733f', '#8a5528', '#3d210e'],
+  galaxie: ['#3b4258', '#2b3145', '#10131d'], noel: ['#8c2230', '#6e1824', '#123d30'],
+  dune: ['#c07a3c', '#945323', '#6b3614'], terre: ['#5a4a2c', '#43371f', '#1d2620'],
 } as const;
 
-function Furniture({ width, height, planks }: Pick<ReturnType<typeof layout>, 'width' | 'height' | 'planks'>) {
+function Furniture({ width, height, planks }: Pick<Layout, 'width' | 'height' | 'planks'>) {
   const box = useDisposed(useMemo(() => new BoxGeometry(), []));
   const depth = DEPTH + 2;
   const [plank, side, back] = WOOD[useTheme()];
@@ -196,6 +220,39 @@ function Furniture({ width, height, planks }: Pick<ReturnType<typeof layout>, 'w
         <mesh key={edge} geometry={box} position={[(edge * (width + PLANK)) / 2, 0, -0.4]} scale={[PLANK, height, depth]}><meshLambertMaterial color={side} /></mesh>
       ))}
       <mesh geometry={box} position={[0, 0, -FRONT - 1.2]} scale={[width, height, 0.4]}><meshLambertMaterial color={back} /></mesh>
+    </group>
+  );
+}
+
+const SIGN_TEXT = {
+  salle: '#ffffff', videoclub: '#14181f', galerie: '#14181f', bibliotheque: '#ffffff',
+  galaxie: '#ffe81f', noel: '#ffffff', dune: '#ffffff', terre: '#ecbf55',
+} as const;
+
+/** Enseigne au nom de l'étagère, au-dessus de son meuble. */
+function Sign({ label, width, height, y }: { label: string; width: number; height: number; y: number }) {
+  const fonts = useFontsReady();
+  const theme = useTheme();
+  const invalidate = useThree((s) => s.invalidate);
+  const full = width + 2 * PLANK;
+  const texture = useDisposed(useMemo(() => {
+    const h = 128;
+    const w = Math.min(ATLAS, Math.round((h * full) / height));
+    return canvasTexture(w, h, (ctx) => {
+      ctx.fillStyle = WOOD[theme][1];
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = SIGN_TEXT[theme];
+      ctx.font = "700 76px 'Bricolage Grotesque Variable', sans-serif";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, w / 2, h / 2, w * 0.92);
+    });
+  }, [label, full, height, theme, fonts]));
+  useEffect(() => invalidate(), [texture, invalidate]);
+  return (
+    <group position-y={y}>
+      <mesh position-z={-0.4} scale={[full, height, DEPTH + 2]}><boxGeometry /><meshLambertMaterial color={WOOD[theme][1]} /></mesh>
+      <mesh position-z={FRONT + 0.65} scale={[full, height, 1]}><planeGeometry /><meshBasicMaterial map={texture} /></mesh>
     </group>
   );
 }
@@ -285,7 +342,8 @@ function HeldCase({ slot }: { slot: Slot }) {
   );
 }
 
-function Controls({ width, height }: { width: number; height: number }) {
+/** `view` : partie de la pile à cadrer, soit toute la pile, soit une seule étagère. */
+function Controls({ width, height, view }: { width: number; height: number; view: { width: number; height: number; y: number } }) {
   const { camera, gl, size, invalidate, set } = useThree();
   const controls = useMemo(() => new OrbitControls(camera), [camera]);
   useEffect(() => {
@@ -307,46 +365,68 @@ function Controls({ width, height }: { width: number; height: number }) {
       controls.disconnect();
     };
   }, [controls, gl, invalidate, set, width, height]);
-  // Cadre tout le meuble à l'ouverture, au changement d'étagère ou d'orientation.
+  // Recadre à l'ouverture, au changement d'étagère ou d'orientation.
   const aspect = size.width / size.height;
   useEffect(() => {
     const cam = camera as PerspectiveCamera;
     const half = Math.tan((cam.fov * Math.PI) / 360);
-    const fit = Math.max((height + 6) / 2 / half, (width + 8) / 2 / half / aspect) + DEPTH;
-    controls.maxDistance = fit * 1.5;
+    const distance = (w: number, h: number) => Math.max((h + 6) / 2 / half, (w + 8) / 2 / half / aspect) + DEPTH;
+    const fit = distance(view.width, view.height);
+    // Même de près, on peut reculer jusqu'à revoir toute la pile.
+    const furthest = distance(width, height) * 1.5;
+    controls.maxDistance = furthest;
     controls.minDistance = 30;
-    controls.target.set(0, 0, 0);
-    cam.position.set(fit * 0.24, fit * 0.1, fit * 0.96);
-    cam.far = fit * 4;
+    controls.target.set(0, view.y, 0);
+    cam.position.set(fit * 0.24, view.y + fit * 0.1, fit * 0.96);
+    cam.far = furthest * 3;
     cam.updateProjectionMatrix();
     controls.update();
     invalidate();
-  }, [controls, camera, width, height, aspect, invalidate]);
+  }, [controls, camera, width, height, view.width, view.height, view.y, aspect, invalidate]);
   useFrame(() => void controls.update());
   return null;
 }
 
-export default function Shelf3D({ shelf, selected, onSelect }: {
-  shelf: Shelf; selected: number | null; onSelect: (id: number | null) => void;
+/** Un meuble et ses boîtiers. Chacun a sa propre image de tranches : elles restent nettes quel que soit le nombre d'étagères. */
+function ShelfUnit({ shelf, y, sign, selected, onSelect }: {
+  shelf: Shelf; y: number; sign: number; selected: number | null; onSelect: (id: number) => void;
 }) {
   const { width, height, slots, planks } = useMemo(() => layout(shelf), [shelf]);
-  const held = slots.find((s) => s.copy.id === selected);
+  const hidden = slots.some((s) => s.copy.id === selected) ? selected : null;
+  return (
+    <group position-y={y}>
+      <Furniture width={width} height={height} planks={planks} />
+      {sign > 0 && <Sign label={shelf.label} width={width} height={sign} y={(height + sign) / 2} />}
+      {slots.length > 0 && (
+        <>
+          <Cases key={slots.length} slots={slots} hidden={hidden} onSelect={onSelect} />
+          <Spines slots={slots} hidden={hidden} />
+        </>
+      )}
+    </group>
+  );
+}
+
+/** Toutes les étagères empilées ; `focus` en cadre une seule. */
+export default function Shelf3D({ shelves, focus, selected, onSelect }: {
+  shelves: Shelf[]; focus: number | null; selected: number | null; onSelect: (id: number | null) => void;
+}) {
+  const { units, sign, width, height } = useMemo(() => stack(shelves, shelves.map(layout)), [shelves]);
+  const count = units.reduce((n, u) => n + u.slots.length, 0);
+  const focused = units.find((u) => u.shelf.id === focus);
+  const view = focused ? { width: focused.width, height: focused.height + sign, y: focused.y + sign / 2 } : { width, height, y: 0 };
+  const held = units.flatMap((u) => u.slots.map((s) => ({ ...s, y: s.y + u.y }))).find((s) => s.copy.id === selected);
+  const name = shelves.length > 1 ? `${shelves.length} étagères empilées` : shelves[0]!.label;
   return (
     // Le rendu est à la demande : rien n'est calculé tant que rien ne bouge.
     <Canvas flat frameloop="demand" dpr={[1, 1.75]} camera={{ fov: 40, near: 1 }} gl={{ antialias: true, powerPreference: 'low-power' }}
       onPointerMissed={() => selected !== null && onSelect(null)}
-      role="img" aria-label={`${shelf.label} en 3D : ${slots.length} boîtiers. La liste ci-dessous permet de les choisir.`}>
+      role="img" aria-label={`${name} en 3D : ${count} boîtiers. La liste ci-dessous permet de les choisir.`}>
       <ambientLight intensity={1.6} />
       <directionalLight position={[30, 60, 90]} intensity={2} />
-      <Furniture width={width} height={height} planks={planks} />
-      {slots.length > 0 && (
-        <>
-          <Cases key={slots.length} slots={slots} hidden={held?.copy.id ?? null} onSelect={onSelect} />
-          <Spines slots={slots} hidden={held?.copy.id ?? null} />
-        </>
-      )}
+      {units.map((u) => <ShelfUnit key={u.shelf.id} shelf={u.shelf} y={u.y} sign={sign} selected={selected} onSelect={onSelect} />)}
       {held && <HeldCase key={held.copy.id} slot={held} />}
-      <Controls width={width} height={height} />
+      <Controls width={width} height={height} view={view} />
     </Canvas>
   );
 }

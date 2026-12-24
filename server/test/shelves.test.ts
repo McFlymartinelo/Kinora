@@ -60,6 +60,25 @@ it('crée, nomme, agrandit et réduit une étagère sans perdre de boîtier', as
   await request(app).delete(`/api/shelves/${second.id}`).expect(404);
 });
 
+it('choisit la place des étagères dans la pile, et la garde dans la sauvegarde', async () => {
+  const [a, b, c] = [await shelf(), await shelf({ room: 'Chambre' }), await shelf({ room: 'Bureau' })];
+  const reorder = (id: number, index: number) => request(app).post(`/api/shelves/${id}/position`).send({ index });
+  const labels = async () => (await all()).shelves.map((s) => s.label);
+  await reorder(c.id, 0).expect(200);
+  expect(await labels()).toEqual(['Bureau', 'Salon', 'Chambre']);
+  await reorder(a.id, 99).expect(200);
+  expect(await labels()).toEqual(['Bureau', 'Chambre', 'Salon']);
+  await reorder(b.id, -1).expect(400);
+  await reorder(999, 0).expect(404);
+  // Une nouvelle étagère se pose en bas, même dans une pièce déjà connue.
+  await shelf({ room: 'Bureau', name: 'Kallax' });
+  const order = ['Bureau · Billy', 'Chambre', 'Salon', 'Bureau · Kallax'];
+  expect(await labels()).toEqual(order);
+  const content = (await request(app).get('/api/export/json').expect(200)).text;
+  await request(app).post('/api/import').send({ content, mode: 'replace', dryRun: false }).expect(200);
+  expect(await labels()).toEqual(order);
+});
+
 it('déplace dans une rangée, entre rangées et hors des étagères', async () => {
   const [top, bottom] = (await shelf()).rows as unknown as [{ id: number }, { id: number }];
   const [a, b, c] = [await add('A', { row: top.id }), await add('B', { row: top.id }), await add('C', { row: top.id })];

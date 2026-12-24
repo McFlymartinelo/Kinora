@@ -20,7 +20,7 @@ export class ShelfService {
       .prepare(
         `SELECT s.id, r.name AS room, s.name, ${LABEL} AS label, sr.id AS rowId, sr.capacity
          FROM shelves s JOIN rooms r ON r.id = s.room_id JOIN shelf_rows sr ON sr.shelf_id = s.id
-         ORDER BY r.id, s.id, sr.position`,
+         ORDER BY s.position, r.id, s.id, sr.position`,
       )
       .all() as (Omit<Shelf, 'rows'> & { rowId: number; capacity: number })[];
     const copies = (
@@ -61,18 +61,21 @@ export class ShelfService {
       const roomId = this.room(input.room);
       this.assertFree(roomId, input.name);
       const id = Number(
-        this.db.prepare('INSERT INTO shelves (room_id, name) VALUES (?, ?)').run(roomId, input.name).lastInsertRowid,
+        // Tant que rien n'a été réordonné (tout à 0), les étagères restent groupées par pièce. Ensuite, la nouvelle va en bas.
+        this.db.prepare(`INSERT INTO shelves (room_id, name, position)
+          SELECT ?, ?, coalesce(max(position) + (max(position) > 0), 0) FROM shelves`).run(roomId, input.name).lastInsertRowid,
       );
       this.setRows(id, input);
       return id;
     })();
   }
 
-  /** Étagère d'une sauvegarde : retrouvée par son nom, sinon créée. Renvoie ses rangées. */
+  /** Étagère d'une sauvegarde : retrouvée par son nom, sinon créée. Suit l'ordre de la sauvegarde. Renvoie ses rangées. */
   importOne({ room, name, rows }: Backup['shelves'][number]): number[] {
     const roomId = this.room(room);
     const known = this.db.prepare('SELECT id FROM shelves WHERE room_id = ? AND fold(name) = fold(?)').pluck().get(roomId, name);
-    const id = known ?? this.db.prepare('INSERT INTO shelves (room_id, name) VALUES (?, ?)').run(roomId, name).lastInsertRowid;
+    const id = known ?? this.db.prepare(`INSERT INTO shelves (room_id, name, position)
+      SELECT ?, ?, coalesce(max(position) + 1, 0) FROM shelves`).run(roomId, name).lastInsertRowid;
     const insert = this.db.prepare('INSERT INTO shelf_rows (shelf_id, position, capacity) VALUES (?, ?, ?)');
     const count = this.db.prepare('SELECT count(*) FROM shelf_rows WHERE shelf_id = ?').pluck().get(id) as number;
     for (let i = count; i < rows.length; i++) insert.run(id, i, rows[i]);
@@ -96,6 +99,17 @@ export class ShelfService {
       this.assertExists('shelves', id);
       this.db.prepare('DELETE FROM shelves WHERE id = ?').run(id);
       this.removeEmptyRooms();
+    })();
+  }
+
+  /** Change la place d'une étagère dans la pile ; 0 = tout en haut. */
+  reorder(id: number, index: number): void {
+    this.db.transaction(() => {
+      this.assertExists('shelves', id);
+      const ids = this.all().shelves.map((s) => s.id).filter((other) => other !== id);
+      ids.splice(index, 0, id);
+      const set = this.db.prepare('UPDATE shelves SET position = ? WHERE id = ?');
+      ids.forEach((shelfId, i) => set.run(i, shelfId));
     })();
   }
 

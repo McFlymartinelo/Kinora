@@ -1,11 +1,15 @@
 import { useSyncExternalStore } from 'react';
 
-/** `bar` : couleur de la barre du téléphone. Les autres couleurs sont dans index.css. */
+/** `bar` : couleur de la barre du téléphone. Les autres couleurs sont dans index.css et univers.css. */
 export const THEMES = [
   { id: 'salle', label: 'Salle obscure', hint: 'Noir, affiches en grand', bar: '#000000' },
   { id: 'videoclub', label: 'Vidéoclub', hint: 'Jaune, rond et joyeux', bar: '#ffcf33' },
   { id: 'galerie', label: 'Galerie claire', hint: 'Blanc, simple, aéré', bar: '#ffffff' },
   { id: 'bibliotheque', label: 'Bibliothèque', hint: 'Étagères en bois', bar: '#4a2913' },
+  { id: 'galaxie', label: 'Galaxie lointaine', hint: 'Étoiles, sabres et titres jaunes', bar: '#05060b' },
+  { id: 'noel', label: 'Noël', hint: 'Neige, sapin et guirlande', bar: '#a31a2a' },
+  { id: 'dune', label: 'Dune', hint: 'Sable, soleil et silence', bar: '#f4c07a' },
+  { id: 'terre', label: 'Terre du Milieu', hint: 'Montagnes, or et vieux livres', bar: '#111a1d' },
 ] as const;
 export type Theme = (typeof THEMES)[number]['id'];
 
