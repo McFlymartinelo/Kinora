@@ -1,6 +1,8 @@
 import { type ComponentType, useLayoutEffect, useRef } from 'react';
 import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { useWide } from '../hooks';
+import { useTheme } from '../theme';
+import { GalaxySky, Passage } from './Galaxy';
 import { ChartIcon, GridIcon, HeartIcon, LoanIcon, PlusIcon, SettingsIcon, ShelfIcon } from './icons';
 
 /** Onglet en bas du téléphone, en haut de l'écran sur ordinateur. */
@@ -52,13 +54,17 @@ const ROOTS = ['/', '/etageres', '/etageres/3d', '/envies', '/prets', '/statisti
 export function Layout() {
   useScrollMemory();
   const { pathname } = useLocation();
+  const type = useNavigationType();
   const wide = useWide();
+  const galaxy = useTheme() === 'galaxie';
+  const page = useRef<HTMLElement>(null);
   // Sur téléphone, un formulaire occupe tout l'écran ; la caméra le fait partout.
   const focused = /^\/(ajouter|scanner|exemplaires|envies\/|films\/[^/]+\/)/.test(pathname);
   const scanning = pathname === '/scanner';
   const root = ROOTS.includes(pathname);
   return (
     <>
+      {galaxy && !scanning && <GalaxySky />}
       {!scanning && (
         <header className="app-nav lg:sticky lg:top-0 lg:z-10 lg:flex lg:h-18 lg:items-center lg:gap-4 lg:bg-(--nav-bg) lg:px-10 lg:galerie:border-b lg:galerie:border-line">
           <span aria-hidden="true" className="mr-3 hidden font-display text-2xl font-bold lg:block">Kinora</span>
@@ -85,11 +91,13 @@ export function Layout() {
         </header>
       )}
       <div className="relative isolate overflow-x-clip">
-        <main className={`mx-auto max-w-7xl px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] lg:px-10 lg:pt-10 lg:pb-12 ${
+        <Passage active={galaxy && !scanning} path={pathname} type={type} page={page}>
+        <main ref={page} className={`mx-auto max-w-7xl px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] lg:px-10 lg:pt-10 lg:pb-12 ${
           root ? 'max-lg:[&_h1]:pr-22' : ''} ${
           focused ? 'pb-[calc(2rem+env(safe-area-inset-bottom))]' : 'pb-[calc(7rem+env(safe-area-inset-bottom))]'}`}>
           <Outlet />
         </main>
+        </Passage>
       </div>
     </>
   );

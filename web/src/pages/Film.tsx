@@ -4,11 +4,14 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api';
 import { FORMAT_COLORS, Sticker } from '../components/CopyTile';
+import { Crawl } from '../components/Crawl';
+import { Hologram, ignite } from '../components/Galaxy';
 import { EditIcon, PlayIcon } from '../components/icons';
 import { LoanPanel } from '../components/LoanPanel';
 import { Poster } from '../components/Poster';
 import { BackLink, ErrorMessage, Loading, PageTitle, secondaryButton, textButton } from '../components/ui';
 import { WishForm } from '../components/WishForm';
+import { useEffects } from '../effects';
 import { useTheme } from '../theme';
 import { forgetCollection } from '../shelves';
 import { ageLabel, CONDITION_LABELS, duration, FORMAT_LABELS, languageName, PRIORITY_LABELS, REGIONS } from '../labels';
@@ -106,6 +109,7 @@ const tool = 'grid size-11 place-items-center rounded-full';
 /** Haut de la fiche, propre à chaque thème : l'image en grand, ou le boîtier mis en scène. */
 function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
   const theme = useTheme();
+  const isOn = useEffects();
   const image = theme === 'salle' ? film.backdropPath ?? film.posterPath : null;
   const skin = image ? 'bg-black/60 text-white' : theme === 'videoclub' ? 'hover:bg-white/40' : 'bg-surface hover:bg-raised';
   const tools = (
@@ -143,10 +147,11 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
       )}
       {tools}
       <div className="flex flex-col galerie:sm:flex-row galerie:sm:items-end galerie:sm:gap-10">
-        <div data-format={only?.format} data-loan={only?.loan ? '' : undefined}
+        <div ref={theme === 'galaxie' ? ignite : undefined} data-format={only?.format} data-loan={only?.loan ? '' : undefined}
           className="cover film-cover relative mx-auto -mt-8 w-44 shrink-0 terre:mt-2 terre:mb-3 terre:w-40 videoclub:-rotate-3 galerie:sm:mx-0 galerie:sm:mt-5 sm:w-52">
           <Poster title={film.title} path={film.posterPath} size="w500" decorative
             className="w-full galerie:shadow-xl bibliotheque:shadow-xl bibliotheque:shadow-black/50" />
+          {theme === 'galaxie' && only?.loan && <Hologram />}
           {theme === 'videoclub' && only && <Sticker format={only.format} className="-right-4 -bottom-4 size-16 text-xl" />}
         </div>
         {theme === 'bibliotheque' && (
@@ -158,6 +163,7 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
           <PageTitle size="text-3xl sm:text-4xl">{film.title}</PageTitle>
           <Facts film={film} />
         </div>
+        {theme === 'galaxie' && isOn('generique') && film.overview && <Crawl film={film} />}
       </div>
     </header>
   );

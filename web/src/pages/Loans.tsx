@@ -1,10 +1,12 @@
 import type { Loan } from '@kinora/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { Hologram } from '../components/Galaxy';
 import { useLoans, useReturn } from '../components/LoanPanel';
 import { Poster } from '../components/Poster';
 import { ErrorMessage, Loading, PageTitle, secondaryButton } from '../components/ui';
 import { daysSince, FORMAT_LABELS, longDate, plural } from '../labels';
+import { useTheme } from '../theme';
 
 export function Loans() {
   const { data, error, refetch } = useLoans();
@@ -58,9 +60,16 @@ export function Loans() {
 }
 
 function LoanSummary({ loan, children }: { loan: Loan; children: React.ReactNode }) {
+  const projected = useTheme() === 'galaxie' && !loan.returnedOn;
+  const poster = (size: string) => <Poster title={loan.title} path={loan.posterPath} size="w185" decorative className={size} />;
   return (
     <div className="flex gap-3.5">
-      <Poster title={loan.title} path={loan.posterPath} size="w185" decorative className="w-20 shrink-0 self-start" />
+      {projected ? (
+        <span data-format={loan.format} data-loan="" className="cover relative block w-20 shrink-0 self-start">
+          {poster('w-full')}
+          <Hologram />
+        </span>
+      ) : poster('w-20 shrink-0 self-start')}
       <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
         <Link to={`/films/${loan.filmId}`} className="font-display text-lg leading-tight font-bold">{loan.title}</Link>
         <p className="text-sm text-muted">{FORMAT_LABELS[loan.format]}{loan.isSteelbook && ' · Steelbook'}</p>

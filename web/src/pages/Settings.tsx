@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
+import { Cockpit, EffectsPanel, Plans } from '../components/Cockpit';
 import { TmdbLogo } from '../components/icons';
 import { Transfer } from '../components/Transfer';
 import { PageTitle } from '../components/ui';
@@ -8,9 +9,11 @@ import { setTheme, type Theme, THEMES, useTheme } from '../theme';
 
 export function Settings() {
   const me = useQuery({ queryKey: ['me'], queryFn: api.me });
+  const galaxy = useTheme() === 'galaxie';
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-5">
       <PageTitle>Réglages</PageTitle>
+      {galaxy && <><Cockpit /><EffectsPanel /></>}
       {me.data?.email && (
         <p className="flex flex-wrap items-center justify-between gap-x-4 rounded-2xl bg-surface px-5 py-3 text-muted">
           Connecté avec {me.data.email}
@@ -24,8 +27,8 @@ export function Settings() {
           )}
         </p>
       )}
-      <ThemePicker />
-      <Transfer />
+      {!galaxy && <ThemePicker />}
+      <Transfer picture={galaxy && <Plans />} />
       <section className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
         <h2 className="font-display text-lg font-bold">À propos</h2>
         <p>Kinora, catalogue personnel de films physiques.</p>

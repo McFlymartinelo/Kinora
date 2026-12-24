@@ -1,6 +1,6 @@
 import type { ImportReport } from '@kinora/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { plural } from '../labels';
 import { Modal } from './Modal';
@@ -27,7 +27,7 @@ async function readFile(file: File): Promise<string> {
   }
 }
 
-export function Transfer() {
+export function Transfer({ picture }: { picture?: ReactNode }) {
   const client = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const [confirming, setConfirming] = useState(false);
@@ -54,10 +54,13 @@ export function Transfer() {
     <section className="flex flex-col gap-4 rounded-2xl bg-surface p-5">
       <h2 className="font-display text-lg font-bold">Sauvegarde et transfert</h2>
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-muted">
-          La sauvegarde JSON contient tout : exemplaires, étagères, prêts, envies et codes-barres.
-          Le CSV s'ouvre dans un tableur, avec une ligne par boîtier.
-        </p>
+        <div className="flex gap-4">
+          {picture}
+          <p className="min-w-0 self-center text-sm text-muted">
+            La sauvegarde JSON contient tout : exemplaires, étagères, prêts, envies et codes-barres.
+            Le CSV s'ouvre dans un tableur, avec une ligne par boîtier.
+          </p>
+        </div>
         <div className="flex gap-3">
           <button type="button" className={`${secondaryButton} bg-bg! px-2! text-sm`} disabled={download.isPending} onClick={() => download.mutate('json')}>Exporter en JSON</button>
           <button type="button" className={`${secondaryButton} bg-bg! px-2! text-sm`} disabled={download.isPending} onClick={() => download.mutate('csv')}>Exporter en CSV</button>
