@@ -1,4 +1,4 @@
-import { type ComponentType, useEffect, useLayoutEffect, useRef } from 'react';
+import { type ComponentType, useLayoutEffect, useRef } from 'react';
 import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { useWide } from '../hooks';
 import { ChartIcon, GridIcon, HeartIcon, LoanIcon, PlusIcon, SettingsIcon, ShelfIcon } from './icons';
@@ -34,17 +34,17 @@ function useScrollMemory() {
   const { key } = useLocation();
   const type = useNavigationType();
   const positions = useRef(new Map<string, number>());
+  // Avant l'affichage, et non après : la nouvelle page, plus courte, ramène le défilement à zéro,
+  // et l'écoute de l'ancienne page noterait ce zéro à la place de sa vraie position.
   useLayoutEffect(() => {
+    window.history.scrollRestoration = 'manual';
     if (type === 'PUSH') window.scrollTo(0, 0);
     if (type === 'POP') window.scrollTo(0, positions.current.get(key) ?? 0);
-  }, [key, type]);
-  useEffect(() => {
-    window.history.scrollRestoration = 'manual';
     const save = () => positions.current.set(key, window.scrollY);
     save();
     window.addEventListener('scroll', save, { passive: true });
     return () => window.removeEventListener('scroll', save);
-  }, [key]);
+  }, [key, type]);
 }
 
 const ROOTS = ['/', '/etageres', '/etageres/3d', '/envies', '/prets', '/statistiques', '/reglages'];
