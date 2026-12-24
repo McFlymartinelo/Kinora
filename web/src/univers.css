@@ -106,11 +106,36 @@
 
 @layer base {
   :root[data-theme='galaxie'] {
-    /* L'horizon d'une planète, sur le champ d'étoiles ; assez sombre pour lire par-dessus. */
+    /* Ciel fixe de la page de connexion ; ailleurs, Galaxy.tsx le dessine. */
     background: radial-gradient(circle 34rem at calc(100% + 13rem) -17rem, #0b1430 0 95%, #28437a 99.4%, #28437a00 100%) no-repeat,
       radial-gradient(circle 46rem at calc(100% + 13rem) -17rem, #2f62c455 72%, #2f62c400 100%) no-repeat,
       url('./decors/etoiles.svg'), #05060b;
   }
+  :root[data-theme='galaxie']:has(.galaxy-sky) {
+    background: #05060b;
+  }
+}
+
+@keyframes sabre {
+  50%, 62% { opacity: 0.88; }
+  56% { opacity: 1; }
+}
+@keyframes balayage {
+  41%, 71% { opacity: 0.35; }
+  43%, 73% { opacity: 1; }
+}
+@keyframes vaisseaux {
+  0% { transform: translate(-7rem, 42vh) rotate(-14deg) scale(1.1); opacity: 0.95; }
+  34% { opacity: 0.95; }
+  40%, 100% { transform: translate(105vw, 16vh) rotate(-14deg) scale(0.35); opacity: 0; }
+}
+@keyframes avant {
+  0%, 100% { opacity: 0; }
+  20%, 80% { opacity: 1; }
+}
+@keyframes generique {
+  from { transform: rotateX(26deg) translateY(0); }
+  to { transform: rotateX(26deg) translateY(calc(-100% - 165vh)); }
 }
 
 @layer components {
@@ -120,7 +145,7 @@
       letter-spacing: -0.01em;
     }
     h1.font-display {
-      color: var(--color-accent);
+      color: var(--color-accent) !important;
     }
     /* Un sabre sous chaque boîtier, de la couleur du format ; éteint quand le film est prêté. */
     .cover {
@@ -155,8 +180,171 @@
       transform-origin: left;
       transition: scale 0.25s ease-out;
     }
-    .cover[data-loan]::after {
+    .cover[data-loan]::after,
+    .cover[data-sabre='eteint']::after {
       scale: 0 1;
+    }
+    /* Prêté : le boîtier est ailleurs, il en reste une projection. */
+    .cover[data-loan] > :first-child {
+      filter: grayscale(1) contrast(0.8) brightness(0.9) sepia(1) hue-rotate(160deg) saturate(4.2);
+    }
+    .cover[data-loan]:has(> .hologram)::before {
+      left: 25%;
+      width: 50%;
+      height: 0.375rem;
+      border-radius: 50%;
+      background: #bfe9ff;
+      box-shadow: 0 0 12px 3px #3fb4ff;
+    }
+    .hologram::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(#0000 0 2px, #0006 2px 4px);
+      border-radius: var(--radius-lg);
+    }
+    .hologram::after {
+      content: '';
+      position: absolute;
+      inset: 45% -2% -0.625rem;
+      background: linear-gradient(#4fc0ff00, #4fc0ff66);
+      clip-path: polygon(0 0, 100% 0, 72% 100%, 28% 100%);
+    }
+    /* Horizon d'une planète, assez sombre pour lire par-dessus. */
+    .planet {
+      top: -51rem;
+      left: calc(100% - 21rem);
+      width: 68rem;
+      height: 68rem;
+      background: radial-gradient(circle closest-side, #0b1430 0 95%, #28437a 99.6%);
+      box-shadow: 0 0 5rem 0.5rem #2f62c455;
+      transition: opacity 0.3s;
+    }
+    .fleet {
+      opacity: 0;
+    }
+    /* Un sabre court au-dessus de l'onglet ouvert. */
+    @media (width < 64rem) {
+      .app-nav [aria-current]:not([aria-label]) {
+        position: relative;
+        &::before {
+          content: '';
+          position: absolute;
+          top: -0.5rem;
+          width: 2.25rem;
+          height: 0.1875rem;
+          border-radius: 1rem;
+          background: #fff;
+          box-shadow: 0 0 2px 1px var(--color-accent), 0 0 10px 2px var(--color-accent);
+        }
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .cover[data-sabre]::after {
+        transition: scale 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      .cover[data-sabre='allume']:not([data-loan])::after {
+        transition-delay: calc(var(--rang, 0) * 60ms);
+        animation: sabre 2.6s ease-in-out 0.8s infinite;
+      }
+      /* Après le saut, le grand sabre s'allume quand la fiche apparaît. */
+      .film-cover[data-sabre='allume']:not([data-loan])::after {
+        transition-delay: 0.7s;
+      }
+      .hologram::before {
+        animation: balayage 4.2s steps(1) infinite;
+      }
+      .fleet {
+        animation: vaisseaux 24s linear 4s infinite;
+      }
+    }
+    /* Copie de la page quittée, pendant une transition. */
+    .passage {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, #dfeaff, #7fa8ff66 45%, transparent 75%);
+    }
+    /* Générique : du texte simple si les animations sont réduites. */
+    .crawl {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      overflow: hidden auto;
+      background: none;
+      color: var(--color-accent);
+      visibility: visible;
+      &::backdrop {
+        background: none;
+      }
+    }
+    :is(main, .app-nav):has(.crawl[open]),
+    .app-nav:has(~ * .crawl[open]) {
+      visibility: hidden;
+    }
+    .crawl-ago {
+      display: none;
+    }
+    .crawl-text {
+      max-width: 40rem;
+      margin: auto;
+      padding: 6rem 1.5rem 3rem;
+      font-weight: 600;
+      font-size: 1.25rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      h2 {
+        margin-bottom: 1.5rem;
+        font-size: 2.25rem;
+        font-weight: 800;
+        line-height: 1;
+        text-align: center;
+      }
+      p {
+        margin-bottom: 1.5rem;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .crawl {
+        overflow: hidden;
+      }
+      .crawl-ago {
+        display: block;
+        position: absolute;
+        inset: 36% 0 auto;
+        max-width: 26rem;
+        margin: auto;
+        padding: 0 2rem;
+        color: #5fc9ec;
+        font-size: 1.375rem;
+        animation: avant 3.6s both;
+      }
+      .crawl-plane {
+        position: absolute;
+        inset: 0;
+        perspective: 41vh;
+        perspective-origin: 50% 42%;
+        mask: linear-gradient(transparent 16%, #000 46%);
+      }
+      .crawl-text {
+        position: absolute;
+        inset: 100% 0 auto;
+        padding: 0 1.375rem;
+        font-size: clamp(1.375rem, 1rem + 1.6vw, 1.75rem);
+        line-height: 1.36;
+        text-align: justify;
+        hyphens: auto;
+        transform-origin: 50% 0;
+        animation: generique var(--duree) linear 3.2s both;
+      }
     }
     /* Le titre s'éloigne dans l'espace. */
     .film-title {

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api';
 import { FORMAT_COLORS, Sticker } from '../components/CopyTile';
+import { Crawl } from '../components/Crawl';
+import { Hologram, ignite } from '../components/Galaxy';
 import { EditIcon, PlayIcon } from '../components/icons';
 import { LoanPanel } from '../components/LoanPanel';
 import { Poster } from '../components/Poster';
@@ -143,10 +145,11 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
       )}
       {tools}
       <div className="flex flex-col galerie:sm:flex-row galerie:sm:items-end galerie:sm:gap-10">
-        <div data-format={only?.format} data-loan={only?.loan ? '' : undefined}
+        <div ref={theme === 'galaxie' ? ignite : undefined} data-format={only?.format} data-loan={only?.loan ? '' : undefined}
           className="cover film-cover relative mx-auto -mt-8 w-44 shrink-0 terre:mt-2 terre:mb-3 terre:w-40 videoclub:-rotate-3 galerie:sm:mx-0 galerie:sm:mt-5 sm:w-52">
           <Poster title={film.title} path={film.posterPath} size="w500" decorative
             className="w-full galerie:shadow-xl bibliotheque:shadow-xl bibliotheque:shadow-black/50" />
+          {theme === 'galaxie' && only?.loan && <Hologram />}
           {theme === 'videoclub' && only && <Sticker format={only.format} className="-right-4 -bottom-4 size-16 text-xl" />}
         </div>
         {theme === 'bibliotheque' && (
@@ -158,6 +161,7 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
           <PageTitle size="text-3xl sm:text-4xl">{film.title}</PageTitle>
           <Facts film={film} />
         </div>
+        {theme === 'galaxie' && film.overview && <Crawl film={film} />}
       </div>
     </header>
   );
