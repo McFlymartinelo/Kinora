@@ -9,6 +9,7 @@ import { type FieldErrors, focusFirstError, issuesByField, optional, TextField }
 import { Poster } from '../components/Poster';
 import { resultStyle, TmdbSearch } from '../components/TmdbSearch';
 import { ErrorMessage, Loading, Notice, PageTitle, secondaryButton } from '../components/ui';
+import { Visitors } from '../components/Visitors';
 import { WishForm } from '../components/WishForm';
 import { useAdded } from '../ean';
 import { FORMAT_LABELS, PRIORITY_LABELS } from '../labels';
@@ -25,6 +26,7 @@ export function Wishlist() {
         <PageTitle>Mes envies</PageTitle>
         <Link to="/envies/ajouter" className={`${secondaryButton} lg:w-auto!`}>Ajouter une envie</Link>
       </div>
+      <Visitors />
       <Notice />
       {error && (
         <ErrorMessage error={error}>

@@ -6,6 +6,7 @@ import { ShelfForm, SortDialog } from '../components/ShelfDialogs';
 import { addPill, ShelfTabs } from '../components/ShelfTabs';
 import { ErrorMessage, Loading, PageTitle, primaryButton, secondaryButton } from '../components/ui';
 import { ViewToggle } from '../components/ViewToggle';
+import { Visitors } from '../components/Visitors';
 import { plural } from '../labels';
 import { findSpot, useMove, useShelfAction, useShelves } from '../shelves';
 
@@ -54,6 +55,7 @@ export function Shelves() {
         </div>
         <ViewToggle current="/etageres" shelfId={shelf?.id} />
       </div>
+      <Visitors />
       {error && (
         <ErrorMessage error={error}>
           <button type="button" className={secondaryButton} onClick={() => refetch()}>Réessayer</button>

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
+import type { Theme } from './theme';
 
-/** Effets des thèmes animés, chacun débrayable. `calm` : gardé par le préréglage sans transitions. */
+/** Effets de chaque thème, chacun débrayable. `calm` : gardé par le préréglage sans transitions. */
 export const EFFECTS = {
   salle: [
     { id: 'rideau', label: 'Lever de rideau', hint: 'Quand on ouvre un film', calm: false },
@@ -17,6 +18,14 @@ export const EFFECTS = {
     { id: 'annonce', label: 'Résumé en bande-annonce', hint: 'Un bouton sur la fiche', calm: true },
     { id: 'enseigne', label: 'Enseigne lumineuse', hint: 'Ampoules et formes années 90', calm: true },
     { id: 'pop', label: 'Pop', hint: 'À chaque appui', calm: true },
+  ],
+  galerie: [
+    { id: 'approche', label: "S'approcher du mur", hint: 'Quand on ouvre un film', calm: false },
+    { id: 'salles', label: 'Salle suivante', hint: 'Entre les pages', calm: false },
+    { id: 'accrochage', label: 'Accrochage', hint: 'Un cartel garde la place des films prêtés', calm: true },
+    { id: 'guide', label: 'Audioguide', hint: 'Un bouton sur la fiche', calm: true },
+    { id: 'verriere', label: 'Verrière et visiteurs', hint: 'Ils se retournent au défilement', calm: true },
+    { id: 'pastille', label: 'Pastille rouge', hint: 'À chaque appui', calm: true },
   ],
   bibliotheque: [
     { id: 'passage', label: 'Passage secret', hint: 'Quand on ouvre un film', calm: false },
@@ -58,24 +67,22 @@ export const EFFECTS = {
     { id: 'neige', label: 'Neige et guirlandes', hint: "Elle s'entasse, les ampoules clignotent", calm: true },
     { id: 'flocon', label: 'Cristal de glace', hint: 'À chaque appui', calm: true },
   ],
-} as const;
-export type LivelyTheme = keyof typeof EFFECTS;
-export const isLively = (theme: string): theme is LivelyTheme => theme in EFFECTS;
-export type Effect = (typeof EFFECTS)[LivelyTheme][number]['id'];
+} as const satisfies Record<Theme, readonly { id: string; label: string; hint: string; calm: boolean }[]>;
+export type Effect = (typeof EFFECTS)[Theme][number]['id'];
 
 export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const LIVELY = Object.keys(EFFECTS) as LivelyTheme[];
-const key = (theme: LivelyTheme) => `kinora-${theme}-sans`;
+const ALL = Object.keys(EFFECTS) as Theme[];
+const key = (theme: Theme) => `kinora-${theme}-sans`;
 const listeners = new Set<() => void>();
 const root = document.documentElement;
 
 /** Effets coupés, tous thèmes confondus, séparés par des espaces ; `data-sans` les donne aussi aux styles. */
 let off = '';
-const cut: Record<LivelyTheme, string> = { salle: '', videoclub: '', bibliotheque: '', galaxie: '', dune: '', terre: '', noel: '' };
-function apply(theme: LivelyTheme, ids: string[]) {
+const cut: Record<Theme, string> = { salle: '', videoclub: '', galerie: '', bibliotheque: '', galaxie: '', dune: '', terre: '', noel: '' };
+function apply(theme: Theme, ids: string[]) {
   cut[theme] = EFFECTS[theme].filter((e) => ids.includes(e.id)).map((e) => e.id).join(' ');
-  off = LIVELY.map((t) => cut[t]).filter(Boolean).join(' ');
+  off = ALL.map((t) => cut[t]).filter(Boolean).join(' ');
   root.dataset.sans = off;
   listeners.forEach((notify) => notify());
 }
@@ -83,7 +90,7 @@ function apply(theme: LivelyTheme, ids: string[]) {
 export const isOn = (id: Effect) => !off.split(' ').includes(id);
 
 /** Comme le thème, le choix reste sur cet appareil. */
-export function turnOff(theme: LivelyTheme, ids: Effect[]) {
+export function turnOff(theme: Theme, ids: Effect[]) {
   apply(theme, ids);
   try {
     localStorage.setItem(key(theme), cut[theme]);
@@ -101,7 +108,7 @@ export function useEffects() {
   return isOn;
 }
 
-for (const theme of LIVELY)
+for (const theme of ALL)
   try {
     apply(theme, (localStorage.getItem(key(theme)) ?? '').split(' '));
   } catch {

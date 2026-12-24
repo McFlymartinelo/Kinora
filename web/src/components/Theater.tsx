@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { calm, isOn, useEffects } from '../effects';
-import { interlude, type Play, type Scene, STILL, titleOf } from './Passage';
+import { interlude, type Play, type Scene, STILL, titleOf, twin } from './Passage';
 import { Taps } from './Weather';
 
 /* Le mouvement du thème Salle obscure : projecteur et public, lampe de l'ouvreuse, lever de rideau et pellicule. */
@@ -139,10 +139,8 @@ export const theaterPassage: Scene = {
       const [a, b] = [rank(from), rank(window.location.pathname)];
       const forward = b > a;
       // La page qui arrive est une copie, le temps du mouvement.
-      const next = page.cloneNode(true) as HTMLElement;
-      next.inert = true;
+      const next = twin(page, now);
       next.querySelectorAll('[data-affiche]').forEach((el) => el.removeAttribute('data-affiche'));
-      Object.assign(next.style, { position: 'absolute', zIndex: '0', margin: '0', left: `${now.left}px`, top: `${now.top}px`, width: `${now.width}px` });
       const frame = (content: HTMLElement | string) => {
         const el = document.createElement('div');
         el.className = typeof content === 'string' ? 'frame frame-title' : 'frame';

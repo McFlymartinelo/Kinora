@@ -1,10 +1,12 @@
 import type { CSSProperties } from 'react';
-import { calm, type Effect, EFFECTS, type LivelyTheme, turnOff, useEffects } from '../effects';
+import { calm, type Effect, EFFECTS, turnOff, useEffects } from '../effects';
+import type { Theme } from '../theme';
 
 /** Noms des préréglages : tout, sans les transitions, rien. */
-const PRESETS: Record<LivelyTheme, [string, string, string]> = {
+const PRESETS: Record<Theme, [string, string, string]> = {
   salle: ['Séance du soir', 'Séance calme', 'Relâche'],
   videoclub: ['Nuit blanche', 'Séance calme', 'Pause'],
+  galerie: ['Vernissage', 'Visite calme', 'Mur blanc'],
   bibliotheque: ['Grande salle', 'Lecture calme', 'Silence'],
   galaxie: ['Plein régime', 'Croisière', 'Tout couper'],
   dune: ['Tempête', 'Brise', 'Calme plat'],
@@ -15,7 +17,7 @@ const PRESETS: Record<LivelyTheme, [string, string, string]> = {
 const PIECES: Partial<Record<Effect, number>> = { saut: 8, volet: 2, sabres: 3, holo: 2, generique: 1, ciel: 6 };
 
 /** Interrupteurs des effets d'un thème ; leur forme vient de `.effect-switch`, propre à chacun. */
-export function EffectsPanel({ theme }: { theme: LivelyTheme }) {
+export function EffectsPanel({ theme }: { theme: Theme }) {
   const isOn = useEffects();
   const effects = EFFECTS[theme];
   const off = effects.filter((e) => !isOn(e.id)).map((e) => e.id);

@@ -6,6 +6,7 @@ import { Beam } from './Audience';
 import { BackIcon } from './icons';
 import { Cat, Lamp } from './Lamp';
 import { Sign } from './Sign';
+import { Skylight } from './Visitors';
 
 export const primaryButton =
   'flex min-h-13 w-full items-center justify-center rounded-xl bg-accent px-5 font-semibold text-on-accent hover:brightness-110 disabled:opacity-60';
@@ -27,6 +28,7 @@ export function PageTitle({ children, back, size }: { children: string; back?: s
   return (
     <div className={`flex items-center gap-3 ${size ? '' : 'page-head'}`}>
       {!size && theme === 'salle' && <Beam />}
+      {!size && <Skylight />}
       {!size && theme === 'videoclub' && <Sign />}
       {!size && theme === 'bibliotheque' && <><Lamp /><Cat /></>}
       <title>{`${children} · Kinora`}</title>

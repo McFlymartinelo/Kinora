@@ -4,7 +4,7 @@ import { shortDate } from '../labels';
 import type { Theme } from '../theme';
 import { Hologram, ignite } from './Galaxy';
 
-/* Mise en scène des boîtiers dans les thèmes animés. */
+/* Mise en scène des boîtiers, propre à chaque thème. */
 
 type Slip = { borrower: string; loanedOn: string };
 type Reveal = (cover: HTMLElement | null) => (() => void) | undefined;
@@ -13,7 +13,7 @@ type Reveal = (cover: HTMLElement | null) => (() => void) | undefined;
  * Joue l'arrivée d'un boîtier quand il atteint l'écran : `data-<effet>` vaut `attend`, puis `vient`, puis disparaît.
  * Les styles sont dans la feuille du thème.
  */
-function reveal(effect: Effect & ('sable' | 'filet' | 'papier' | 'tampon' | 'rayon' | 'affiche'), end: 'transitionend' | 'animationend' = 'transitionend'): Reveal {
+function reveal(effect: Effect & ('sable' | 'filet' | 'papier' | 'tampon' | 'rayon' | 'affiche' | 'accrochage'), end: 'transitionend' | 'animationend' = 'transitionend'): Reveal {
   let watcher: IntersectionObserver | undefined;
   return (cover) => {
     if (!cover || !window.IntersectionObserver || !isOn(effect) || calm()) return;
@@ -37,13 +37,14 @@ function reveal(effect: Effect & ('sable' | 'filet' | 'papier' | 'tampon' | 'ray
 }
 
 /** À poser en `ref` sur un `.cover`. */
-export const REVEAL: Partial<Record<Theme, Reveal>> = { salle: reveal('affiche', 'animationend'), videoclub: reveal('tampon'), bibliotheque: reveal('rayon', 'animationend'), galaxie: ignite, dune: reveal('sable'), terre: reveal('filet'), noel: reveal('papier') };
+export const REVEAL: Partial<Record<Theme, Reveal>> = { salle: reveal('affiche', 'animationend'), videoclub: reveal('tampon'), galerie: reveal('accrochage', 'animationend'), bibliotheque: reveal('rayon', 'animationend'), galaxie: ignite, dune: reveal('sable'), terre: reveal('filet'), noel: reveal('papier') };
 
-/** Ce qui recouvre l'affiche dans un `.cover` : projection, papier cadeau, tampon, ticket ou fantôme d'un film prêté, ou filet d'or. */
+/** Ce qui recouvre l'affiche dans un `.cover` : projection, papier cadeau, tampon, ticket, cartel ou fantôme d'un film prêté, ou filet d'or. */
 export function Dressing({ theme, loan }: { theme: Theme; loan?: Slip | null }) {
   const loaned = !!loan;
   if (theme === 'galaxie') return loaned && <Hologram />;
   if (theme === 'salle') return <Ticket loan={loan} />;
+  if (theme === 'galerie') return <Hanging loan={loan} />;
   if (theme === 'videoclub') return <Stamp loaned={loaned} />;
   if (theme === 'bibliotheque') return <Ghost loan={loan} />;
   if (theme === 'noel') return <Wrapping loaned={loaned} />;
@@ -81,6 +82,27 @@ function Ticket({ loan }: { loan?: Slip | null }) {
   return loan && isOn('affiche') && (
     <span aria-hidden="true" className="ticket" data-neuf={fresh}>
       <span><small>Prêté</small><b>{loan.borrower}</b><u>{shortDate(loan.loanedOn)}</u><i /></span>
+    </span>
+  );
+}
+
+/** Fil qui tient une affiche ou un tableau au mur. */
+export const Wire = ({ fresh }: { fresh?: '' }) => (
+  <svg viewBox="0 0 100 23" preserveAspectRatio="none" aria-hidden="true" className="wire" data-neuf={fresh}>
+    <path d="M14 23 50 2 86 23" vectorEffect="non-scaling-stroke" />
+  </svg>
+);
+
+/** Affiche au mur ; prêtée, elle laisse son clou et un cartel au nom de l'emprunteur. */
+function Hanging({ loan }: { loan?: Slip | null }) {
+  const isOn = useEffects();
+  const gone = useFresh(!!loan);
+  const back = useFresh(!loan);
+  if (!isOn('accrochage')) return null;
+  if (!loan) return <Wire fresh={back} />;
+  return (
+    <span aria-hidden="true" className="cartel" data-neuf={gone}>
+      <span><b>En prêt</b><u>{loan.borrower}</u><s>{shortDate(loan.loanedOn)}</s></span>
     </span>
   );
 }

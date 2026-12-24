@@ -2,7 +2,7 @@ import { Component, type ReactNode, type RefObject, useEffect, useRef, useState 
 import { calm, type Effect, isOn } from '../effects';
 import { setTheme, type Theme } from '../theme';
 
-/* Passage animé d'une page à l'autre ; chaque thème qui en a un décrit le sien (Theater.tsx, Club.tsx, Library.tsx, Galaxy.tsx, Dune.tsx, Middle.tsx, Winter.tsx). */
+/* Passage animé d'une page à l'autre ; chaque thème qui en a un décrit le sien (Theater.tsx, Museum.tsx, Club.tsx, Library.tsx, Galaxy.tsx, Dune.tsx, Middle.tsx, Winter.tsx). */
 
 /** Les pages reliées par la navigation principale. */
 const TABS = ['/', '/etageres', '/envies', '/prets', '/statistiques', '/reglages'];
@@ -74,6 +74,16 @@ function curtain() {
     veil.remove();
   };
   return { veil, play, clear };
+}
+
+/** Copie inerte de la page affichée, à la même place, pour un mouvement où la page elle-même reste cachée. */
+export function twin(page: HTMLElement, { left, top, width }: DOMRect) {
+  const copy = page.cloneNode(true) as HTMLElement;
+  copy.inert = true;
+  // Un bouton radio du même nom décocherait celui de la page.
+  copy.querySelectorAll('input').forEach((el) => el.removeAttribute('name'));
+  Object.assign(copy.style, { position: 'absolute', zIndex: '0', margin: '0', left: `${left}px`, top: `${top}px`, width: `${width}px` });
+  return copy;
 }
 
 /** Titre du film ouvert, lu sur le lien suivi : la fiche charge peut-être encore. */

@@ -1,7 +1,7 @@
 import { type CSSProperties, useState } from 'react';
 import { Link } from 'react-router';
-import type { LivelyTheme } from '../effects';
 import { plural } from '../labels';
+import type { Theme } from '../theme';
 
 interface Genre {
   id: number;
@@ -22,6 +22,7 @@ const perSeat = (genres: Genre[]) => Math.max(1, Math.ceil(genres[0]!.count / SE
 const MAPS = {
   salle: { Map: Stalls, note: 'Plus la rangée est pleine, plus tu as de films.' },
   videoclub: { Map: Pile, note: 'Plus la cassette est épaisse, plus tu as de films.' },
+  galerie: { Map: Composition, note: 'Plus la surface est grande, plus tu as de films.' },
   bibliotheque: { Map: Books, note: 'Plus le livre est grand, plus tu as de films.' },
   galaxie: { Map: Worlds, note: 'Plus la planète est grosse, plus tu as de films.' },
   dune: { Map: Dunes, note: 'Plus la dune est haute, plus tu as de films.' },
@@ -29,8 +30,8 @@ const MAPS = {
   noel: { Map: Fir, note: 'Plus la boule est grosse, plus tu as de films.' },
 };
 
-/** Les genres en paysage : rangées de fauteuils, cassettes, livres, planètes, dunes, arbre ou sapin, selon le thème. */
-export function GenreMap({ theme, genres, films }: { theme: LivelyTheme; genres: Genre[]; films: number }) {
+/** Les genres en paysage : rangées de fauteuils, tableau abstrait, cassettes, livres, planètes, dunes, arbre ou sapin, selon le thème. */
+export function GenreMap({ theme, genres, films }: { theme: Theme; genres: Genre[]; films: number }) {
   const shown = genres.slice(0, 8);
   const [picked, setPicked] = useState(shown[0]!.id);
   const at = Math.max(0, shown.findIndex((g) => g.id === picked));
@@ -85,6 +86,51 @@ function Stalls({ genres, at, pick }: MapProps) {
           <span className="stall-name" data-nombre={g.count.toLocaleString('fr-FR')}>{g.label}</span>
         </button>
       ))}
+    </div>
+  );
+}
+
+const PAINTS = [['#d92b2b', '#fff'], ['#1f4fa8', '#fff'], ['#f2c230', '#14171c'], ['#fff', '#14171c'], ['#14171c', '#fff'], ['#d5dae1', '#14171c'], ['#0b6b4b', '#fff'], ['#fff', '#14171c']] as const;
+/** Hauteur du tableau pour une largeur de 100, comme dans galerie.css. */
+const CANVAS = 124;
+interface Patch {
+  rank: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** Partage le cadre en deux parts égales, puis chaque part de même, jusqu'à un genre par rectangle. */
+function split(sizes: number[], ranks: number[], left: number, top: number, width: number, height: number): Patch[] {
+  if (ranks.length < 2) return ranks.map((rank) => ({ rank, left, top, width, height }));
+  const sum = (part: number[]) => part.reduce((total, rank) => total + sizes[rank]!, 0);
+  const half = sum(ranks) / 2;
+  let cut = 1;
+  while (cut < ranks.length - 1 && Math.abs(sum(ranks.slice(0, cut + 1)) - half) < Math.abs(sum(ranks.slice(0, cut)) - half)) cut++;
+  const [first, second] = [ranks.slice(0, cut), ranks.slice(cut)];
+  const share = sum(first) / (2 * half);
+  // Des rectangles un peu larges : les noms y tiennent mieux.
+  return width * 0.75 > height
+    ? [...split(sizes, first, left, top, width * share, height), ...split(sizes, second, left + width * share, top, width * (1 - share), height)]
+    : [...split(sizes, first, left, top, width, height * share), ...split(sizes, second, left, top + height * share, width, height * (1 - share))];
+}
+
+/** Un tableau abstrait, un rectangle par genre. */
+function Composition({ genres, at, pick }: MapProps) {
+  // Une part fixe garde assez de place au nom des genres peu fournis.
+  const sizes = genres.map((g) => genres[0]!.count * 0.4 + g.count);
+  return (
+    <div className="composition">
+      {split(sizes, genres.map((_, i) => i), 0, 0, 100, CANVAS).map(({ rank, left, top, width, height }) => {
+        const g = genres[rank]!;
+        return (
+          <button key={g.id} {...button(g, rank === at, pick)} className="patch"
+            style={{ left: `${left}%`, top: `${top / (CANVAS / 100)}%`, width: `${width}%`, height: `${height / (CANVAS / 100)}%`, '--rang': rank, '--teinte': PAINTS[rank]![0], '--encre': PAINTS[rank]![1] } as CSSProperties}>
+            <span className="patch-name" data-nombre={g.count.toLocaleString('fr-FR')}>{g.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
