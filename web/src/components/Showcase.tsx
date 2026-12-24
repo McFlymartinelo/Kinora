@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
 import { FORMAT_LABELS } from '../labels';
+import { Crowd } from './Audience';
 import { CopyTile } from './CopyTile';
 import { LoanForm } from './LoanPanel';
 import { tint } from './Poster';
@@ -31,7 +32,10 @@ export function Showcase({ genres }: { genres: { id: number; name: string; count
   if (!first) return null;
   return (
     <div className="flex flex-col gap-9">
-      <Hero copy={first} />
+      <div>
+        <Hero copy={first} />
+        <Crowd />
+      </div>
       {others.length > 0 && <Rail title="Ajouts récents" copies={others} />}
       <QueryRail title="En 4K UHD" query={{ format: 'uhd4k' }} to="/?filtre=4k" />
       {top.map((g) => <QueryRail key={g.id} title={g.name} query={{ genre: String(g.id) }} to={`/?genre=${g.id}`} />)}

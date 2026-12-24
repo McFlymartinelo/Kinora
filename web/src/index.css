@@ -12,6 +12,7 @@
 @import './noel.css';
 @import './videoclub.css';
 @import './bibliotheque.css';
+@import './salle.css';
 
 @custom-variant salle ([data-theme='salle'] &);
 @custom-variant videoclub ([data-theme='videoclub'] &);

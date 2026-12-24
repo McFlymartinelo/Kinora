@@ -146,7 +146,7 @@
     z-index: 5;
     overflow: hidden;
   }
-  /* Le magnétoscope du Vidéoclub, le passage de Bibliothèque, le sable de Dune, la porte de Terre du Milieu et le cadeau de Noël couvrent aussi la navigation. */
+  /* Le rideau de la Salle obscure, le magnétoscope du Vidéoclub, le passage de Bibliothèque, le sable de Dune, la porte de Terre du Milieu et le cadeau de Noël couvrent aussi la navigation. */
   .overall {
     z-index: 20;
   }

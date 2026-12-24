@@ -2,6 +2,14 @@ import { useSyncExternalStore } from 'react';
 
 /** Effets des thèmes animés, chacun débrayable. `calm` : gardé par le préréglage sans transitions. */
 export const EFFECTS = {
+  salle: [
+    { id: 'rideau', label: 'Lever de rideau', hint: 'Quand on ouvre un film', calm: false },
+    { id: 'pellicule', label: 'Pellicule', hint: 'Entre les pages', calm: false },
+    { id: 'affiche', label: 'Affiches et tickets', hint: 'Un ticket couvre les films prêtés', calm: true },
+    { id: 'muet', label: 'Film muet', hint: 'Un bouton sur la fiche', calm: true },
+    { id: 'public', label: 'Projecteur et public', hint: "Les spectateurs s'agitent au défilement", calm: true },
+    { id: 'torche', label: "Lampe de l'ouvreuse", hint: 'À chaque appui', calm: true },
+  ],
   videoclub: [
     { id: 'cassette', label: 'Cassette dans le lecteur', hint: 'Quand on ouvre un film', calm: false },
     { id: 'rembobine', label: 'Rembobinage', hint: 'Entre les pages', calm: false },
@@ -64,7 +72,7 @@ const root = document.documentElement;
 
 /** Effets coupés, tous thèmes confondus, séparés par des espaces ; `data-sans` les donne aussi aux styles. */
 let off = '';
-const cut: Record<LivelyTheme, string> = { videoclub: '', bibliotheque: '', galaxie: '', dune: '', terre: '', noel: '' };
+const cut: Record<LivelyTheme, string> = { salle: '', videoclub: '', bibliotheque: '', galaxie: '', dune: '', terre: '', noel: '' };
 function apply(theme: LivelyTheme, ids: string[]) {
   cut[theme] = EFFECTS[theme].filter((e) => ids.includes(e.id)).map((e) => e.id).join(' ');
   off = LIVELY.map((t) => cut[t]).filter(Boolean).join(' ');

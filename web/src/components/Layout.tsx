@@ -9,6 +9,7 @@ import { ChartIcon, GridIcon, HeartIcon, LoanIcon, PlusIcon, SettingsIcon, Shelf
 import { Library, libraryPassage } from './Library';
 import { middlePassage, Realm } from './Middle';
 import { Passage, type Scene } from './Passage';
+import { Theater, theaterPassage } from './Theater';
 import { Winter, winterPassage } from './Winter';
 
 /** Onglet en bas du téléphone, en haut de l'écran sur ordinateur. */
@@ -57,6 +58,7 @@ function useScrollMemory() {
 
 /** Mouvement des thèmes animés : leur décor, et leur passage d'une page à l'autre. */
 const MOTION: Partial<Record<Theme, { Decor: ComponentType; scene: Scene }>> = {
+  salle: { Decor: Theater, scene: theaterPassage },
   videoclub: { Decor: Club, scene: clubPassage },
   bibliotheque: { Decor: Library, scene: libraryPassage },
   galaxie: { Decor: GalaxySky, scene: galaxyPassage },
