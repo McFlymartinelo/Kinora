@@ -7,6 +7,7 @@ import { GalaxySky, galaxyPassage } from './Galaxy';
 import { ChartIcon, GridIcon, HeartIcon, LoanIcon, PlusIcon, SettingsIcon, ShelfIcon } from './icons';
 import { middlePassage, Realm } from './Middle';
 import { Passage, type Scene } from './Passage';
+import { Winter, winterPassage } from './Winter';
 
 /** Onglet en bas du téléphone, en haut de l'écran sur ordinateur. */
 function Tab({ to, label, Icon }: { to: string; label: string; Icon: ComponentType }) {
@@ -57,6 +58,7 @@ const MOTION: Partial<Record<Theme, { Decor: ComponentType; scene: Scene }>> = {
   galaxie: { Decor: GalaxySky, scene: galaxyPassage },
   dune: { Decor: Desert, scene: dunePassage },
   terre: { Decor: Realm, scene: middlePassage },
+  noel: { Decor: Winter, scene: winterPassage },
 };
 const ROOTS = ['/', '/etageres', '/etageres/3d', '/envies', '/prets', '/statistiques', '/reglages'];
 

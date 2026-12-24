@@ -2,7 +2,7 @@ import { Component, type ReactNode, type RefObject, useEffect, useRef, useState 
 import { calm, type Effect, isOn } from '../effects';
 import { setTheme, type Theme } from '../theme';
 
-/* Passage animé d'une page à l'autre ; chaque thème qui en a un décrit le sien (Galaxy.tsx, Dune.tsx, Middle.tsx). */
+/* Passage animé d'une page à l'autre ; chaque thème qui en a un décrit le sien (Galaxy.tsx, Dune.tsx, Middle.tsx, Winter.tsx). */
 
 /** Les pages reliées par la navigation principale. */
 const TABS = ['/', '/etageres', '/envies', '/prets', '/statistiques', '/reglages'];
@@ -22,6 +22,8 @@ export const STILL: Keyframe[] = [{ outlineOffset: '0px' }, { outlineOffset: '0p
 
 export interface Stage {
   move: Move;
+  /** Chemin de la page quittée. */
+  from: string;
   /** Couvre l'écran jusqu'à la fin, et reçoit les appuis tant que `free` n'est pas appelé. */
   veil: HTMLElement;
   /** Copie inerte de la page quittée. */
@@ -78,6 +80,8 @@ function curtain() {
 export function interlude(stage: (veil: HTMLElement, play: Play, covered: () => void) => Animation, arrive: () => void) {
   const { veil, play, clear } = curtain();
   veil.classList.add('overall');
+  // Le voile garde son décor quand la page change de thème.
+  veil.dataset.theme = document.documentElement.dataset.theme;
   let arrived = false;
   stage(veil, play, () => {
     arrived = true;
@@ -115,7 +119,7 @@ interface PassageProps {
   page: RefObject<HTMLElement | null>;
   children: ReactNode;
 }
-type Leaving = Pick<Stage, 'move' | 'copy' | 'box'>;
+type Leaving = Pick<Stage, 'move' | 'from' | 'copy' | 'box'>;
 
 /**
  * Anime le passage d'une page à l'autre sans retarder la navigation : la nouvelle page est déjà là,
@@ -129,7 +133,7 @@ export class Passage extends Component<PassageProps> {
     if (!scene || prev.scene !== scene || !page.current || calm()) return null;
     const move = moveBetween(prev.path, path, type);
     if (!move || !scene.allows(move)) return null;
-    return { move, box: page.current.getBoundingClientRect(), copy: page.current.cloneNode(true) as HTMLElement };
+    return { move, from: prev.path, box: page.current.getBoundingClientRect(), copy: page.current.cloneNode(true) as HTMLElement };
   }
 
   override componentDidUpdate(prev: PassageProps, _state: unknown, leaving: Leaving | null) {
@@ -142,7 +146,7 @@ export class Passage extends Component<PassageProps> {
     this.stop?.();
   }
 
-  private start({ move, copy, box }: Leaving) {
+  private start({ move, from, copy, box }: Leaving) {
     const { scene, page: { current: page } } = this.props;
     if (!page || !scene) return;
     const { veil, play, clear } = curtain();
@@ -153,7 +157,7 @@ export class Passage extends Component<PassageProps> {
     const free = () => {
       veil.style.pointerEvents = 'none';
     };
-    const { end, tidy } = scene.run({ move, veil, copy, page, box, now: page.getBoundingClientRect(), play, free });
+    const { end, tidy } = scene.run({ move, from, veil, copy, page, box, now: page.getBoundingClientRect(), play, free });
     const stop = () => {
       tidy?.();
       clear();

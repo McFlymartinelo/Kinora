@@ -6,6 +6,7 @@ const PRESETS: Record<LivelyTheme, [string, string, string]> = {
   galaxie: ['Plein régime', 'Croisière', 'Tout couper'],
   dune: ['Tempête', 'Brise', 'Calme plat'],
   terre: ['Grande quête', 'Promenade', 'Coin du feu'],
+  noel: ['Réveillon', 'Flânerie', 'Douce nuit'],
 };
 /** Aperçu animé de chaque effet de Galaxie : nombre d'éléments, dessinés dans cockpit.css. */
 const PIECES: Partial<Record<Effect, number>> = { saut: 8, volet: 2, sabres: 3, holo: 2, generique: 1, ciel: 6 };

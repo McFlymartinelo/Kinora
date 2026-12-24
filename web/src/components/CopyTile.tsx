@@ -26,7 +26,7 @@ export function CopyTile({ copy }: { copy: Copy }) {
   const isOn = useEffects();
   const sinking = theme === 'dune' && isOn('sable');
   // Ces thèmes ont leur propre façon de montrer un film prêté.
-  const staged = theme === 'galaxie' || sinking || (theme === 'terre' && isOn('filet'));
+  const staged = theme === 'galaxie' || sinking || (theme === 'terre' && isOn('filet')) || (theme === 'noel' && isOn('papier'));
   const film = copy.films[0];
   // Le titre vient de l'affiche ; ceci complète le nom lu par les lecteurs d'écran.
   const details = [

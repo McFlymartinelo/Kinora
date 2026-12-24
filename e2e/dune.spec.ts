@@ -139,7 +139,7 @@ test('Dune : une alcôve mène à un autre thème', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'noel');
   await expect(page.getByRole('heading', { level: 1, name: 'Réglages' })).toBeFocused();
   await expect(page.locator('.passage')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Effets' })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Ver des sables' })).toHaveCount(0);
 });
 
 test('Dune : chaque effet se coupe, le choix reste, et Galaxie garde les siens', async ({ page }) => {

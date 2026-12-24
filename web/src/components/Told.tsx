@@ -8,10 +8,12 @@ interface Props {
   /** Met la première lettre en lettrine. */
   initial?: boolean;
   onWord?: (word: Element) => void;
+  /** Le texte défile dans son cadre, et non avec tout l'écran : le clavier doit pouvoir l'atteindre. */
+  framed?: boolean;
 }
 
 /** Un résumé qui paraît mot à mot ; `--rang` donne le tour de chaque mot (`.word`) aux styles. */
-export function Told({ text, className, children, initial, onWord }: Props) {
+export function Told({ text, className, children, initial, onWord, framed }: Props) {
   // L'écran suit le texte, jusqu'à ce qu'on le fasse défiler soi-même.
   const following = useRef(true);
   const release = () => {
@@ -19,7 +21,7 @@ export function Told({ text, className, children, initial, onWord }: Props) {
   };
   let beat = 0;
   return (
-    <div className={className} onWheel={release} onTouchMove={release}
+    <div className={className} tabIndex={framed ? 0 : undefined} onWheel={release} onTouchMove={release}
       onAnimationStart={(e) => {
         const word = e.target as Element;
         if (!word.classList.contains('word')) return;

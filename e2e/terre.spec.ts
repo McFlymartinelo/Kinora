@@ -141,9 +141,11 @@ test('Terre du Milieu : la carte mène à un autre thème', async ({ page }) => 
   await page.getByText('Noël', { exact: true }).click();
   await page.getByRole('button', { name: 'Prendre la route : Noël' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'noel');
+  // La porte garde ses styles pendant qu'elle s'ouvre sur l'autre thème.
+  expect(await page.locator('.leaf').first().evaluate((el) => getComputedStyle(el).position)).toBe('absolute');
   await expect(page.getByRole('heading', { level: 1, name: 'Réglages' })).toBeFocused();
   await expect(page.locator('.passage')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Effets' })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Porte de pierre' })).toHaveCount(0);
 });
 
 test('Terre du Milieu : chaque effet se coupe, le choix reste, et Dune garde les siens', async ({ page }) => {

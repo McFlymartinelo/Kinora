@@ -26,6 +26,14 @@ export const EFFECTS = {
     { id: 'feux', label: "Feux d'alarme", hint: 'Braises et feux sur les cimes', calm: true },
     { id: 'or', label: "Anneau d'or", hint: 'À chaque appui', calm: true },
   ],
+  noel: [
+    { id: 'cadeau', label: 'Cadeau à ouvrir', hint: 'Quand on ouvre un film', calm: false },
+    { id: 'traineau', label: 'Passage du traîneau', hint: 'Entre les pages', calm: false },
+    { id: 'papier', label: 'Neige et papier cadeau', hint: "Prêtés, les films s'emballent", calm: true },
+    { id: 'veillee', label: 'Veillée au coin du feu', hint: 'Un bouton sur la fiche', calm: true },
+    { id: 'neige', label: 'Neige et guirlandes', hint: "Elle s'entasse, les ampoules clignotent", calm: true },
+    { id: 'flocon', label: 'Cristal de glace', hint: 'À chaque appui', calm: true },
+  ],
 } as const;
 export type LivelyTheme = keyof typeof EFFECTS;
 export const isLively = (theme: string): theme is LivelyTheme => theme in EFFECTS;
@@ -40,7 +48,7 @@ const root = document.documentElement;
 
 /** Effets coupés, tous thèmes confondus, séparés par des espaces ; `data-sans` les donne aussi aux styles. */
 let off = '';
-const cut: Record<LivelyTheme, string> = { galaxie: '', dune: '', terre: '' };
+const cut: Record<LivelyTheme, string> = { galaxie: '', dune: '', terre: '', noel: '' };
 function apply(theme: LivelyTheme, ids: string[]) {
   cut[theme] = EFFECTS[theme].filter((e) => ids.includes(e.id)).map((e) => e.id).join(' ');
   off = LIVELY.map((t) => cut[t]).filter(Boolean).join(' ');

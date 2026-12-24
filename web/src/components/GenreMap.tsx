@@ -19,9 +19,10 @@ const MAPS = {
   galaxie: { Map: Worlds, note: 'Plus la planète est grosse, plus tu as de films.' },
   dune: { Map: Dunes, note: 'Plus la dune est haute, plus tu as de films.' },
   terre: { Map: Tree, note: 'Plus le feuillage est large, plus tu as de films.' },
+  noel: { Map: Fir, note: 'Plus la boule est grosse, plus tu as de films.' },
 };
 
-/** Les genres en paysage : planètes, dunes ou arbre, selon le thème. */
+/** Les genres en paysage : planètes, dunes, arbre ou sapin, selon le thème. */
 export function GenreMap({ theme, genres, films }: { theme: LivelyTheme; genres: Genre[]; films: number }) {
   const shown = genres.slice(0, 8);
   const [picked, setPicked] = useState(shown[0]!.id);
@@ -166,6 +167,60 @@ function Tree({ genres, at, pick }: MapProps) {
         <button key={g.id} {...button(g, i === at, pick)} className="bough"
           style={{ left: `${BOUGHS[i]!.x / 3.32}%`, top: `${BOUGHS[i]!.y / 4.2}%`, '--rayon': `${size(g) / 3.32}cqw` } as CSSProperties}>
           <span className="bough-name">{g.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Boules dans un cadre de 332 × 440, la plus grosse en bas : ni boules ni noms ne se touchent. */
+const BAUBLES = [
+  { x: 166, y: 338, color: '#e2384a' }, { x: 60, y: 314, color: '#ffd166' }, { x: 272, y: 314, color: '#7fd0ff' }, { x: 84, y: 232, color: '#f4f7fb' },
+  { x: 248, y: 232, color: '#ff8b5e' }, { x: 100, y: 150, color: '#d98cff' }, { x: 232, y: 150, color: '#ffd166' }, { x: 166, y: 70, color: '#e2384a' },
+] as const;
+const LAMPS = [[166, 126], [166, 160], [140, 196], [196, 190], [166, 218], [124, 280], [166, 262], [208, 276], [166, 296], [112, 330], [222, 326]] as const;
+const LIGHTS = ['#ffd166', '#ff6b5e', '#7fd0ff', '#8be28b'];
+
+function Fir({ genres, at, pick }: MapProps) {
+  const largest = Math.max(...genres.map((g) => g.count));
+  const size = (g: Genre) => 8 + 18 * Math.sqrt(g.count / largest);
+  return (
+    <div className="@container relative mx-auto mt-3 aspect-332/440 max-w-96">
+      <svg viewBox="0 0 332 440" aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
+        <path d="M144 390h44v30h-44z" fill="#5a3520" />
+        <path d="M112 414h108l-10 26h-88z" fill="#a31a2a" />
+        <path d="M166 230 8 380q22 24 46 8 22 20 46 6 22 16 44 4 22 12 44 0 22 12 44-4 24 14 46-6 22 14 46-8z" fill="#17674a" />
+        <path d="M166 140 30 278q22 20 46 6 22 18 46 4 20 14 44 2 24 12 44-2 24 14 46-4 24 14 46-6z" fill="#1d7a57" />
+        <path d="M166 20 62 188q18 18 38 6 20 14 38 2 14 10 28 0 14 10 28 0 18 12 38-2 20 12 38-6z" fill="#249166" />
+        <g fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round">
+          <path d="M12 379q20 20 42 6 22 20 46 6 22 16 44 4 22 12 44 0 22 12 44-4 24 14 46-6 22 14 42-6" />
+          <path d="M34 277q20 18 42 4 22 18 46 4 20 14 44 2 24 12 44-2 24 14 46-4 22 14 42-4" />
+        </g>
+        <path d="M108 128q58 16 134 6M76 204q90 26 192-10M44 290q116 34 250-4" fill="none" stroke="#08251c" strokeWidth="2" />
+        {LAMPS.map(([x, y], i) => (
+          <circle key={i} className="lamp" cx={x} cy={y} r="4.5" fill={LIGHTS[i % 4]} style={{ '--rang': i % 4 } as CSSProperties} />
+        ))}
+        <path d="M166 0l6 14 15 1-11 10 3 15-13-8-13 8 3-15-11-10 15-1z" fill="#ffd166" stroke="#fff3c9" strokeWidth="1.5" />
+        {genres.map((g, i) => {
+          const { x, y, color } = BAUBLES[i]!;
+          const r = size(g);
+          return (
+            <g key={g.id} className="bauble" style={{ '--rang': i } as CSSProperties}>
+              <path d={`M${x} ${y - r - 11}v8`} stroke="#ffe6a6" strokeWidth="2" />
+              <path d={`M${x - 5} ${y - r - 5}h10v7h-10z`} fill="#e8b445" />
+              <circle cx={x} cy={y} r={r} fill={color} />
+              <path d={`M${x - r * 0.97} ${y + r * 0.1}Q${x} ${y + r * 0.55} ${x + r * 0.97} ${y + r * 0.1}`} fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth={r * 0.16} />
+              <path d={`M${x - r * 0.7} ${y + r * 0.7}A${r} ${r} 0 0 0 ${x + r} ${y}Q${x + r * 0.5} ${y + r * 0.6} ${x - r * 0.7} ${y + r * 0.7}`} opacity=".2" />
+              <ellipse cx={x - r * 0.36} cy={y - r * 0.42} rx={r * 0.24} ry={r * 0.16} fill="#fff" opacity=".8" transform={`rotate(-35 ${x - r * 0.36} ${y - r * 0.42})`} />
+            </g>
+          );
+        })}
+        <circle cx={BAUBLES[at]!.x} cy={BAUBLES[at]!.y} r={size(genres[at]!) + 5} fill="none" stroke="#fff" strokeWidth="3" />
+      </svg>
+      {genres.map((g, i) => (
+        <button key={g.id} {...button(g, i === at, pick)} className="bauble-spot"
+          style={{ left: `${BAUBLES[i]!.x / 3.32}%`, top: `${BAUBLES[i]!.y / 4.4}%`, '--rayon': `${size(g) / 3.32}cqw` } as CSSProperties}>
+          <span className="bauble-name">{g.label}</span>
         </button>
       ))}
     </div>
