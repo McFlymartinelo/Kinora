@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useWide } from '../hooks';
 import { isOn, useEffects } from '../effects';
-import { interlude, type Play, type Scene, STILL } from './Passage';
+import { interlude, type Play, type Scene, STILL, titleOf } from './Passage';
 import { Sign } from './Sign';
 import { Taps } from './Weather';
 
@@ -129,13 +129,6 @@ function deck(veil: HTMLElement, play: Play, covered: () => void, title: string,
   }, () => {});
   play(box, STILL, { duration: LOADED }).finished.then(covered, () => {});
   return open(LOADED);
-}
-
-/** Titre du film ouvert, lu sur le lien suivi : la fiche charge peut-être encore. */
-function titleOf(page: HTMLElement, copy: HTMLElement, path: string) {
-  const link = copy.querySelector(`a[href="${path}"]`);
-  const poster = link?.querySelector('.cover > :first-child');
-  return poster?.getAttribute('alt') || (poster ?? link)?.textContent || page.querySelector('h1')?.textContent || 'Kinora';
 }
 
 /** De gauche à droite dans la navigation : la bande avance ou se rembobine. */

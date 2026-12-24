@@ -10,6 +10,14 @@ export const EFFECTS = {
     { id: 'enseigne', label: 'Enseigne lumineuse', hint: 'Ampoules et formes années 90', calm: true },
     { id: 'pop', label: 'Pop', hint: 'À chaque appui', calm: true },
   ],
+  bibliotheque: [
+    { id: 'passage', label: 'Passage secret', hint: 'Quand on ouvre un film', calm: false },
+    { id: 'fichier', label: 'Fiches du catalogue', hint: 'Entre les pages', calm: false },
+    { id: 'rayon', label: 'Livres et fantômes', hint: 'Un carton garde la place des films prêtés', calm: true },
+    { id: 'machine', label: 'Machine à écrire', hint: 'Un bouton sur la fiche', calm: true },
+    { id: 'lampe', label: 'Lampe, poussière et chat', hint: 'Le chat se réveille au défilement', calm: true },
+    { id: 'cachet', label: 'Coup de cachet', hint: 'À chaque appui', calm: true },
+  ],
   galaxie: [
     { id: 'saut', label: 'Saut en hyperespace', hint: 'Quand on ouvre un film', calm: false },
     { id: 'volet', label: 'Volet', hint: 'Entre les pages', calm: false },
@@ -56,7 +64,7 @@ const root = document.documentElement;
 
 /** Effets coupés, tous thèmes confondus, séparés par des espaces ; `data-sans` les donne aussi aux styles. */
 let off = '';
-const cut: Record<LivelyTheme, string> = { videoclub: '', galaxie: '', dune: '', terre: '', noel: '' };
+const cut: Record<LivelyTheme, string> = { videoclub: '', bibliotheque: '', galaxie: '', dune: '', terre: '', noel: '' };
 function apply(theme: LivelyTheme, ids: string[]) {
   cut[theme] = EFFECTS[theme].filter((e) => ids.includes(e.id)).map((e) => e.id).join(' ');
   off = LIVELY.map((t) => cut[t]).filter(Boolean).join(' ');

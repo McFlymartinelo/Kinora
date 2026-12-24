@@ -1,0 +1,680 @@
+/* Mouvement, réglages et statistiques du thème Bibliothèque ; ses couleurs et ses planches sont dans index.css. */
+@keyframes remue {
+  from { transform: rotate(-7deg); }
+  60% { transform: rotate(3deg); }
+  to { transform: rotate(13deg); }
+}
+@keyframes respire {
+  to { transform: scaleY(1.05); }
+}
+@keyframes redresse {
+  from { transform: translate(16px, -10px) rotate(17deg); opacity: 0; }
+  20% { opacity: 1; }
+}
+@keyframes carton {
+  from { transform: translateY(-130%); opacity: 0; }
+  30% { opacity: 1; }
+}
+@keyframes encre {
+  from { transform: rotate(-20deg) scale(4); opacity: 0; }
+}
+@keyframes range-fiche {
+  to { transform: translateY(105%); }
+}
+@keyframes sort-fiche {
+  from { transform: translateY(105%); }
+}
+@keyframes installe {
+  from { transform: translateY(-30px) rotate(24deg); opacity: 0; }
+}
+@keyframes taille {
+  from { width: 2.875rem; }
+}
+
+@layer components {
+  @scope ([data-theme='bibliotheque']) to ([data-theme]) {
+    /* Lampe, lumière et chat, au bandeau de chaque page et sur la planche des fiches. */
+    .page-head {
+      position: relative;
+      z-index: 1;
+      .page-head {
+        position: static;
+      }
+    }
+    .lamp {
+      position: absolute;
+      top: env(safe-area-inset-top);
+      left: 63%;
+      z-index: 2;
+      width: 3.5rem;
+      margin: -0.375rem -1.75rem 0;
+      pointer-events: none;
+      transform-origin: 50% 0;
+      > svg {
+        display: block;
+        width: 100%;
+        overflow: visible;
+      }
+    }
+    .glow {
+      position: absolute;
+      inset: -3.75rem 0 auto;
+      z-index: 1;
+      height: 35rem;
+      background: radial-gradient(ellipse 58% 62% at 63% 22%, #ffd98a38, #ffb84f14 48%, #0000 74%);
+      pointer-events: none;
+    }
+    .cat {
+      position: absolute;
+      right: 1.25rem;
+      bottom: -3px;
+      z-index: 3;
+      width: 5.75rem;
+      aspect-ratio: 100 / 46;
+      pointer-events: none;
+      > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        overflow: visible;
+      }
+    }
+    .cat-tail {
+      transform-origin: 78% 74%;
+    }
+    .cat-back {
+      transform-origin: 46% 87%;
+    }
+    .cat-awake,
+    .awake .cat-asleep {
+      opacity: 0;
+    }
+    .awake .cat-awake {
+      opacity: 1;
+    }
+    /* La fiche d'un film : la lampe derrière le boîtier, le chat sur la planche. */
+    header > .lamp {
+      top: -1.25rem;
+      left: 50%;
+      z-index: -1;
+    }
+    header > .glow {
+      inset-inline: calc(50% - 50vw);
+      background-position: -13vw 0;
+      background-repeat: no-repeat;
+    }
+    .bleed {
+      position: relative;
+      > .cat {
+        right: 0.75rem;
+        bottom: calc(100% - 4px);
+        width: clamp(4rem, 24vw, 6rem);
+      }
+    }
+    @media (width < 23rem) {
+      /* Au-dessus du titre, qui prend toute la place. */
+      .page-head .lamp {
+        width: 2.5rem;
+        margin: -0.875rem -1.25rem 0;
+      }
+    }
+    @media (width < 64rem) {
+      /* De la place pour le chat, sous les titres et la recherche. */
+      :scope:not([data-sans~='lampe']) .page-head:not(.page-head .page-head) {
+        padding-bottom: 2.75rem;
+      }
+    }
+    @media (width >= 64rem) {
+      .page-head .lamp {
+        top: -2.5rem;
+        left: 50%;
+      }
+      .page-head .glow {
+        inset-inline: -6rem;
+        background: radial-gradient(ellipse 40% 62% at 50% 16%, #ffd98a38, #ffb84f14 48%, #0000 74%);
+      }
+      .page-head .cat {
+        display: none;
+      }
+      .bleed > .cat {
+        right: calc(50% - 13.5rem);
+      }
+    }
+
+    .cover[data-rayon='attend'] {
+      opacity: 0;
+    }
+    /* Fantôme : le carton qui garde la place d'un film prêté. */
+    .ghost {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      container-type: inline-size;
+      > span {
+        position: absolute;
+        inset: 46cqw 0 0;
+        padding: 23cqw 7cqw 0;
+        border-radius: 3px;
+        background: linear-gradient(#a98a55 0 0) 7cqw 58cqw / 86cqw 1px no-repeat, linear-gradient(#a98a55 0 0) 7cqw 74cqw / 86cqw 1px no-repeat, #e9cf9d;
+        box-shadow: 0 -3px 6px #0006;
+        color: #2e1a0c;
+      }
+      strong {
+        position: absolute;
+        inset: 0 0 auto;
+        border-radius: 3px 3px 0 0;
+        background: #b3301f;
+        color: #fff;
+        font-size: 12cqw;
+        font-weight: 700;
+        line-height: 18cqw;
+        letter-spacing: 0.08em;
+        text-align: center;
+      }
+      b {
+        display: block;
+        overflow: hidden;
+        font-size: 13cqw;
+        font-weight: 700;
+        line-height: 1.2;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      em {
+        position: absolute;
+        top: 53cqw;
+        left: 8cqw;
+        color: #a3231a;
+        font: 700 13cqw / 1 'Courier New', monospace;
+        white-space: nowrap;
+        transform: rotate(-6deg);
+      }
+    }
+
+    .seal {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 5.75rem;
+      height: 5.75rem;
+      margin: -2.875rem;
+      background: url('./decors/cachet.svg');
+      color: #a3231a;
+      font: normal 700 1rem / 1 'Courier New', monospace;
+      &::before {
+        content: var(--jour);
+      }
+    }
+
+    /* Passage secret. */
+    .secret {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      perspective: max(1300px, 130vw);
+    }
+    .leaf {
+      position: absolute;
+      inset: 0 49.8% 0 0;
+      border: 4px solid #8a5528;
+      background: #1c0d05 var(--rayons) 0 0 / auto 100%;
+      background-origin: border-box;
+      transform-origin: 0 50%;
+      & + .leaf {
+        inset: 0 0 0 49.8%;
+        background-position-x: -210px;
+        transform-origin: 100% 50%;
+      }
+    }
+    /* Debout sur la troisième planche. */
+    .tome {
+      position: absolute;
+      inset: 42% auto 41.7% calc(50% + 6px);
+      width: 2.875rem;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(90deg, #0007, #0000 22%, #fff4 40%, #0000 60%, #0007);
+      background-color: #8e2c1c;
+      box-shadow: 0 0 0 1px #0006;
+      color: #ffe6a6;
+      transform-origin: 50% 100%;
+      &::before,
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 10px 0 auto;
+        height: 3px;
+        background: #e8c163;
+        box-shadow: 0 5px 0 #e8c163;
+      }
+      &::after {
+        inset: auto 0 12px;
+      }
+      > b {
+        position: absolute;
+        inset: 22px 0 24px;
+        display: grid;
+        place-content: center;
+        overflow: hidden;
+        font-size: 0.875rem;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: center;
+        writing-mode: vertical-rl;
+        rotate: 180deg;
+      }
+    }
+    .ray {
+      position: absolute;
+      inset: 0 calc(50% - 60px);
+      background: linear-gradient(90deg, #0000, #ffe9a8, #0000);
+    }
+
+    /* Fiches du catalogue. */
+    .drawer-cards {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      perspective: 1500px;
+    }
+    .index-card {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--color-bg);
+      transform-origin: 50% 100%;
+      backface-visibility: hidden;
+    }
+    .blank {
+      padding: calc(1.25rem + env(safe-area-inset-top)) max(1.625rem, 50% - 37rem);
+      background: linear-gradient(#8e2c1c 0 0) 0 calc(4.5rem + env(safe-area-inset-top)) / 100% 3px no-repeat,
+        repeating-linear-gradient(#0000 0 33px, #c4a06a 33px 34px) 0 calc(4.75rem + env(safe-area-inset-top)) no-repeat, #fff1d6;
+      color: #2e1a0c;
+      font-size: 1.75rem;
+      font-weight: 700;
+      @media (width >= 64rem) {
+        padding-top: 5.5rem;
+        background: repeating-linear-gradient(#0000 0 33px, #c4a06a 33px 34px) 0 9rem no-repeat, #fff1d6;
+      }
+    }
+
+    /* Machine à écrire. */
+    .typist {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      overflow: hidden;
+      background: radial-gradient(ellipse 90% 60% at 50% 40%, #2f6a4d, #123226 80%);
+      color: #241a12;
+      > button {
+        color: #fff3da;
+      }
+    }
+    .desk {
+      --hauteur: min(21.625rem, 45dvh);
+      position: absolute;
+      inset: 0;
+    }
+    /* Le papier disparaît derrière le chariot. */
+    .paper {
+      position: absolute;
+      inset: 0 0 calc(var(--hauteur) * 0.85);
+      overflow: hidden;
+    }
+    .sheet {
+      position: absolute;
+      bottom: calc(var(--hauteur) * 0.1);
+      left: calc(50% - min(50% - 1.625rem, 12rem));
+      width: min(100% - 3.25rem, 24rem);
+      min-height: 40rem;
+      padding: 0 1.625rem;
+      background: #fffaf0;
+      box-shadow: 0 6px 20px #0007;
+      font: 700 1.0625rem / 1.6 'Courier New', monospace;
+      overflow-wrap: anywhere;
+      transform: translateY(110vh);
+      h2 {
+        margin-bottom: 1.6em;
+        font-size: 1em;
+        text-transform: uppercase;
+      }
+      p {
+        margin-bottom: 1.6em;
+      }
+      s {
+        opacity: 0;
+        text-decoration: none;
+      }
+      .typed {
+        opacity: 1;
+      }
+      h2 .typed,
+      &.sheet-done h2 {
+        text-decoration: underline;
+        text-underline-offset: 5px;
+      }
+    }
+    .typed-word {
+      display: inline-block;
+    }
+    .sheet-done {
+      top: calc(5.25rem + env(safe-area-inset-top));
+      bottom: 1.75rem;
+      left: calc(50% - min(50% - 1.625rem, 20rem));
+      width: min(100% - 3.25rem, 40rem);
+      min-height: 0;
+      overflow: hidden auto;
+      padding: 1.625rem;
+      transform: none;
+    }
+    .machine {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      height: var(--hauteur);
+      overflow: visible;
+      translate: -50%;
+      text {
+        font-family: var(--font-display);
+        font-weight: 700;
+        text-anchor: middle;
+      }
+    }
+
+    /* Réglages : meuble à tiroirs, fiche sortie, interrupteurs en laiton. */
+    .tray {
+      position: relative;
+      height: 14.25rem;
+      margin: 0 0.875rem;
+      overflow: hidden;
+    }
+    .slip {
+      position: absolute;
+      inset: 0.75rem 0.625rem -1rem;
+      padding: 0.875rem 1rem;
+      border-radius: 8px 8px 0 0;
+      background: repeating-linear-gradient(#0000 0 27px, #d9bd8a 27px 28px) 0 3.75rem no-repeat, #fff1d6;
+      color: #2e1a0c;
+      > svg {
+        width: 46%;
+        max-width: 9.375rem;
+        margin-top: 0.875rem;
+        border: 5px solid #fff;
+        box-shadow: 0 2px 6px #0006;
+        rotate: -2deg;
+      }
+    }
+    .slip-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.625rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 3px double #8e2c1c;
+      font-size: 1.125rem;
+      font-weight: 700;
+      > small {
+        flex: none;
+        color: #8e2c1c;
+        font: 700 0.8125rem / 1 'Courier New', monospace;
+      }
+    }
+    .slip-hint {
+      position: absolute;
+      top: 4.25rem;
+      right: 0.75rem;
+      left: calc(min(46%, 9.375rem) + 2rem);
+      color: #6a4a2c;
+      font-size: 0.9375rem;
+      line-height: 28px;
+    }
+    .cabinet {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5625rem;
+      padding: 0.8125rem;
+      border: 6px solid #8a5528;
+      border-radius: 6px;
+      background: #3a1e0c;
+      box-shadow: 0 10px 16px #0006;
+    }
+    .drawer {
+      position: relative;
+      height: 4.875rem;
+      border-radius: 3px;
+      background: repeating-linear-gradient(2deg, #0000 0 9px, #0000000d 10px 11px), linear-gradient(#a8683a, #8a5028);
+      box-shadow: inset 0 2px 0 #ffffff3a, inset 0 -3px 0 #0004;
+      cursor: pointer;
+      container-type: inline-size;
+      > span {
+        position: absolute;
+        inset: 0.5rem 0.5rem auto;
+        padding: 0.1875rem 0;
+        border: 3px solid #d3ae57;
+        border-radius: 3px;
+        background: #fff1d6;
+        color: #2e1a0c;
+        font-size: clamp(0.6875rem, 9cqw, 0.9375rem);
+        font-weight: 600;
+        line-height: 1.35;
+        text-align: center;
+        white-space: nowrap;
+      }
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0.4375rem;
+        left: calc(50% - 17px);
+        width: 34px;
+        height: 17px;
+        border: 5px solid #e0bd62;
+        border-top: 0;
+        border-radius: 0 0 18px 18px;
+      }
+      &:has(:checked) {
+        z-index: 1;
+        box-shadow: inset 0 2px 0 #ffffff55, 0 14px 16px #000a;
+        transform: translateY(5px) scale(1.07);
+        > span {
+          background: #fff;
+          color: #8e2c1c;
+        }
+      }
+      &:has(:focus-visible) {
+        outline: 3px solid #ffd874;
+        outline-offset: 2px;
+      }
+    }
+    .effect-switch {
+      appearance: none;
+      position: relative;
+      width: 2.5rem;
+      height: 3.625rem;
+      border-radius: 5px;
+      background: radial-gradient(circle at 50% 6px, #7a5a1c 0 2px, #0000 2.5px), radial-gradient(circle at 50% calc(100% - 6px), #7a5a1c 0 2px, #0000 2.5px),
+        linear-gradient(90deg, #b98f3a, #f3dc97 45%, #c49a44);
+      box-shadow: 0 2px 4px #0005;
+      cursor: pointer;
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 15px 12px;
+        border-radius: 4px;
+        background: #3a240c;
+      }
+      &::after {
+        content: '';
+        position: absolute;
+        top: 9px;
+        left: 14px;
+        width: 12px;
+        height: 21px;
+        border-radius: 5px 5px 7px 7px;
+        background: linear-gradient(90deg, #6b4a14, #d9b45a 50%, #7a5618);
+        transform: translateY(18px);
+      }
+      &:checked::after {
+        background: linear-gradient(90deg, #d08a18, #fff0b8 50%, #e0a030);
+        box-shadow: 0 0 12px 3px #ffc44e;
+        transform: none;
+      }
+    }
+
+    /* Statistiques : un livre par genre, un crayon par barre. */
+    .book-row {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1.5%;
+      height: 16.75rem;
+      padding: 0 0.5rem 1.875rem;
+      background: linear-gradient(#0005, #0002);
+      &::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: 1.875rem;
+        background: var(--plank);
+        box-shadow: 0 8px 12px #0006;
+      }
+    }
+    .book {
+      position: relative;
+      z-index: 1;
+      width: min(var(--epaisseur), 23.5%);
+      height: var(--hauteur);
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(90deg, #0006, #0000 20%, #fff3 38%, #0000 60%, #0006), var(--toile);
+      color: #fff3da;
+      transform-origin: 0 100%;
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 12px 0 auto;
+        height: 3px;
+        background: #e8c163;
+        box-shadow: 0 6px 0 #e8c163;
+      }
+      &[aria-pressed='true'] {
+        translate: 0 -14px;
+        /* Un signet dépasse du livre choisi. */
+        &::after {
+          content: '';
+          position: absolute;
+          top: -10px;
+          right: 7px;
+          width: 11px;
+          height: 44px;
+          background: #e2384a;
+          clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+        }
+      }
+    }
+    .book-title {
+      position: absolute;
+      inset: 28px 0 12px;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+      writing-mode: vertical-rl;
+      rotate: 180deg;
+      > span {
+        overflow: hidden;
+        font-weight: 700;
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+    .book-count {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 50%;
+      translate: -50%;
+      padding: 0 0.4375rem;
+      border-radius: 2px;
+      background: var(--brass);
+      color: #2e1a0c;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.25rem;
+      &::before {
+        content: attr(data-nombre);
+      }
+      [aria-pressed='true'] > & {
+        top: calc(100% + 19px);
+        background: #fff;
+      }
+    }
+    .stat-pencil {
+      position: relative;
+      width: calc(4rem + (100% - 4rem) * var(--part));
+      height: 1.125rem;
+      background: linear-gradient(90deg, #e58f86 0 12px, #d9d2c0 12px 15px, #a89f88 15px 17px, #d9d2c0 17px 20px, #0000 20px),
+        linear-gradient(#fff5 0 30%, #0000 30% 68%, #0003 68%), var(--mine);
+      clip-path: polygon(4px 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 4px 100%, 0 80%, 0 20%);
+      --mine: #e0a93a;
+      &[data-format='bluray'] { --mine: #5a66f0; }
+      &[data-format='dvd'] { --mine: #c8503f; }
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 26px;
+        background: linear-gradient(90deg, #f0cf9a 0 68%, var(--mine) 68%);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .cat-tail {
+        animation: remue 3.4s ease-in-out infinite alternate;
+      }
+      .cat-back {
+        animation: respire 2.6s ease-in-out infinite alternate;
+      }
+      .cover[data-rayon='vient'] {
+        transform-origin: 0 100%;
+        animation: redresse 0.7s cubic-bezier(0.35, 1.7, 0.5, 1) calc(var(--rang) * 90ms) backwards;
+      }
+      .ghost[data-neuf] {
+        > span {
+          animation: carton 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+        }
+        em {
+          animation: encre 0.3s cubic-bezier(0.6, 0, 0.9, 0.4) 0.55s backwards;
+        }
+      }
+      .desk .sheet {
+        transition: transform 0.13s;
+      }
+      .slip-away {
+        animation: range-fiche 0.18s ease-in forwards;
+      }
+      .slip-fresh {
+        animation: sort-fiche 0.38s cubic-bezier(0.3, 1.3, 0.5, 1) 0.16s backwards;
+      }
+      .drawer {
+        transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.35s;
+      }
+      .effect-switch::after {
+        transition: transform 0.16s, background 0.2s;
+      }
+      .book {
+        transition: translate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+        animation: installe 0.7s cubic-bezier(0.35, 1.7, 0.5, 1) calc(var(--rang) * 90ms) backwards;
+      }
+      .stat-pencil {
+        animation: taille 0.8s cubic-bezier(0.15, 0.8, 0.3, 1) calc(var(--rang) * 90ms) backwards;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .slip-away {
+        display: none;
+      }
+    }
+  }
+}

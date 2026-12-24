@@ -17,13 +17,14 @@ interface MapProps {
 
 const MAPS = {
   videoclub: { Map: Pile, note: 'Plus la cassette est épaisse, plus tu as de films.' },
+  bibliotheque: { Map: Books, note: 'Plus le livre est grand, plus tu as de films.' },
   galaxie: { Map: Worlds, note: 'Plus la planète est grosse, plus tu as de films.' },
   dune: { Map: Dunes, note: 'Plus la dune est haute, plus tu as de films.' },
   terre: { Map: Tree, note: 'Plus le feuillage est large, plus tu as de films.' },
   noel: { Map: Fir, note: 'Plus la boule est grosse, plus tu as de films.' },
 };
 
-/** Les genres en paysage : cassettes, planètes, dunes, arbre ou sapin, selon le thème. */
+/** Les genres en paysage : cassettes, livres, planètes, dunes, arbre ou sapin, selon le thème. */
 export function GenreMap({ theme, genres, films }: { theme: LivelyTheme; genres: Genre[]; films: number }) {
   const shown = genres.slice(0, 8);
   const [picked, setPicked] = useState(shown[0]!.id);
@@ -64,6 +65,29 @@ function Pile({ genres, at, pick }: MapProps) {
           <span className="spine-label" data-nombre={g.count.toLocaleString('fr-FR')}><span>{g.label}</span></span>
         </button>
       )).reverse()}
+    </div>
+  );
+}
+
+const CLOTHS = ['#8e2c1c', '#1f5a4a', '#27406e', '#7a5a16', '#5b2f66', '#a3552a', '#2f6b78', '#4a4f2a'];
+
+/** Des livres sur deux étagères, les plus grands au milieu. */
+function Books({ genres, at, pick }: MapProps) {
+  const largest = Math.max(...genres.map((g) => g.count));
+  const rows = [genres.slice(0, 4), genres.slice(4)].filter((r) => r.length > 0);
+  return (
+    <div className="mt-3 max-lg:-mx-5">
+      {rows.map((row, r) => (
+        <div key={r} className="book-row">
+          {row.map((g, i) => ({ g, rank: r * 4 + i, column: COLUMNS[row.length - 1]![i]! })).sort((a, b) => a.column - b.column).map(({ g, rank }) => (
+            <button key={g.id} {...button(g, rank === at, pick)} className="book"
+              style={{ '--rang': rank, '--toile': CLOTHS[rank], '--hauteur': `${138 + (66 * g.count) / largest}px`, '--epaisseur': `${46 + (30 * g.count) / largest}px` } as CSSProperties}>
+              <span className="book-title"><span>{g.label}</span></span>
+              <span className="book-count" data-nombre={g.count.toLocaleString('fr-FR')} />
+            </button>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

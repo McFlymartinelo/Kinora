@@ -66,8 +66,8 @@ const Tile = ({ label, children }: { label: string; children: ReactNode }) => (
   </div>
 );
 
-/** Forme des barres dans les thèmes animés : pellicules, sabres, canaux, flèches ou sucres d'orge. */
-const DRAWN: Record<LivelyTheme, string> = { videoclub: 'stat-film', galaxie: 'stat-blade', dune: 'stat-canal', terre: 'stat-arrow', noel: 'stat-cane' };
+/** Forme des barres dans les thèmes animés : pellicules, crayons, sabres, canaux, flèches ou sucres d'orge. */
+const DRAWN: Record<LivelyTheme, string> = { videoclub: 'stat-film', bibliotheque: 'stat-pencil', galaxie: 'stat-blade', dune: 'stat-canal', terre: 'stat-arrow', noel: 'stat-cane' };
 
 /** Une couleur neutre, sauf pour les formats, qui gardent celle de leur bandeau ; chaque barre porte son nom et sa valeur en toutes lettres. */
 function Bars({ title, note, unit, rows }: {

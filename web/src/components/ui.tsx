@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { ApiError, loginUrl } from '../api';
 import { useTheme } from '../theme';
 import { BackIcon } from './icons';
+import { Cat, Lamp } from './Lamp';
 import { Sign } from './Sign';
 
 export const primaryButton =
@@ -25,6 +26,7 @@ export function PageTitle({ children, back, size }: { children: string; back?: s
   return (
     <div className={`flex items-center gap-3 ${size ? '' : 'page-head'}`}>
       {!size && theme === 'videoclub' && <Sign />}
+      {!size && theme === 'bibliotheque' && <><Lamp /><Cat /></>}
       <title>{`${children} · Kinora`}</title>
       {back && (
         <BackLink to={back} className="-ml-2.5 shrink-0 rounded-xl hover:bg-raised" />
