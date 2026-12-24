@@ -62,7 +62,7 @@ export function Loans() {
 
 function LoanSummary({ loan, children }: { loan: Loan; children: React.ReactNode }) {
   const theme = useTheme();
-  // Un film sorti est mis en scène : projeté, enseveli, à demi effacé, emballé ou tamponné.
+  // Un film sorti est mis en scène : projeté, enseveli, à demi effacé, emballé, tamponné ou remplacé par un carton.
   const staged = isLively(theme) && !loan.returnedOn;
   const poster = (size: string) => <Poster title={loan.title} path={loan.posterPath} size="w185" decorative className={size} />;
   return (
@@ -70,7 +70,7 @@ function LoanSummary({ loan, children }: { loan: Loan; children: React.ReactNode
       {staged ? (
         <span ref={REVEAL[theme]} data-format={loan.format} data-loan="" className="cover relative block w-20 shrink-0 self-start">
           {poster('w-full')}
-          <Dressing theme={theme} loaned />
+          <Dressing theme={theme} loan={loan} />
         </span>
       ) : poster('w-20 shrink-0 self-start')}
       <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">

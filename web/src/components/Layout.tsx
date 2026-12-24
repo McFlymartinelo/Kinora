@@ -6,6 +6,7 @@ import { Club, clubPassage } from './Club';
 import { Desert, dunePassage } from './Dune';
 import { GalaxySky, galaxyPassage } from './Galaxy';
 import { ChartIcon, GridIcon, HeartIcon, LoanIcon, PlusIcon, SettingsIcon, ShelfIcon } from './icons';
+import { Library, libraryPassage } from './Library';
 import { middlePassage, Realm } from './Middle';
 import { Passage, type Scene } from './Passage';
 import { Winter, winterPassage } from './Winter';
@@ -57,6 +58,7 @@ function useScrollMemory() {
 /** Mouvement des thèmes animés : leur décor, et leur passage d'une page à l'autre. */
 const MOTION: Partial<Record<Theme, { Decor: ComponentType; scene: Scene }>> = {
   videoclub: { Decor: Club, scene: clubPassage },
+  bibliotheque: { Decor: Library, scene: libraryPassage },
   galaxie: { Decor: GalaxySky, scene: galaxyPassage },
   dune: { Decor: Desert, scene: dunePassage },
   terre: { Decor: Realm, scene: middlePassage },

@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { calm, type Effect, isOn, useEffects } from '../effects';
+import { shortDate } from '../labels';
 import type { Theme } from '../theme';
 import { Hologram, ignite } from './Galaxy';
 
 /* Mise en scène des boîtiers dans les thèmes animés. */
 
+type Slip = { borrower: string; loanedOn: string };
 type Reveal = (cover: HTMLElement | null) => (() => void) | undefined;
 
 /**
  * Joue l'arrivée d'un boîtier quand il atteint l'écran : `data-<effet>` vaut `attend`, puis `vient`, puis disparaît.
  * Les styles sont dans la feuille du thème.
  */
-function reveal(effect: Effect & ('sable' | 'filet' | 'papier' | 'tampon')): Reveal {
+function reveal(effect: Effect & ('sable' | 'filet' | 'papier' | 'tampon' | 'rayon'), end: 'transitionend' | 'animationend' = 'transitionend'): Reveal {
   let watcher: IntersectionObserver | undefined;
   return (cover) => {
     if (!cover || !window.IntersectionObserver || !isOn(effect) || calm()) return;
@@ -23,7 +25,7 @@ function reveal(effect: Effect & ('sable' | 'filet' | 'papier' | 'tampon')): Rev
         observer.unobserve(el);
         el.style.setProperty('--rang', String(Math.min(rank++, 8)));
         // Une fois arrivé, un film prêté puis rendu change sans attendre son tour.
-        el.addEventListener('transitionend', () => delete el.dataset[effect], { once: true });
+        el.addEventListener(end, () => delete el.dataset[effect], { once: true });
         el.dataset[effect] = 'vient';
       }
     }, { threshold: 0.1 });
@@ -35,12 +37,14 @@ function reveal(effect: Effect & ('sable' | 'filet' | 'papier' | 'tampon')): Rev
 }
 
 /** À poser en `ref` sur un `.cover`. */
-export const REVEAL: Partial<Record<Theme, Reveal>> = { videoclub: reveal('tampon'), galaxie: ignite, dune: reveal('sable'), terre: reveal('filet'), noel: reveal('papier') };
+export const REVEAL: Partial<Record<Theme, Reveal>> = { videoclub: reveal('tampon'), bibliotheque: reveal('rayon', 'animationend'), galaxie: ignite, dune: reveal('sable'), terre: reveal('filet'), noel: reveal('papier') };
 
-/** Ce qui recouvre l'affiche dans un `.cover` : projection, papier cadeau ou tampon d'un film prêté, ou filet d'or. */
-export function Dressing({ theme, loaned }: { theme: Theme; loaned: boolean }) {
+/** Ce qui recouvre l'affiche dans un `.cover` : projection, papier cadeau, tampon ou fantôme d'un film prêté, ou filet d'or. */
+export function Dressing({ theme, loan }: { theme: Theme; loan?: Slip | null }) {
+  const loaned = !!loan;
   if (theme === 'galaxie') return loaned && <Hologram />;
   if (theme === 'videoclub') return <Stamp loaned={loaned} />;
+  if (theme === 'bibliotheque') return <Ghost loan={loan} />;
   if (theme === 'noel') return <Wrapping loaned={loaned} />;
   return theme === 'terre' && <Fillet />;
 }
@@ -67,6 +71,17 @@ function Stamp({ loaned }: { loaned: boolean }) {
   const isOn = useEffects();
   const fresh = useFresh(loaned);
   return loaned && isOn('tampon') && <span aria-hidden="true" className="stamped" data-neuf={fresh}><b>LOUÉ</b></span>;
+}
+
+/** Fantôme d'un film prêté : le carton qui garde sa place en rayon, au nom de l'emprunteur. */
+function Ghost({ loan }: { loan?: Slip | null }) {
+  const isOn = useEffects();
+  const fresh = useFresh(!!loan);
+  return loan && isOn('rayon') && (
+    <span aria-hidden="true" className="ghost" data-neuf={fresh}>
+      <span><strong>SORTI</strong><b>{loan.borrower}</b><em>{shortDate(loan.loanedOn).toUpperCase()}</em></span>
+    </span>
+  );
 }
 
 /** Papier cadeau d'un film prêté. */

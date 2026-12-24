@@ -50,6 +50,7 @@ export const PRIORITY_LABELS: Record<number, string> = { 1: 'Très envie', 2: 'E
 export const today = () => new Date().toLocaleDateString('sv');
 const localDay = (day: string) => new Date(`${day}T00:00`);
 export const longDate = (day: string) => localDay(day).toLocaleDateString('fr-FR', { dateStyle: 'long' });
+export const shortDate = (day: string) => localDay(day).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 export function daysSince(day: string, now = today()): string {
   const days = Math.round((localDay(now).getTime() - localDay(day).getTime()) / 86_400_000);
   return days <= 0 ? "aujourd'hui" : plural(days, 'jour');

@@ -2,7 +2,7 @@ import { Component, type ReactNode, type RefObject, useEffect, useRef, useState 
 import { calm, type Effect, isOn } from '../effects';
 import { setTheme, type Theme } from '../theme';
 
-/* Passage animé d'une page à l'autre ; chaque thème qui en a un décrit le sien (Club.tsx, Galaxy.tsx, Dune.tsx, Middle.tsx, Winter.tsx). */
+/* Passage animé d'une page à l'autre ; chaque thème qui en a un décrit le sien (Club.tsx, Library.tsx, Galaxy.tsx, Dune.tsx, Middle.tsx, Winter.tsx). */
 
 /** Les pages reliées par la navigation principale. */
 const TABS = ['/', '/etageres', '/envies', '/prets', '/statistiques', '/reglages'];
@@ -74,6 +74,13 @@ function curtain() {
     veil.remove();
   };
   return { veil, play, clear };
+}
+
+/** Titre du film ouvert, lu sur le lien suivi : la fiche charge peut-être encore. */
+export function titleOf(page: HTMLElement, copy: HTMLElement, path: string) {
+  const link = copy.querySelector(`a[href="${path}"]`);
+  const poster = link?.querySelector('.cover > :first-child');
+  return poster?.getAttribute('alt') || (poster ?? link)?.textContent || page.querySelector('h1')?.textContent || 'Kinora';
 }
 
 /** Une transition sans changement de page ; rend de quoi l'interrompre avant `arrive`, appelé une fois l'écran couvert. */

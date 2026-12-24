@@ -4,6 +4,7 @@ import { calm, type Effect, EFFECTS, type LivelyTheme, turnOff, useEffects } fro
 /** Noms des préréglages : tout, sans les transitions, rien. */
 const PRESETS: Record<LivelyTheme, [string, string, string]> = {
   videoclub: ['Nuit blanche', 'Séance calme', 'Pause'],
+  bibliotheque: ['Grande salle', 'Lecture calme', 'Silence'],
   galaxie: ['Plein régime', 'Croisière', 'Tout couper'],
   dune: ['Tempête', 'Brise', 'Calme plat'],
   terre: ['Grande quête', 'Promenade', 'Coin du feu'],
