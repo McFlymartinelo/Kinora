@@ -6,6 +6,7 @@ import { CopyTile } from '../components/CopyTile';
 import { SearchIcon } from '../components/icons';
 import { Showcase } from '../components/Showcase';
 import { ErrorMessage, inputStyle, Loading, Notice, PageTitle, primaryButton, secondaryButton } from '../components/ui';
+import { Visitors } from '../components/Visitors';
 import { useDebounced } from '../hooks';
 import { plural } from '../labels';
 import { useTheme } from '../theme';
@@ -116,6 +117,7 @@ export function Collection() {
         </div>
       )}
       </div>
+      <Visitors />
       <Notice />
       {empty ? (
         <div className="mx-auto flex max-w-sm flex-col gap-5 py-12 text-center">

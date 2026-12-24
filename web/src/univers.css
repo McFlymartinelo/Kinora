@@ -1,5 +1,5 @@
 /* Thèmes d'univers : un décor en haut de page et des boîtiers mis en scène.
-   `@scope … to ([data-theme])` laisse intacts les morceaux d'écran d'un autre thème (scan, aperçus). */
+   `@scope … to ([data-theme])` laisse intacts les morceaux d'écran d'un autre thème (scan). */
 @import '@fontsource-variable/libre-franklin';
 @import '@fontsource-variable/jost';
 @import '@fontsource-variable/alegreya';
@@ -74,8 +74,8 @@
     --radius-xl: 0.125rem;
     --radius-2xl: 0.125rem;
     --nav-bg: #f0c48d;
-    --band: url('./decors/dunes.svg') center bottom / max(100%, 44rem) var(--relief, 4.5rem) no-repeat,
-      radial-gradient(circle at 84% 34%, #fdebc8 0 var(--astre, 4.75rem), #fdebc800 calc(var(--astre, 4.75rem) + 1px)),
+    --band: url('./decors/dunes.svg') center bottom / max(100%, 44rem) 4.5rem no-repeat,
+      radial-gradient(circle at 84% 34%, #fdebc8 0 4.75rem, #fdebc800 calc(4.75rem + 1px)),
       linear-gradient(#f4c07a, #e58f4b);
   }
 
@@ -99,7 +99,7 @@
     --radius-xl: 0.375rem;
     --radius-2xl: 0.5rem;
     --nav-bg: #131a17;
-    --band: url('./decors/montagnes.svg') center bottom / max(100%, 48rem) var(--relief, 6.5rem) no-repeat,
+    --band: url('./decors/montagnes.svg') center bottom / max(100%, 48rem) 6.5rem no-repeat,
       linear-gradient(#111a1d, #2b3b40);
   }
 }
@@ -146,7 +146,7 @@
     z-index: 5;
     overflow: hidden;
   }
-  /* Le rideau de la Salle obscure, le magnétoscope du Vidéoclub, le passage de Bibliothèque, le sable de Dune, la porte de Terre du Milieu et le cadeau de Noël couvrent aussi la navigation. */
+  /* Le rideau de la Salle obscure, le magnétoscope du Vidéoclub, le passage de Bibliothèque, le sable de Dune, la porte de Terre du Milieu, le nom de salle de Galerie claire et le cadeau de Noël couvrent aussi la navigation. */
   .overall {
     z-index: 20;
   }
@@ -161,7 +161,7 @@
     /* Un sabre sous chaque boîtier, de la couleur du format ; éteint quand le film est prêté. */
     .cover {
       --lame: #3fa2ff;
-      margin-bottom: var(--garde, 1.125rem);
+      margin-bottom: 1.125rem;
     }
     .cover[data-format='uhd4k'] {
       --lame: #3ee06c;

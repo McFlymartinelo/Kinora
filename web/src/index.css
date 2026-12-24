@@ -13,6 +13,7 @@
 @import './videoclub.css';
 @import './bibliotheque.css';
 @import './salle.css';
+@import './galerie.css';
 
 @custom-variant salle ([data-theme='salle'] &);
 @custom-variant videoclub ([data-theme='videoclub'] &);
@@ -51,7 +52,7 @@
 }
 
 @layer theme {
-  /* Répété pour les morceaux d'écran qui gardent ce thème : scan, aperçus des réglages. */
+  /* Répété pour les morceaux d'écran qui gardent ce thème : le scan. */
   [data-theme='salle'] {
     color-scheme: dark;
     --color-bg: #000;

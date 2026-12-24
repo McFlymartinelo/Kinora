@@ -6,6 +6,9 @@ const axeSource = fs.readFileSync(createRequire(import.meta.url).resolve('axe-co
 
 /** Accessibilité automatique et absence de défilement horizontal. */
 export async function audit(page: Page) {
+  // Un texte qui apparaît en fondu n'a pas encore son contraste ; un décor sans fin, ou qui suit le défilement, n'est pas attendu.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations()
+    .filter((a) => a.playState === 'running' && a.timeline === document.timeline && a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)));
   await page.evaluate(axeSource);
   const violations = await page.evaluate(async () => {
     const { axe } = window as unknown as {

@@ -19,6 +19,8 @@ import { Silent } from '../components/Silent';
 import { Typist } from '../components/Typist';
 import { Vigil } from '../components/Vigil';
 import { Voice } from '../components/Voice';
+import { AudioGuide } from '../components/AudioGuide';
+import { Skylight, Visitors } from '../components/Visitors';
 import { WishForm } from '../components/WishForm';
 import { useEffects } from '../effects';
 import { useTheme } from '../theme';
@@ -158,9 +160,10 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
     );
   const place = only?.place;
   return (
-    // Le faisceau de la Salle obscure passe derrière toute la page.
-    <header className={theme === 'salle' ? '' : 'relative isolate'}>
+    // La lumière de la Salle obscure et de Galerie claire passe derrière toute la page.
+    <header className={theme === 'salle' || theme === 'galerie' ? '' : 'relative isolate'}>
       {theme === 'salle' && <Beam />}
+      <Skylight />
       {theme === 'videoclub' && (
         <div aria-hidden="true" className="absolute -top-[calc(1.25rem+env(safe-area-inset-top))] -z-10 h-[calc(14rem+env(safe-area-inset-top))] inset-x-[calc(50%-50vw)] rounded-b-[2rem] bg-(--band) lg:-top-10 lg:h-64">
           <Sign />
@@ -171,7 +174,7 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
       )}
       {theme === 'bibliotheque' && <Lamp />}
       {tools}
-      <div className="flex flex-col galerie:sm:flex-row galerie:sm:items-end galerie:sm:gap-10">
+      <div className="flex flex-col galerie:sm:flex-row galerie:sm:flex-wrap galerie:sm:items-end galerie:sm:gap-x-10">
         <div ref={REVEAL[theme]} data-format={only?.format} data-loan={only?.loan ? '' : undefined}
           className="cover film-cover relative mx-auto -mt-8 w-44 shrink-0 terre:mt-2 terre:mb-3 terre:w-40 videoclub:-rotate-3 galerie:sm:mx-0 galerie:sm:mt-5 sm:w-52">
           <Poster title={film.title} path={film.posterPath} size="w500" decorative
@@ -180,15 +183,17 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
           {theme === 'videoclub' && only && <Sticker format={only.format} className="-right-4 -bottom-4 size-16 text-xl" />}
         </div>
         {theme === 'salle' && <Crowd />}
+        <Visitors />
         {theme === 'bibliotheque' && (
           <div className="bleed flex h-8 items-center justify-center bg-(image:--plank) shadow-lg shadow-black/40">
             {place && <span aria-hidden="true" className="max-w-[80%] truncate rounded-xs brass px-3 text-sm leading-6 font-semibold">{place.shelf}, rangée {place.row}</span>}
             <Cat />
           </div>
         )}
-        <div className={`film-title mt-7 flex min-w-0 flex-col gap-1.5 text-muted videoclub:items-center videoclub:text-center ${theme === 'bibliotheque' ? 'rounded-2xl bg-surface p-5' : ''}`}>
+        <div className={`film-title mt-7 flex min-w-0 flex-col gap-1.5 text-muted galerie:sm:flex-1 videoclub:items-center videoclub:text-center ${theme === 'bibliotheque' ? 'rounded-2xl bg-surface p-5' : ''}`}>
           <PageTitle size="text-3xl sm:text-4xl">{film.title}</PageTitle>
           <Facts film={film} />
+          {theme === 'galerie' && isOn('guide') && film.overview && <AudioGuide film={film} />}
         </div>
         {theme === 'salle' && isOn('muet') && film.overview && <Silent film={film} align="self-start" />}
         {theme === 'videoclub' && isOn('annonce') && film.overview && <Feature film={film} />}

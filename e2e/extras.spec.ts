@@ -23,7 +23,7 @@ test('prête un boîtier, le retrouve partout, puis note son retour', async ({ p
   await expect(page.getByRole('link', { name: /^Quai 13.*prêté à Sacha/ })).toBeVisible();
   await page.getByRole('link', { name: '2 prêtés' }).click();
   await expect(page.getByRole('heading', { name: 'Mes prêts' })).toBeVisible();
-  await expect(page.getByText('Alex')).toBeVisible();
+  await expect(page.locator('#root').getByText('Chez Alex')).toBeVisible();
   await audit(page);
   await page.getByRole('button', { name: "On me l'a rendu : Quai 13" }).click();
   await expect(page.getByText('« Quai 13 » est revenu.')).toBeVisible();

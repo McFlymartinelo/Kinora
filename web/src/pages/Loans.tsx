@@ -5,7 +5,7 @@ import { Dressing, REVEAL } from '../components/Cover';
 import { useLoans, useReturn } from '../components/LoanPanel';
 import { Poster } from '../components/Poster';
 import { ErrorMessage, Loading, PageTitle, secondaryButton } from '../components/ui';
-import { isLively } from '../effects';
+import { Visitors } from '../components/Visitors';
 import { daysSince, FORMAT_LABELS, longDate, plural } from '../labels';
 import { useTheme } from '../theme';
 
@@ -16,6 +16,7 @@ export function Loans() {
   return (
     <div className="flex flex-col gap-5">
       <PageTitle>Mes prêts</PageTitle>
+      <Visitors />
       {error && (
         <ErrorMessage error={error}>
           <button type="button" className={secondaryButton} onClick={() => refetch()}>Réessayer</button>
@@ -62,8 +63,8 @@ export function Loans() {
 
 function LoanSummary({ loan, children }: { loan: Loan; children: React.ReactNode }) {
   const theme = useTheme();
-  // Un film sorti est mis en scène : projeté, enseveli, à demi effacé, emballé, tamponné, couvert d'un ticket ou remplacé par un carton.
-  const staged = isLively(theme) && !loan.returnedOn;
+  // Un film sorti est mis en scène : projeté, enseveli, à demi effacé, emballé, tamponné, couvert d'un ticket ou remplacé par un carton ou un cartel.
+  const staged = !loan.returnedOn;
   const poster = (size: string) => <Poster title={loan.title} path={loan.posterPath} size="w185" decorative className={size} />;
   return (
     <div className="flex gap-3.5">

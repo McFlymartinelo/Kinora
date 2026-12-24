@@ -49,7 +49,7 @@
 @keyframes tourne {
   to { transform: rotate(1turn); }
 }
-@keyframes defile {
+@keyframes defile-pellicule {
   from { transform: scaleX(0); }
 }
 @keyframes zappe {
@@ -63,7 +63,7 @@
   72% { transform: none; }
   84% { transform: translateY(-9px); }
 }
-@keyframes deroule {
+@keyframes deroule-bande {
   from { width: 1.625rem; }
 }
 @keyframes bobine {
@@ -696,7 +696,7 @@
       .slam-2 { animation: claque-2 0.82s cubic-bezier(0.3, 0, 0.3, 1); }
       .slam-3 { animation: claque-3 0.82s cubic-bezier(0.3, 0, 0.3, 1); }
       .reel-time {
-        animation: defile calc(1.86s + var(--cartons) * 0.82s) linear;
+        animation: defile-pellicule calc(1.86s + var(--cartons) * 0.82s) linear;
       }
       .tv-static {
         animation: zappe 0.42s steps(9);
@@ -714,7 +714,7 @@
         animation: empile 0.55s cubic-bezier(0.5, 0, 0.8, 0.6) calc(var(--rang) * 90ms) backwards;
       }
       .stat-film {
-        animation: deroule 0.8s cubic-bezier(0.15, 0.8, 0.3, 1) calc(var(--rang) * 90ms) backwards;
+        animation: deroule-bande 0.8s cubic-bezier(0.15, 0.8, 0.3, 1) calc(var(--rang) * 90ms) backwards;
         &::after {
           animation: bobine 0.8s cubic-bezier(0.15, 0.8, 0.3, 1) calc(var(--rang) * 90ms) backwards;
         }

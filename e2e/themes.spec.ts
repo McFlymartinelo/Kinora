@@ -1,7 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { audit } from './audit.js';
 
 const PAGES = ['/', '/films/1', '/films/4', '/etageres?boitier=1', '/envies', '/prets', '/statistiques', '/reglages', '/ajouter/manuel'];
+
+/** Les essais partent de Galerie claire : on y choisit une salle sur le plan, puis on y entre. */
+async function choose(page: Page, theme: string, label: string) {
+  await page.goto('/reglages');
+  await page.getByRole('radio', { name: label }).check();
+  if (theme !== 'galerie') await page.getByRole('button', { name: `Entrer dans cette salle : ${label}` }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+  await expect(page.locator('.passage')).toHaveCount(0);
+}
 
 for (const [theme, label] of [
   ['salle', 'Salle obscure'], ['videoclub', 'Vidéoclub'], ['galerie', 'Galerie claire'], ['bibliotheque', 'Bibliothèque'],
@@ -9,8 +18,7 @@ for (const [theme, label] of [
 ] as const)
   test(`${label} : choix gardé, écrans accessibles et sans débordement`, async ({ page }) => {
     test.setTimeout(60_000);
-    await page.goto('/reglages');
-    await page.getByRole('radio', { name: label }).check();
+    await choose(page, theme, label);
     await page.reload();
     await expect(page.getByRole('radio', { name: label })).toBeChecked();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -26,8 +34,7 @@ for (const [theme, label] of [
   });
 
 test('Salle obscure : vitrine, puis grille et recherche', async ({ page }) => {
-  await page.goto('/reglages');
-  await page.getByRole('radio', { name: 'Salle obscure' }).check();
+  await choose(page, 'salle', 'Salle obscure');
   await page.goto('/');
   const hero = page.getByRole('region', { name: 'Dernier ajout' });
   await expect(hero).toBeVisible();
