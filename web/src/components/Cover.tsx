@@ -1,0 +1,53 @@
+import { calm, type Effect, isOn, useEffects } from '../effects';
+import type { Theme } from '../theme';
+import { Hologram, ignite } from './Galaxy';
+
+/* Mise en scène des boîtiers dans les thèmes animés. */
+
+type Reveal = (cover: HTMLElement | null) => (() => void) | undefined;
+
+/**
+ * Joue l'arrivée d'un boîtier quand il atteint l'écran : `data-<effet>` vaut `attend`, puis `vient`, puis disparaît.
+ * Les styles sont dans la feuille du thème.
+ */
+function reveal(effect: Effect & ('sable' | 'filet')): Reveal {
+  let watcher: IntersectionObserver | undefined;
+  return (cover) => {
+    if (!cover || !window.IntersectionObserver || !isOn(effect) || calm()) return;
+    watcher ??= new IntersectionObserver((entries, observer) => {
+      let rank = 0;
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        const el = target as HTMLElement;
+        observer.unobserve(el);
+        el.style.setProperty('--rang', String(Math.min(rank++, 8)));
+        // Une fois arrivé, un film prêté puis rendu change sans attendre son tour.
+        el.addEventListener('transitionend', () => delete el.dataset[effect], { once: true });
+        el.dataset[effect] = 'vient';
+      }
+    }, { threshold: 0.1 });
+    const observer = watcher;
+    cover.dataset[effect] = 'attend';
+    observer.observe(cover);
+    return () => observer.unobserve(cover);
+  };
+}
+
+/** À poser en `ref` sur un `.cover`. */
+export const REVEAL: Partial<Record<Theme, Reveal>> = { galaxie: ignite, dune: reveal('sable'), terre: reveal('filet') };
+
+/** Ce qui recouvre l'affiche dans un `.cover` : projection d'un film prêté, ou filet d'or. */
+export function Dressing({ theme, loaned }: { theme: Theme; loaned: boolean }) {
+  if (theme === 'galaxie') return loaned && <Hologram />;
+  return theme === 'terre' && <Fillet />;
+}
+
+/** Double filet d'or qui se trace ; sans cet effet, univers.css le dessine d'un trait. */
+function Fillet() {
+  return useEffects()('filet') && (
+    <svg viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true" className="fillet pointer-events-none absolute inset-0 size-full">
+      <rect x=".5" y=".5" width="99" height="149" rx="2" pathLength="1" strokeWidth="1.4" />
+      <rect x="5" y="5" width="90" height="140" pathLength="1" strokeWidth=".9" />
+    </svg>
+  );
+}

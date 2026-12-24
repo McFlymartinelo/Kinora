@@ -1,7 +1,7 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { calm, isOn } from '../effects';
-import { setTheme, type Theme, THEMES } from '../theme';
+import { type CSSProperties, useState } from 'react';
+import { type Theme, THEMES } from '../theme';
 import { swallow } from './Dune';
+import { useDeparture } from './Passage';
 import { primaryButton } from './ui';
 
 /** Ce que l'on aperçoit au fond de chaque alcôve. */
@@ -19,21 +19,8 @@ const NICHES: Record<Theme, string> = {
 /** Choix du thème dans le thème Dune : chaque thème est une alcôve creusée dans la roche. */
 export function Sietch() {
   const [picked, setPicked] = useState<Theme>('dune');
-  const [leaving, setLeaving] = useState(false);
-  const cancel = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => () => cancel.current?.(), []);
+  const { leaving, depart } = useDeparture('ver', swallow);
   const { label, hint } = THEMES.find((t) => t.id === picked)!;
-  const join = () => {
-    const arrive = () => {
-      window.scrollTo(0, 0);
-      setTheme(picked);
-      // Ce bouton disparaît avec les alcôves.
-      requestAnimationFrame(() => document.querySelector('h1')?.focus());
-    };
-    if (calm() || !isOn('ver')) return arrive();
-    setLeaving(true);
-    cancel.current = swallow(arrive);
-  };
   return (
     <section aria-label="Affichage" className="flex flex-col gap-3">
       <div role="radiogroup" aria-label="Thème" className="rock grid grid-cols-4 gap-x-1.5 gap-y-4 px-4 pt-8 pb-6 max-lg:-mx-5 sm:gap-x-4">
@@ -50,7 +37,7 @@ export function Sietch() {
       {picked === 'dune' ? (
         <p className="flex min-h-13 items-center justify-center rounded-xl bg-raised font-semibold text-muted">Tu es ici</p>
       ) : (
-        <button type="button" className={primaryButton} disabled={leaving} onClick={join}>
+        <button type="button" className={primaryButton} disabled={leaving} onClick={() => depart(picked)}>
           Rejoindre cette alcôve<span className="sr-only"> : {label}</span>
         </button>
       )}

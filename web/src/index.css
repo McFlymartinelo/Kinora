@@ -8,6 +8,7 @@
 @import './univers.css';
 @import './cockpit.css';
 @import './dune.css';
+@import './terre.css';
 
 @custom-variant salle ([data-theme='salle'] &);
 @custom-variant videoclub ([data-theme='videoclub'] &);

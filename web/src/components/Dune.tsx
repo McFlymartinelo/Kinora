@@ -1,142 +1,58 @@
-import { useEffect, useRef } from 'react';
-import { calm, isOn, useEffects } from '../effects';
-import { type Scene, wipe } from './Passage';
+import { isOn, useEffects } from '../effects';
+import { interlude, type Play, type Scene, STILL, wipe } from './Passage';
+import { fit, type Pen, Taps, Weather } from './Weather';
 
-/* Le mouvement du thème Dune : vent, couchant, ondes, ver des sables, rafale et films qui émergent. */
+/* Le mouvement du thème Dune : vent, couchant, ondes, ver des sables et rafale. */
 
 const LIGHT = '#fff3d8';
 const DARK = '#8a4a1c';
 const between = (min: number, max: number) => min + Math.random() * (max - min);
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
-/** Toile à la taille de l'écran, dessinée en pixels de page. */
-function fit(canvas: HTMLCanvasElement) {
-  const ratio = Math.min(2, window.devicePixelRatio);
-  const { innerWidth: width, innerHeight: height } = window;
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
-  const pen = canvas.getContext('2d')!;
-  pen.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return { pen, width, height };
-}
-
 export function Desert() {
   const on = useEffects();
   return (
     <>
-      {on('vent') && <Wind />}
-      {on('onde') && <Ripples />}
+      {/* Le soleil descend quand on fait défiler ; le ciel est dans dune.css. */}
+      {on('vent') && <Weather className="wind" light="--soir" start={wind} />}
+      {on('onde') && <Taps mark={ripples} />}
     </>
   );
 }
 
-/** Le vent se dessine une image sur deux, pour ménager la batterie. */
-const REST = 30;
-/** Défilement, en pixels, qui mène du plein jour au couchant. */
-const DUSK = 110;
-
-function Wind() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let { pen, width, height } = fit(ref.current!);
-    let frame = 0;
-    let last = 0;
-    const grains = Array.from({ length: 110 }, () => ({
-      x: Math.random(), y: Math.random(), speed: between(35, 120), length: between(4, 17), phase: between(0, 6), color: Math.random() < 0.35 ? DARK : LIGHT,
-    }));
-
-    // Le soleil descend quand on fait défiler ; le décor est dans dune.css.
-    let sky: HTMLElement | null = null;
-    let shown = 0;
-    const dusk = () => {
-      const scene = document.querySelector<HTMLElement>('main :is(.page-head, .film-scene)');
-      const level = motion.matches ? 0 : Math.min(1, Math.max(0, window.scrollY) / DUSK);
-      if (scene === sky && level === shown) return;
-      sky = scene;
-      shown = level;
-      sky?.style.setProperty('--soir', level.toFixed(3));
-    };
-    const tick = (time: number) => {
-      frame = requestAnimationFrame(tick);
-      if (time - last < REST) return;
-      const seconds = Math.min(100, time - last) / 1000;
-      last = time;
-      dusk();
-      const gust = 1 + 0.7 * Math.sin(time / 2000);
-      pen.clearRect(0, 0, width, height);
-      pen.lineWidth = 1.3;
-      pen.lineCap = 'round';
-      pen.globalAlpha = 0.42;
-      // Autant de sable à surface égale, du téléphone à l'ordinateur.
-      for (const s of grains.slice(0, Math.round((width * height) / 7600))) {
-        s.x += (s.speed * gust * seconds) / width;
-        if (s.x > 1.05) {
-          s.x = -0.05;
-          s.y = Math.random();
-        }
-        const x = s.x * width;
-        const y = s.y * height + Math.sin(time / 700 + s.phase + x / 80) * 12;
-        pen.strokeStyle = s.color;
-        pen.beginPath();
-        pen.moveTo(x, y);
-        pen.lineTo(x - s.length * gust, y + 1.5);
-        pen.stroke();
+function wind() {
+  const grains = Array.from({ length: 110 }, () => ({
+    x: Math.random(), y: Math.random(), speed: between(35, 120), length: between(4, 17), phase: between(0, 6), color: Math.random() < 0.35 ? DARK : LIGHT,
+  }));
+  return (pen: Pen, width: number, height: number, seconds: number, time: number) => {
+    const gust = 1 + 0.7 * Math.sin(time / 2000);
+    pen.lineWidth = 1.3;
+    pen.lineCap = 'round';
+    pen.globalAlpha = 0.42;
+    // Autant de sable à surface égale, du téléphone à l'ordinateur.
+    for (const s of grains.slice(0, Math.round((width * height) / 7600))) {
+      s.x += (s.speed * gust * seconds) / width;
+      if (s.x > 1.05) {
+        s.x = -0.05;
+        s.y = Math.random();
       }
-    };
-    const run = () => {
-      cancelAnimationFrame(frame);
-      pen.clearRect(0, 0, width, height);
-      dusk();
-      if (!motion.matches && !document.hidden) frame = requestAnimationFrame(tick);
-    };
-    const resize = () => {
-      ({ pen, width, height } = fit(ref.current!));
-    };
-    run();
-    window.addEventListener('scroll', dusk, { passive: true });
-    window.addEventListener('resize', resize);
-    motion.addEventListener('change', run);
-    document.addEventListener('visibilitychange', run);
-    return () => {
-      cancelAnimationFrame(frame);
-      sky?.style.removeProperty('--soir');
-      window.removeEventListener('scroll', dusk);
-      window.removeEventListener('resize', resize);
-      motion.removeEventListener('change', run);
-      document.removeEventListener('visibilitychange', run);
-    };
-  }, []);
-  return <canvas ref={ref} aria-hidden="true" className="wind pointer-events-none fixed inset-0 z-5 size-full" />;
+      const x = s.x * width;
+      const y = s.y * height + Math.sin(time / 700 + s.phase + x / 80) * 12;
+      pen.strokeStyle = s.color;
+      pen.beginPath();
+      pen.moveTo(x, y);
+      pen.lineTo(x - s.length * gust, y + 1.5);
+      pen.stroke();
+    }
+  };
 }
 
-/** Trois ondes dans le sable, là où l'on appuie. */
-function Ripples() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const tap = (e: MouseEvent) => {
-      // `detail` vaut 0 quand l'appui vient du clavier.
-      if (!e.detail || calm()) return;
-      for (const rank of [0, 1, 2]) {
-        const ring = document.createElement('i');
-        ring.className = 'ripple';
-        ring.style.left = `${e.clientX}px`;
-        ring.style.top = `${e.clientY}px`;
-        ref.current!.append(ring);
-        ring.animate(
-          [{ transform: 'scale(.4, .3)', opacity: 0 }, { opacity: 0.75 - rank * 0.18, offset: 0.15 }, { transform: 'scale(7, 4.6)', opacity: 0 }],
-          { duration: 850, delay: rank * 130, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'both' },
-        ).finished.then(() => ring.remove(), () => {});
-      }
-    };
-    // Dès la capture : un élément qui disparaît avec l'appui laisse quand même son onde.
-    window.addEventListener('click', tap, true);
-    return () => window.removeEventListener('click', tap, true);
-  }, []);
-  return <div ref={ref} aria-hidden="true" className="ripples pointer-events-none fixed inset-0 z-5 overflow-hidden" />;
-}
-
-type Pen = CanvasRenderingContext2D;
+/** Trois ondes dans le sable. */
+const ripples: Parameters<typeof Taps>[0]['mark'] = (add) => {
+  for (const rank of [0, 1, 2])
+    add('ripple', [{ transform: 'scale(.4, .3)', opacity: 0 }, { opacity: 0.75 - rank * 0.18, offset: 0.15 }, { transform: 'scale(7, 4.6)', opacity: 0 }],
+      { duration: 850, delay: rank * 130, easing: 'cubic-bezier(.2,.6,.4,1)' });
+};
 
 /** Le sable couvre l'écran à partir de `top`, avec ses rides. */
 function sand(pen: Pen, width: number, height: number, top: number, time: number) {
@@ -250,13 +166,13 @@ const gust = (total: number): Draw => {
   };
 };
 
-/** Dessine sur une toile posée dans `veil` tant que `clock` avance ; `shut` est appelé une fois l'écran couvert. */
-function perform(veil: HTMLElement, clock: (canvas: HTMLElement) => Animation, draw: Draw, covered = 0, shut?: () => void) {
+/** Dessine `total` millisecondes sur une toile posée dans `veil` ; `shut` est appelé une fois l'écran couvert. */
+function perform(veil: HTMLElement, play: Play, draw: Draw, total: number, covered = 0, shut?: () => void) {
   const canvas = document.createElement('canvas');
   Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%' });
   veil.append(canvas);
   const { pen, width, height } = fit(canvas);
-  const end = clock(canvas);
+  const end = play(canvas, STILL, { duration: total });
   let waiting = shut;
   const tick = () => {
     if (end.playState !== 'running') return;
@@ -272,8 +188,6 @@ function perform(veil: HTMLElement, clock: (canvas: HTMLElement) => Animation, d
   tick();
   return end;
 }
-/** Une animation qui ne bouge rien : elle donne l'heure. */
-const STILL: Keyframe[] = [{ opacity: 1 }, { opacity: 1 }];
 
 /** Films ouverts par le ver, refermés par le sable, onglets balayés par une rafale. */
 export const dunePassage: Scene = {
@@ -282,17 +196,17 @@ export const dunePassage: Scene = {
     const { move, veil, copy, page, play, free } = stage;
     if (move === 'onglet') {
       const options = { duration: 720 };
-      perform(veil, (canvas) => play(canvas, STILL, options), gust(options.duration));
+      perform(veil, play, gust(options.duration), options.duration);
       return { end: wipe(stage, options) };
     }
-    veil.classList.add('swallow');
+    veil.classList.add('overall');
     const opening = move === 'fiche';
     const { shut, total } = opening ? WORM : DIVE;
     // La copie est transparente par endroits : la nouvelle page attend que le sable la couvre.
     play(page, [{ opacity: 0 }, { opacity: 0 }], { duration: shut, fill: 'none' });
     if (opening) play(copy, [{ translate: '-2px 1px' }, { translate: '2px -1px' }], { duration: 90, iterations: 6, direction: 'alternate' });
     return {
-      end: perform(veil, (canvas) => play(canvas, STILL, { duration: total }), opening ? worm : dive, shut, () => {
+      end: perform(veil, play, opening ? worm : dive, total, shut, () => {
         copy.style.visibility = 'hidden';
         // Jusqu'ici, le voile évite un appui sur une page encore cachée.
         free();
@@ -301,43 +215,6 @@ export const dunePassage: Scene = {
   },
 };
 
-/** Le ver avale l'écran sans changer de page ; rend de quoi l'interrompre avant `arrive`. */
-export function swallow(arrive: () => void) {
-  const veil = document.createElement('div');
-  veil.className = 'passage swallow';
-  veil.ariaHidden = 'true';
-  document.body.append(veil);
-  let arrived = false;
-  const end = perform(veil, (canvas) => canvas.animate(STILL, { duration: WORM.total }), worm, WORM.shut, () => {
-    arrived = true;
-    veil.style.pointerEvents = 'none';
-    arrive();
-  });
-  const done = () => veil.remove();
-  end.finished.then(done, done);
-  return () => {
-    if (!arrived) end.cancel();
-  };
-}
-
-let watcher: IntersectionObserver | undefined;
-/** Fait sortir un boîtier du sable quand il arrive à l'écran ; à poser en `ref`. Les styles sont dans dune.css. */
-export function emerge(cover: HTMLElement | null) {
-  if (!cover || !window.IntersectionObserver || !isOn('sable') || calm()) return;
-  watcher ??= new IntersectionObserver((entries, observer) => {
-    let rank = 0;
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      const el = target as HTMLElement;
-      observer.unobserve(el);
-      el.style.setProperty('--rang', String(Math.min(rank++, 8)));
-      // Une fois sorti, un film prêté puis rendu bouge sans attendre son tour.
-      el.addEventListener('transitionend', () => delete el.dataset.sable, { once: true });
-      el.dataset.sable = 'sort';
-    }
-  }, { threshold: 0.1 });
-  const observer = watcher;
-  cover.dataset.sable = 'enfoui';
-  observer.observe(cover);
-  return () => observer.unobserve(cover);
-}
+/** Le ver avale l'écran et le rend dans un autre thème, sans changer de page. */
+export const swallow = (arrive: () => void) =>
+  interlude((veil, play, covered) => perform(veil, play, worm, WORM.total, WORM.shut, covered), arrive);

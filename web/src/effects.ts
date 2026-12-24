@@ -18,8 +18,17 @@ export const EFFECTS = {
     { id: 'vent', label: 'Vent et couchant', hint: 'Sable, soleil et lunes', calm: true },
     { id: 'onde', label: 'Ondes', hint: 'À chaque appui', calm: true },
   ],
+  terre: [
+    { id: 'porte', label: 'Porte de pierre', hint: 'Quand on ouvre un film', calm: false },
+    { id: 'page', label: 'Page tournée', hint: 'Entre les pages', calm: false },
+    { id: 'filet', label: 'Reliures et anneau', hint: "Prêtés, les films s'effacent", calm: true },
+    { id: 'conte', label: 'Le Conte', hint: 'Un bouton sur la fiche', calm: true },
+    { id: 'feux', label: "Feux d'alarme", hint: 'Braises et feux sur les cimes', calm: true },
+    { id: 'or', label: "Anneau d'or", hint: 'À chaque appui', calm: true },
+  ],
 } as const;
 export type LivelyTheme = keyof typeof EFFECTS;
+export const isLively = (theme: string): theme is LivelyTheme => theme in EFFECTS;
 export type Effect = (typeof EFFECTS)[LivelyTheme][number]['id'];
 
 export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,7 +40,7 @@ const root = document.documentElement;
 
 /** Effets coupés, tous thèmes confondus, séparés par des espaces ; `data-sans` les donne aussi aux styles. */
 let off = '';
-const cut: Record<LivelyTheme, string> = { galaxie: '', dune: '' };
+const cut: Record<LivelyTheme, string> = { galaxie: '', dune: '', terre: '' };
 function apply(theme: LivelyTheme, ids: string[]) {
   cut[theme] = EFFECTS[theme].filter((e) => ids.includes(e.id)).map((e) => e.id).join(' ');
   off = LIVELY.map((t) => cut[t]).filter(Boolean).join(' ');

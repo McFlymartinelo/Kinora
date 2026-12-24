@@ -3,8 +3,7 @@ import { Link } from 'react-router';
 import { FORMAT_LABELS } from '../labels';
 import { useTheme } from '../theme';
 import { useEffects } from '../effects';
-import { emerge } from './Dune';
-import { Hologram, ignite } from './Galaxy';
+import { Dressing, REVEAL } from './Cover';
 import { Poster } from './Poster';
 
 export const FORMAT_COLORS = {
@@ -24,7 +23,10 @@ export const Sticker = ({ format, className }: { format: Copy['format']; classNa
 
 export function CopyTile({ copy }: { copy: Copy }) {
   const theme = useTheme();
-  const sinking = useEffects()('sable') && theme === 'dune';
+  const isOn = useEffects();
+  const sinking = theme === 'dune' && isOn('sable');
+  // Ces thèmes ont leur propre façon de montrer un film prêté.
+  const staged = theme === 'galaxie' || sinking || (theme === 'terre' && isOn('filet'));
   const film = copy.films[0];
   // Le titre vient de l'affiche ; ceci complète le nom lu par les lecteurs d'écran.
   const details = [
@@ -40,11 +42,11 @@ export function CopyTile({ copy }: { copy: Copy }) {
   return (
     <li className="min-w-0">
       <Link to={`/films/${film?.id}`} className="group block rounded-lg">
-        <span ref={theme === 'galaxie' ? ignite : theme === 'dune' ? emerge : undefined} data-format={copy.format} data-loan={copy.loan ? '' : undefined}
+        <span ref={REVEAL[theme]} data-format={copy.format} data-loan={copy.loan ? '' : undefined}
           className="cover relative block transition-transform duration-150 group-hover:-translate-y-1 motion-reduce:transition-none">
           <Poster title={copy.displayTitle} path={film?.posterPath ?? null} size="w342"
-            className={`w-full galerie:shadow-md bibliotheque:shadow-lg bibliotheque:shadow-black/50 ${copy.loan && theme !== 'galaxie' && !sinking ? 'grayscale' : ''}`} />
-          {theme === 'galaxie' && copy.loan && <Hologram />}
+            className={`w-full galerie:shadow-md bibliotheque:shadow-lg bibliotheque:shadow-black/50 ${copy.loan && !staged ? 'grayscale' : ''}`} />
+          <Dressing theme={theme} loaned={!!copy.loan} />
           {theme === 'videoclub' && <Sticker format={copy.format} className="-right-1.5 -bottom-2 size-9 text-xs sm:size-11 sm:text-sm" />}
           {!plain && theme !== 'videoclub' && (
             <span aria-hidden="true" className={`tag absolute ${corner} z-1 rounded-sm px-1.5 text-[11px] leading-5 font-semibold ${FORMAT_COLORS[copy.format]}`}>
