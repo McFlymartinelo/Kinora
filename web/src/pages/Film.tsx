@@ -11,6 +11,7 @@ import { LoanPanel } from '../components/LoanPanel';
 import { Poster } from '../components/Poster';
 import { BackLink, ErrorMessage, Loading, PageTitle, secondaryButton, textButton } from '../components/ui';
 import { WishForm } from '../components/WishForm';
+import { useEffects } from '../effects';
 import { useTheme } from '../theme';
 import { forgetCollection } from '../shelves';
 import { ageLabel, CONDITION_LABELS, duration, FORMAT_LABELS, languageName, PRIORITY_LABELS, REGIONS } from '../labels';
@@ -108,6 +109,7 @@ const tool = 'grid size-11 place-items-center rounded-full';
 /** Haut de la fiche, propre à chaque thème : l'image en grand, ou le boîtier mis en scène. */
 function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
   const theme = useTheme();
+  const isOn = useEffects();
   const image = theme === 'salle' ? film.backdropPath ?? film.posterPath : null;
   const skin = image ? 'bg-black/60 text-white' : theme === 'videoclub' ? 'hover:bg-white/40' : 'bg-surface hover:bg-raised';
   const tools = (
@@ -161,7 +163,7 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
           <PageTitle size="text-3xl sm:text-4xl">{film.title}</PageTitle>
           <Facts film={film} />
         </div>
-        {theme === 'galaxie' && film.overview && <Crawl film={film} />}
+        {theme === 'galaxie' && isOn('generique') && film.overview && <Crawl film={film} />}
       </div>
     </header>
   );

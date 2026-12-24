@@ -98,3 +98,81 @@ test('Galaxie : tout reste fixe et lisible quand les animations sont réduites',
   expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity).length)).toBe(0);
   expect(await passages(page)).toEqual([]);
 });
+
+test('Galaxie : le cockpit mène à un autre thème', async ({ page }) => {
+  await page.goto('/reglages');
+  await expect(page.getByRole('radio', { name: 'Galaxie lointaine' })).toBeChecked();
+  await expect(page.getByText('Tu es ici')).toBeVisible();
+  await page.getByRole('button', { name: 'Thème suivant' }).click();
+  await expect(page.getByRole('radio', { name: 'Noël' })).toBeChecked();
+  // Au clavier, comme tout groupe de choix.
+  await page.getByRole('radio', { name: 'Noël' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Dune' })).toBeChecked();
+  // Au doigt : la planète arrêtée au centre est choisie.
+  await page.waitForTimeout(700);
+  await page.getByRole('radiogroup', { name: 'Thème' }).evaluate((el) => {
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    el.scrollLeft = el.scrollWidth;
+  });
+  await expect(page.getByRole('radio', { name: 'Terre du Milieu' })).toBeChecked();
+  await page.getByRole('button', { name: 'Mettre le cap sur Terre du Milieu' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'terre');
+  await expect(page.getByRole('heading', { level: 1, name: 'Réglages' })).toBeFocused();
+  await expect(page.getByRole('radio', { name: 'Terre du Milieu' })).toBeChecked();
+  await expect(page.getByRole('heading', { name: 'Effets' })).toHaveCount(0);
+});
+
+test('Galaxie : chaque effet se coupe, et le choix reste', async ({ page }) => {
+  await page.goto('/reglages');
+  const effect = (name: string) => page.getByRole('switch', { name });
+  await page.getByRole('button', { name: 'Croisière' }).click();
+  await expect(effect('Saut en hyperespace')).not.toBeChecked();
+  await expect(effect('Hologrammes')).toBeChecked();
+  await effect('Hologrammes').uncheck();
+  await effect('Générique').uncheck();
+  await effect('Sabres animés').uncheck();
+  await expect(page.getByRole('button', { name: 'Croisière' })).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await expect(effect('Hologrammes')).not.toBeChecked();
+  await expect(effect('Ciel vivant')).toBeChecked();
+
+  await watchPassages(page);
+  await page.getByRole('link', { name: 'Collection', exact: true }).click();
+  const loaned = page.getByRole('main').getByRole('link', { name: /^Mer de Cendres/ });
+  await expect(loaned).toBeVisible();
+  await expect(page.locator('.hologram')).toHaveCount(0);
+  await expect(page.locator('[data-sabre]')).toHaveCount(0);
+  await loaned.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mer de Cendres' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lancer le générique' })).toHaveCount(0);
+  expect(await passages(page)).toEqual([]);
+});
+
+test('Galaxie : la carte des genres mène aux films', async ({ page }) => {
+  const genres = ['Drame', 'Action', 'Science-Fiction', 'Documentaire', 'Aventure', 'Fantastique', 'Animation', 'Western'];
+  let first = 0;
+  await page.route('**/api/stats', async (route) => {
+    const response = await route.fetch();
+    const stats = await response.json();
+    first = stats.genres[0].id;
+    // Le cas le plus serré : huit planètes de la plus grande taille.
+    await route.fulfill({ response, json: { ...stats, genres: genres.map((label, i) => ({ id: i ? 900 + i : first, label, count: 12 })) } });
+  });
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/statistiques');
+    await expect(page.locator('.world')).toHaveCount(8);
+    await audit(page);
+    const overlaps = await page.locator('.world-ball, .world-name').evaluateAll((els) => {
+      const boxes = els.map((el) => el.getBoundingClientRect());
+      return boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)).length;
+    });
+    expect(overlaps).toBe(0);
+  }
+  await page.getByRole('button', { name: 'Action, 12 films' }).click();
+  await expect(page.getByRole('status')).toContainText('Action');
+  await page.getByRole('button', { name: 'Drame, 12 films' }).click();
+  await page.getByRole('link', { name: 'Voir les films' }).click();
+  await expect(page).toHaveURL(new RegExp(`genre=${first}`));
+});

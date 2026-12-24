@@ -186,6 +186,9 @@
     }
     /* Prêté : le boîtier est ailleurs, il en reste une projection. */
     .cover[data-loan] > :first-child {
+      filter: grayscale(1);
+    }
+    .cover[data-loan]:has(> .hologram) > :first-child {
       filter: grayscale(1) contrast(0.8) brightness(0.9) sepia(1) hue-rotate(160deg) saturate(4.2);
     }
     .cover[data-loan]:has(> .hologram)::before {
@@ -254,7 +257,7 @@
       .hologram::before {
         animation: balayage 4.2s steps(1) infinite;
       }
-      .fleet {
+      :root:not([data-sans~='ciel']) .fleet {
         animation: vaisseaux 24s linear 4s infinite;
       }
     }

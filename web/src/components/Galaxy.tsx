@@ -1,11 +1,25 @@
 import { Component, type ReactNode, type RefObject, useEffect, useRef } from 'react';
+import { isOn, useEffects } from '../effects';
 
 /* Le mouvement du thème Galaxie : ciel, saut en hyperespace, volet et allumage des sabres. */
 
-const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Vitesse visée par les étoiles : 0 au repos, 1 pendant le saut, négative au retour. */
 let throttle = 0;
+
+/** Un saut sans changement de page ; rend de quoi l'interrompre. */
+export function warp(arrive: () => void) {
+  throttle = 1;
+  const timer = setTimeout(() => {
+    throttle = 0;
+    arrive();
+  }, 800);
+  return () => {
+    clearTimeout(timer);
+    throttle = 0;
+  };
+}
 
 const STARS = 170;
 /** Au repos, une image sur deux suffit et ménage la batterie. */
@@ -26,10 +40,11 @@ export function GalaxySky() {
     let speed = 0;
     let last = 0;
     let frame = 0;
+    let still = false;
 
     const draw = (time: number) => {
       const warping = Math.abs(speed) > 0.02;
-      const scroll = motion.matches ? 0 : window.scrollY;
+      const scroll = motion.matches || !isOn('ciel') ? 0 : window.scrollY;
       planet.current!.style.transform = `translateY(${-scroll * 0.35}px)`;
       planet.current!.style.opacity = warping ? '0' : '';
       pen.clearRect(0, 0, width, height);
@@ -61,7 +76,16 @@ export function GalaxySky() {
     };
     const tick = (time: number) => {
       frame = requestAnimationFrame(tick);
-      if (!throttle && Math.abs(speed) < 0.02 && time - last < REST) return;
+      const resting = !throttle && Math.abs(speed) < 0.02;
+      if (resting && time - last < REST) return;
+      if (resting && !isOn('ciel')) {
+        // Ciel coupé : une seule image, jusqu'au prochain saut.
+        if (!still) draw(0);
+        still = true;
+        last = time;
+        return;
+      }
+      still = false;
       const seconds = Math.min(50, time - last) / 1000;
       last = time;
       speed += (throttle - speed) * Math.min(1, seconds * 9);
@@ -149,7 +173,8 @@ export class Passage extends Component<PassageProps> {
     const { active, path, type, page } = this.props;
     if (!active || !prev.active || !page.current || calm()) return null;
     const move = moveBetween(prev.path, path, type);
-    return move && { move, box: page.current.getBoundingClientRect(), copy: page.current.cloneNode(true) as HTMLElement };
+    if (!move || !isOn(move === 'volet' ? 'volet' : 'saut')) return null;
+    return { move, box: page.current.getBoundingClientRect(), copy: page.current.cloneNode(true) as HTMLElement };
   }
 
   override componentDidUpdate(prev: PassageProps, _state: unknown, leaving: Leaving | null) {
@@ -235,7 +260,7 @@ export class Passage extends Component<PassageProps> {
 let watcher: IntersectionObserver | undefined;
 /** Allume le sabre d'un boîtier quand il arrive à l'écran ; à poser en `ref`. Les styles sont dans univers.css. */
 export function ignite(cover: HTMLElement | null) {
-  if (!cover || !window.IntersectionObserver) return;
+  if (!cover || !window.IntersectionObserver || !isOn('sabres')) return;
   watcher ??= new IntersectionObserver((entries) => {
     let rank = 0;
     for (const { target, isIntersecting } of entries) {
@@ -252,4 +277,6 @@ export function ignite(cover: HTMLElement | null) {
 }
 
 /** Projection d'un boîtier prêté : cône de lumière et lignes de balayage. */
-export const Hologram = () => <span aria-hidden="true" className="hologram pointer-events-none absolute inset-0" />;
+export function Hologram() {
+  return useEffects()('holo') && <span aria-hidden="true" className="hologram pointer-events-none absolute inset-0" />;
+}
