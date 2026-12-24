@@ -1,9 +1,8 @@
-import { Component, type ReactNode, type RefObject, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { isOn, useEffects } from '../effects';
+import { type Scene, wipe } from './Passage';
 
 /* Le mouvement du thème Galaxie : ciel, saut en hyperespace, volet et allumage des sabres. */
-
-export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Vitesse visée par les étoiles : 0 au repos, 1 pendant le saut, négative au retour. */
 let throttle = 0;
@@ -137,125 +136,39 @@ export function GalaxySky() {
   );
 }
 
-/** Les pages reliées par la navigation principale : on passe de l'une à l'autre par un volet. */
-const TABS = ['/', '/etageres', '/envies', '/prets', '/statistiques', '/reglages'];
-const isFilm = (path: string) => /^\/films\/\d+$/.test(path);
-
-type Move = 'saut' | 'retour' | 'volet';
-export function moveBetween(from: string, to: string, type: string): Move | null {
-  if (from === to) return null;
-  if (type === 'PUSH' && isFilm(to) && (TABS.includes(from) || isFilm(from))) return 'saut';
-  if (type === 'POP' && isFilm(from) && TABS.includes(to)) return 'retour';
-  return TABS.includes(to) && (TABS.includes(from) || isFilm(from)) ? 'volet' : null;
-}
-
-interface PassageProps {
-  active: boolean;
-  path: string;
-  type: string;
-  page: RefObject<HTMLElement | null>;
-  children: ReactNode;
-}
-interface Leaving {
-  move: Move;
-  copy: HTMLElement;
-  box: DOMRect;
-}
-
-/**
- * Anime le passage d'une page à l'autre sans retarder la navigation : la nouvelle page est déjà là,
- * une copie inerte de l'ancienne s'efface par-dessus. Seule une classe peut lire la page juste avant son remplacement.
- */
-export class Passage extends Component<PassageProps> {
-  private stop?: () => void;
-
-  override getSnapshotBeforeUpdate(prev: PassageProps): Leaving | null {
-    const { active, path, type, page } = this.props;
-    if (!active || !prev.active || !page.current || calm()) return null;
-    const move = moveBetween(prev.path, path, type);
-    if (!move || !isOn(move === 'volet' ? 'volet' : 'saut')) return null;
-    return { move, box: page.current.getBoundingClientRect(), copy: page.current.cloneNode(true) as HTMLElement };
-  }
-
-  override componentDidUpdate(prev: PassageProps, _state: unknown, leaving: Leaving | null) {
-    if (prev.path !== this.props.path) this.stop?.();
-    // Juste après ce rendu : la position de défilement de la nouvelle page est alors fixée.
-    if (leaving) queueMicrotask(() => this.start(leaving));
-  }
-
-  override componentWillUnmount() {
-    this.stop?.();
-  }
-
-  private start({ move, copy, box }: Leaving) {
-    const page = this.props.page.current;
-    if (!page) return;
-    const veil = document.createElement('div');
-    veil.className = 'passage';
-    veil.ariaHidden = 'true';
-    copy.inert = true;
-    Object.assign(copy.style, { position: 'absolute', margin: '0', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px` });
-    veil.append(copy);
-    document.body.append(veil);
-
-    const now = page.getBoundingClientRect();
-    const running: Animation[] = [];
-    const play = (el: Element, frames: Keyframe[], options: KeyframeAnimationOptions) => {
-      const animation = el.animate(frames, { fill: 'both', ...options });
-      running.push(animation);
-      return animation;
-    };
-    const stop = () => {
-      throttle = 0;
-      for (const animation of running) animation.cancel();
-      veil.remove();
-      if (this.stop === stop) this.stop = undefined;
-    };
-    this.stop = stop;
-
-    let end: Animation;
-    if (move === 'volet') {
-      // Une diagonale traverse l'écran ; `edge` va de 0 (à gauche) à 1 (à droite).
-      const clip = (rect: DOMRect, edge: number, side: 'left' | 'right') => {
-        const slant = window.innerWidth * 0.25;
-        const top = -rect.top;
-        const bottom = top + window.innerHeight;
-        const x = edge * (window.innerWidth + slant) - slant - rect.left;
-        const out = side === 'left' ? -2 * window.innerWidth : 3 * window.innerWidth;
-        return { clipPath: `polygon(${out}px ${top}px, ${x}px ${top}px, ${x + slant}px ${bottom}px, ${out}px ${bottom}px)` };
-      };
-      const options = { duration: 480, easing: 'cubic-bezier(.5,0,.3,1)' };
-      play(copy, [clip(box, 0, 'right'), clip(box, 1, 'right')], options);
-      end = play(page, [clip(now, 0, 'left'), clip(now, 1, 'left')], options);
-    } else {
-      const jump = move === 'saut';
-      const hidden = jump ? 540 : 200;
-      const centre = (rect: DOMRect) => `50% ${window.innerHeight / 2 - rect.top}px`;
-      throttle = jump ? 1 : -0.5;
-      play(copy, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: jump ? 'scale(1.25)' : 'scale(.85)' }]
-        .map((f) => ({ ...f, transformOrigin: centre(box) })), { duration: jump ? 260 : 180, easing: 'ease-in' });
-      if (jump) {
-        const flash = document.createElement('div');
-        flash.className = 'flash';
-        veil.append(flash);
-        play(flash, [{ opacity: 0 }, { opacity: 0.5, offset: 0.3 }, { opacity: 0 }], { duration: 380, delay: 420 });
-      }
-      end = play(page, [{ opacity: 0, transform: jump ? 'scale(.85)' : 'scale(1.1)' }, { opacity: 1, transform: 'none' }]
-        .map((f) => ({ ...f, transformOrigin: centre(now) })), { duration: 300, delay: hidden, easing: 'cubic-bezier(.1,.8,.2,1)' });
-      setTimeout(() => {
-        if (this.stop !== stop) return;
-        throttle = 0;
-        // Jusqu'ici, le voile évite un appui sur une page encore invisible.
-        veil.style.pointerEvents = 'none';
-      }, hidden);
+/** Films ouverts d'un saut en hyperespace, onglets séparés par un volet. */
+export const galaxyPassage: Scene = {
+  allows: (move) => isOn(move === 'onglet' ? 'volet' : 'saut'),
+  run(stage) {
+    const { move, veil, copy, page, box, now, play, free } = stage;
+    if (move === 'onglet') return { end: wipe(stage, { duration: 480, easing: 'cubic-bezier(.5,0,.3,1)' }) };
+    const jump = move === 'fiche';
+    const hidden = jump ? 540 : 200;
+    const centre = (rect: DOMRect) => `50% ${window.innerHeight / 2 - rect.top}px`;
+    throttle = jump ? 1 : -0.5;
+    play(copy, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: jump ? 'scale(1.25)' : 'scale(.85)' }]
+      .map((f) => ({ ...f, transformOrigin: centre(box) })), { duration: jump ? 260 : 180, easing: 'ease-in' });
+    if (jump) {
+      const flash = document.createElement('div');
+      flash.className = 'flash';
+      veil.append(flash);
+      play(flash, [{ opacity: 0 }, { opacity: 0.5, offset: 0.3 }, { opacity: 0 }], { duration: 380, delay: 420 });
     }
-    end.finished.then(stop, () => {});
-  }
-
-  override render() {
-    return this.props.children;
-  }
-}
+    const timer = setTimeout(() => {
+      throttle = 0;
+      // Jusqu'ici, le voile évite un appui sur une page encore invisible.
+      free();
+    }, hidden);
+    return {
+      end: play(page, [{ opacity: 0, transform: jump ? 'scale(.85)' : 'scale(1.1)' }, { opacity: 1, transform: 'none' }]
+        .map((f) => ({ ...f, transformOrigin: centre(now) })), { duration: 300, delay: hidden, easing: 'cubic-bezier(.1,.8,.2,1)' }),
+      tidy: () => {
+        clearTimeout(timer);
+        throttle = 0;
+      },
+    };
+  },
+};
 
 let watcher: IntersectionObserver | undefined;
 /** Allume le sabre d'un boîtier quand il arrive à l'écran ; à poser en `ref`. Les styles sont dans univers.css. */

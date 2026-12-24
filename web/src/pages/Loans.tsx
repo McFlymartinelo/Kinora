@@ -1,6 +1,7 @@
 import type { Loan } from '@kinora/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { emerge } from '../components/Dune';
 import { Hologram } from '../components/Galaxy';
 import { useLoans, useReturn } from '../components/LoanPanel';
 import { Poster } from '../components/Poster';
@@ -60,14 +61,16 @@ export function Loans() {
 }
 
 function LoanSummary({ loan, children }: { loan: Loan; children: React.ReactNode }) {
-  const projected = useTheme() === 'galaxie' && !loan.returnedOn;
+  const theme = useTheme();
+  // Un film sorti est mis en scène : une projection, ou un boîtier enseveli.
+  const staged = (theme === 'galaxie' || theme === 'dune') && !loan.returnedOn;
   const poster = (size: string) => <Poster title={loan.title} path={loan.posterPath} size="w185" decorative className={size} />;
   return (
     <div className="flex gap-3.5">
-      {projected ? (
-        <span data-format={loan.format} data-loan="" className="cover relative block w-20 shrink-0 self-start">
+      {staged ? (
+        <span ref={theme === 'dune' ? emerge : undefined} data-format={loan.format} data-loan="" className="cover relative block w-20 shrink-0 self-start">
           {poster('w-full')}
-          <Hologram />
+          {theme === 'galaxie' && <Hologram />}
         </span>
       ) : poster('w-20 shrink-0 self-start')}
       <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">

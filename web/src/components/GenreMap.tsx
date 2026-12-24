@@ -1,5 +1,6 @@
 import { type CSSProperties, useState } from 'react';
 import { Link } from 'react-router';
+import type { LivelyTheme } from '../effects';
 import { plural } from '../labels';
 
 interface Genre {
@@ -7,42 +8,30 @@ interface Genre {
   label: string;
   count: number;
 }
+interface MapProps {
+  /** Du plus fourni au moins fourni ; le serveur en donne au plus huit. */
+  genres: Genre[];
+  at: number;
+  pick: (id: number) => void;
+}
 
-/** Le serveur donne au plus huit genres. Places sur les orbites, du genre le plus fourni au moins fourni, dans un cadre de 332 × 340 : ni planètes ni noms ne se touchent. */
-const PLACES = [[78, 216], [232, 87], [282, 212], [97, 45], [182, 226], [142, 298], [112, 122], [32, 141]] as const;
-const COLORS = ['#3f6fd0', '#d9532f', '#7d5bd6', '#2f8f83', '#d9a13a', '#e58bb0', '#6fc0e8', '#8a8f73'];
+const MAPS = {
+  galaxie: { Map: Worlds, note: 'Plus la planète est grosse, plus tu as de films.' },
+  dune: { Map: Dunes, note: 'Plus la dune est haute, plus tu as de films.' },
+};
 
-/** Les genres en planètes, d'autant plus grosses qu'ils comptent de films. */
-export function GenreMap({ genres, films }: { genres: Genre[]; films: number }) {
-  const worlds = genres.slice(0, PLACES.length);
-  const [picked, setPicked] = useState(worlds[0]!.id);
-  const at = Math.max(0, worlds.findIndex((g) => g.id === picked));
-  const genre = worlds[at]!;
-  const largest = Math.max(...worlds.map((g) => g.count));
-  const size = (g: Genre) => 13 + 35 * Math.sqrt(g.count / largest);
-  const spot = (i: number, g: Genre) =>
-    ({ left: `${PLACES[i]![0] / 3.32}%`, top: `${PLACES[i]![1] / 3.4}%`, '--taille': `${size(g) / 3.32}cqw`, '--sol': COLORS[i] }) as CSSProperties;
+/** Les genres en paysage : planètes ou dunes, selon le thème. */
+export function GenreMap({ theme, genres, films }: { theme: LivelyTheme; genres: Genre[]; films: number }) {
+  const shown = genres.slice(0, 8);
+  const [picked, setPicked] = useState(shown[0]!.id);
+  const at = Math.max(0, shown.findIndex((g) => g.id === picked));
+  const genre = shown[at]!;
+  const { Map, note } = MAPS[theme];
   return (
     <section className="mb-9 max-w-md break-inside-avoid">
       <h2 className="font-display text-lg font-bold">Genres</h2>
-      <p className="text-sm text-muted">Plus la planète est grosse, plus tu as de films. Un film peut avoir plusieurs genres.</p>
-      <div className="genre-map @container relative mx-auto mt-3 aspect-332/340 max-w-96">
-        <svg viewBox="0 0 332 340" aria-hidden="true" className="absolute inset-0">
-          {[62, 102, 138].map((r) => <circle key={r} cx="166" cy="165" r={r} fill="none" stroke="#3a445e" strokeDasharray="3 5" />)}
-          <circle cx="166" cy="165" r="30" fill="#ffe81f22" />
-          <circle cx="166" cy="165" r="19" fill="#ffe81f" />
-        </svg>
-        <svg viewBox="0 0 66 66" aria-hidden="true" className="sight" style={spot(at, genre)}>
-          <path d="M2 16V2h14M50 2h14v14M64 50v14H50M16 64H2V50" vectorEffect="non-scaling-stroke" />
-        </svg>
-        {worlds.map((g, i) => (
-          <button key={g.id} type="button" aria-label={`${g.label}, ${plural(g.count, 'film')}`} aria-pressed={i === at} onClick={() => setPicked(g.id)}
-            className="world" style={spot(i, g)}>
-            <span className="world-ball" />
-            <span className="world-name">{g.label}</span>
-          </button>
-        ))}
-      </div>
+      <p className="text-sm text-muted">{note} Un film peut avoir plusieurs genres.</p>
+      <Map genres={shown} at={at} pick={setPicked} />
       <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3">
         <p role="status" className="min-w-0 wrap-anywhere">
           <span className="block font-display text-lg leading-tight font-bold">{genre.label}</span>
@@ -51,5 +40,80 @@ export function GenreMap({ genres, films }: { genres: Genre[]; films: number }) 
         <Link to={`/?genre=${genre.id}`} className="flex min-h-11 shrink-0 items-center rounded-xl bg-raised px-4 text-sm font-semibold">Voir les films</Link>
       </div>
     </section>
+  );
+}
+
+const button = (g: Genre, pressed: boolean, pick: MapProps['pick']) => ({
+  type: 'button' as const, 'aria-label': `${g.label}, ${plural(g.count, 'film')}`, 'aria-pressed': pressed, onClick: () => pick(g.id),
+});
+
+/** Places sur les orbites, dans un cadre de 332 × 340 : ni planètes ni noms ne se touchent. */
+const PLACES = [[78, 216], [232, 87], [282, 212], [97, 45], [182, 226], [142, 298], [112, 122], [32, 141]] as const;
+const COLORS = ['#3f6fd0', '#d9532f', '#7d5bd6', '#2f8f83', '#d9a13a', '#e58bb0', '#6fc0e8', '#8a8f73'];
+
+function Worlds({ genres, at, pick }: MapProps) {
+  const largest = Math.max(...genres.map((g) => g.count));
+  const size = (g: Genre) => 13 + 35 * Math.sqrt(g.count / largest);
+  const spot = (i: number, g: Genre) =>
+    ({ left: `${PLACES[i]![0] / 3.32}%`, top: `${PLACES[i]![1] / 3.4}%`, '--taille': `${size(g) / 3.32}cqw`, '--sol': COLORS[i] }) as CSSProperties;
+  return (
+    <div className="genre-map @container relative mx-auto mt-3 aspect-332/340 max-w-96">
+      <svg viewBox="0 0 332 340" aria-hidden="true" className="absolute inset-0">
+        {[62, 102, 138].map((r) => <circle key={r} cx="166" cy="165" r={r} fill="none" stroke="#3a445e" strokeDasharray="3 5" />)}
+        <circle cx="166" cy="165" r="30" fill="#ffe81f22" />
+        <circle cx="166" cy="165" r="19" fill="#ffe81f" />
+      </svg>
+      <svg viewBox="0 0 66 66" aria-hidden="true" className="sight" style={spot(at, genres[at]!)}>
+        <path d="M2 16V2h14M50 2h14v14M64 50v14H50M16 64H2V50" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {genres.map((g, i) => (
+        <button key={g.id} {...button(g, i === at, pick)} className="world" style={spot(i, g)}>
+          <span className="world-ball" />
+          <span className="world-name">{g.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Colonnes d'une rangée de dunes, du genre le plus fourni au moins fourni : les plus hautes au milieu. */
+const COLUMNS = [[0], [0, 1], [1, 0, 2], [1, 2, 0, 3]];
+const SUNNY = ['#d58445', '#dc9150', '#cf7b3c', '#e09a59'];
+const SHADY = ['#b9602a', '#c06a30', '#b45c28', '#c67637'];
+
+function Dunes({ genres, at, pick }: MapProps) {
+  const largest = Math.max(...genres.map((g) => g.count));
+  const rows = [genres.slice(0, 4), genres.slice(4)].filter((r) => r.length > 0);
+  const frame = rows.length > 1 ? 348 : 186;
+  // Un cadre large de 352 ; le nom et le drapeau tiennent au-dessus de chaque crête.
+  const dunes = rows.map((row, r) =>
+    row.map((g, i) => {
+      const height = 12 + (92 * g.count) / largest;
+      return { g, rank: r * 4 + i, x: ((COLUMNS[row.length - 1]![i]! + 0.5) * 352) / row.length, foot: 160 + r * 170 + 22, top: 160 + r * 170 - height, height };
+    }));
+  return (
+    <div className="erg relative mt-3 overflow-hidden max-lg:-mx-5" style={{ aspectRatio: `352 / ${frame}` }}>
+      <svg viewBox={`0 0 352 ${frame}`} aria-hidden="true" className="absolute inset-0 size-full">
+        {dunes.map((row, r) => (
+          <g key={r}>
+            {row.map(({ g, rank, x, foot, top, height }) => {
+              const slope = `M${x} ${top}C${x + 20} ${top + height * 0.4} ${x + 48} ${foot - 16} ${x + 90} ${foot}`;
+              return (
+                <g key={g.id}>
+                  <path fill={SUNNY[rank % 4]} d={`${slope}V${frame}H${x - 86}V${foot}C${x - 50} ${foot - 22} ${x - 24} ${top} ${x} ${top}z`} />
+                  <path fill={SHADY[rank % 4]} d={`${slope}H${x - 8}C${x + 14} ${foot - 22 - height * 0.3} ${x + 4} ${top + height * 0.3} ${x} ${top}z`} />
+                </g>
+              );
+            })}
+            <path fill="#e3a868" d={`M0 ${172 + r * 170}q90 -10 180 0t172 -3v180H0z`} />
+          </g>
+        ))}
+      </svg>
+      {dunes.flat().map(({ g, rank, x, top }) => (
+        <button key={g.id} {...button(g, rank === at, pick)} className="dune" style={{ left: `${x / 3.52}%`, top: `${(top / frame) * 100}%` }}>
+          <span className="dune-name">{g.label}</span>
+        </button>
+      ))}
+    </div>
   );
 }

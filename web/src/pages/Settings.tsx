@@ -1,19 +1,22 @@
 import type { CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
-import { Cockpit, EffectsPanel, Plans } from '../components/Cockpit';
+import { Cockpit, Plans } from '../components/Cockpit';
+import { EffectsPanel } from '../components/EffectsPanel';
 import { TmdbLogo } from '../components/icons';
+import { Sietch } from '../components/Sietch';
 import { Transfer } from '../components/Transfer';
 import { PageTitle } from '../components/ui';
 import { setTheme, type Theme, THEMES, useTheme } from '../theme';
 
 export function Settings() {
   const me = useQuery({ queryKey: ['me'], queryFn: api.me });
-  const galaxy = useTheme() === 'galaxie';
+  const theme = useTheme();
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-5">
       <PageTitle>Réglages</PageTitle>
-      {galaxy && <><Cockpit /><EffectsPanel /></>}
+      {theme === 'galaxie' && <><Cockpit /><EffectsPanel theme="galaxie" /></>}
+      {theme === 'dune' && <><Sietch /><EffectsPanel theme="dune" /></>}
       {me.data?.email && (
         <p className="flex flex-wrap items-center justify-between gap-x-4 rounded-2xl bg-surface px-5 py-3 text-muted">
           Connecté avec {me.data.email}
@@ -27,8 +30,8 @@ export function Settings() {
           )}
         </p>
       )}
-      {!galaxy && <ThemePicker />}
-      <Transfer picture={galaxy && <Plans />} />
+      {theme !== 'galaxie' && theme !== 'dune' && <ThemePicker />}
+      <Transfer picture={theme === 'galaxie' && <Plans />} />
       <section className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
         <h2 className="font-display text-lg font-bold">À propos</h2>
         <p>Kinora, catalogue personnel de films physiques.</p>

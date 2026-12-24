@@ -1,0 +1,267 @@
+/* Mouvement, réglages et statistiques du thème Dune ; ses couleurs et son décor sont dans univers.css. */
+@keyframes parole {
+  from { opacity: 0; transform: scale(1.5); }
+  60% { opacity: 1; transform: scale(0.98); }
+}
+@keyframes echo {
+  0% { opacity: 0; transform: scale(0.3); }
+  15% { opacity: 0.6; }
+  100% { opacity: 0; transform: scale(8); }
+}
+@keyframes eau {
+  to { background-position-x: 40px; }
+}
+@keyframes canal {
+  from { transform: scaleX(0); }
+}
+
+@layer components {
+  @scope ([data-theme='dune']) to ([data-theme]) {
+    /* `--soir` va de 0 (plein jour) à 1 ; Dune.tsx le règle selon le défilement. */
+    .page-head,
+    .film-scene {
+      background: url('./decors/dunes.svg') center bottom / max(100%, 44rem) 4.5rem no-repeat,
+        radial-gradient(circle at 84% calc(34% + var(--soir, 0) * 6rem), #fdebc8 0 4.75rem, #fdebc800 calc(4.75rem + 1px)),
+        radial-gradient(circle at 14% calc(100% - 2.5rem - var(--soir, 0) * 2.9rem), rgb(255 243 221 / calc(var(--soir, 0) * 0.85)) 0 0.8125rem, #fff3dd00 calc(0.8125rem + 1px)),
+        radial-gradient(circle at 22% calc(100% - 2.5rem - var(--soir, 0) * 3.6rem), rgb(255 243 221 / calc(var(--soir, 0) * 0.85)) 0 0.5rem, #fff3dd00 calc(0.5rem + 1px)),
+        linear-gradient(color-mix(in srgb, #e7a06a calc(var(--soir, 0) * 100%), #f4c07a), color-mix(in srgb, #d97c46 calc(var(--soir, 0) * 100%), #e58f4b));
+    }
+    .page-head {
+      padding-bottom: 7rem;
+    }
+    .ripple {
+      position: absolute;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin: -0.625rem;
+      border: 2px solid var(--color-control);
+      border-radius: 50%;
+    }
+
+    /* La Voix. */
+    .voice {
+      --color-raised: #5a2c12;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      overflow: hidden auto;
+      background: #2c1206;
+      color: #ffe6bd;
+    }
+    .voice-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.75rem;
+      max-width: 44rem;
+      min-height: 100%;
+      margin: auto;
+      padding: calc(5.5rem + env(safe-area-inset-top)) 1.875rem calc(4rem + env(safe-area-inset-bottom));
+      font-weight: 300;
+      font-size: clamp(1.375rem, 1rem + 2vw, 2rem);
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      h2 {
+        color: #7fb2ff;
+        font-weight: 400;
+      }
+    }
+    .word {
+      display: inline-block;
+      scroll-margin-block: 6rem;
+    }
+    .voice-rings i {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 7.5rem;
+      height: 7.5rem;
+      margin: -3.75rem;
+      border: 1px solid #d98a4a;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Réglages : une falaise et ses alcôves. */
+    .rock {
+      margin-top: -4.25rem;
+      background: linear-gradient(#96501f, #7d3d18);
+      color: #ffe9c9;
+      clip-path: polygon(0 14px, 14% 0, 31% 11px, 52% 2px, 70% 13px, 88% 3px, 100% 12px, 100% 100%, 0 100%);
+    }
+    .hollow {
+      position: relative;
+      display: block;
+      height: 6rem;
+      max-width: 6rem;
+      margin: 0 auto 0.5rem;
+      overflow: hidden;
+      border-radius: 3rem 3rem 4px 4px;
+      background: var(--fond);
+      box-shadow: inset 0 14px 22px #1a0802cc, inset 0 0 0 4px #5e2b10;
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0.8125rem;
+        left: calc(50% - 0.4375rem);
+        width: 0.875rem;
+        height: 0.875rem;
+        border-radius: 50%;
+        background: #fff6d8;
+        box-shadow: 0 0 18px 8px #ffe9b0;
+        opacity: 0;
+      }
+    }
+    .niche:has(:checked) {
+      font-weight: 600;
+      .hollow {
+        box-shadow: inset 0 8px 18px #1a080299, 0 0 0 3px #ffe9c9, 0 0 26px 4px #ffd89a;
+        &::after {
+          opacity: 1;
+        }
+      }
+    }
+    .niche:has(:focus-visible) .hollow {
+      outline: 3px solid var(--color-accent);
+      outline-offset: 3px;
+    }
+    /* Interrupteur : une fiole, pleine d'eau quand l'effet est allumé. */
+    .effect-switch {
+      appearance: none;
+      width: 4.625rem;
+      height: 2.125rem;
+      margin-block: 0.3125rem;
+      border: 2px solid var(--color-text);
+      border-radius: 2rem;
+      background: url('./decors/eau.svg') 0 30px / 40px 40px repeat-x #f7d6a8;
+      cursor: pointer;
+      &:checked {
+        background-position-y: 5px;
+      }
+    }
+
+    /* Statistiques : dunes et canaux. */
+    dd.font-display {
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .erg {
+      background: linear-gradient(#f4c07a, #eba45c);
+    }
+    .dune {
+      position: absolute;
+      width: 25%;
+      padding: 1.75rem 0.125rem 0.25rem;
+      translate: -50% -100%;
+      cursor: pointer;
+      &[aria-pressed='true'] {
+        color: var(--color-accent);
+        &::before,
+        &::after {
+          content: '';
+          position: absolute;
+          top: 0.25rem;
+          left: 50%;
+          width: 2px;
+          height: 1.375rem;
+          background: var(--color-accent);
+        }
+        &::after {
+          width: 0.9375rem;
+          height: 0.75rem;
+          clip-path: polygon(0 0, 100% 50%, 0 100%);
+        }
+      }
+    }
+    .dune-name {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .stat-canal {
+      height: 0.875rem;
+      overflow: hidden;
+      background: #b9713a;
+      box-shadow: inset 0 2px 3px #6b341088;
+      &::before {
+        content: '';
+        display: block;
+        width: calc(var(--part) * 100%);
+        height: 100%;
+        background: repeating-linear-gradient(100deg, #0a2f73 0 26px, #174796 26px 34px);
+        transform-origin: left;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .word {
+        animation: parole 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--rang) * 0.2s) backwards;
+      }
+      .voice-rings i {
+        display: block;
+        animation: echo 4.8s linear backwards infinite;
+        &:nth-child(2) { animation-delay: 1.6s; }
+        &:nth-child(3) { animation-delay: 3.2s; }
+      }
+      .hollow::after {
+        transition: opacity 0.3s;
+      }
+      .effect-switch {
+        transition: background-position-y 0.5s;
+        &:checked {
+          animation: eau 3s linear infinite;
+        }
+      }
+      .stat-canal::before {
+        animation: canal 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--rang) * 90ms) backwards;
+      }
+    }
+  }
+
+  /* Boîtiers plantés dans le sable ; prêtés, ils s'y enfoncent. Sans cet effet, le décor fixe d'univers.css suffit. */
+  :root[data-theme='dune']:not([data-sans~='sable']) .cover:not([data-theme] [data-theme] *) {
+    clip-path: inset(-2.5rem -3% 1px);
+    &::after {
+      bottom: -4px;
+      height: 17%;
+    }
+    &[data-loan]::after {
+      height: 27%;
+    }
+    > :first-child {
+      translate: 0 5%;
+    }
+    &[data-loan] > :first-child {
+      translate: 1% 46%;
+      rotate: 5deg;
+      scale: 0.9;
+    }
+    &[data-sable='enfoui'] > :first-child {
+      translate: 0 100%;
+    }
+    &[data-sable='enfoui'] > .tag {
+      translate: 0 12rem;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      > * {
+        transition: 0.8s cubic-bezier(0.2, 0.8, 0.25, 1);
+        transition-property: translate, rotate, scale;
+      }
+      &[data-sable='sort'] > * {
+        transition-delay: calc(var(--rang) * 70ms);
+      }
+      &.film-cover[data-sable='sort'] > * {
+        transition-delay: 0.45s;
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { type Effect, EFFECTS, turnOff, useEffects } from '../effects';
+import { calm, useEffects } from '../effects';
 import { setTheme, type Theme, THEMES } from '../theme';
-import { calm, warp } from './Galaxy';
+import { warp } from './Galaxy';
 import { BackIcon } from './icons';
 import { primaryButton } from './ui';
 
@@ -112,52 +112,6 @@ export function Cockpit() {
           Mettre le cap<span className="sr-only"> sur {label}</span>
         </button>
       )}
-    </section>
-  );
-}
-
-const PRESETS: { label: string; off: Effect[] }[] = [
-  { label: 'Plein régime', off: [] },
-  { label: 'Croisière', off: EFFECTS.filter((e) => !e.calm).map((e) => e.id) },
-  { label: 'Tout couper', off: EFFECTS.map((e) => e.id) },
-];
-/** Nombre d'éléments de chaque aperçu, dessinés dans cockpit.css. */
-const PIECES: Record<Effect, number> = { saut: 8, volet: 2, sabres: 3, holo: 2, generique: 1, ciel: 6 };
-
-export function EffectsPanel() {
-  const isOn = useEffects();
-  const off = EFFECTS.filter((e) => !isOn(e.id)).map((e) => e.id);
-  return (
-    <section className="rounded-2xl bg-surface p-5">
-      <h2 className="font-display text-lg font-bold">Effets</h2>
-      <p className="text-sm text-muted">
-        {calm() ? 'Les animations sont réduites sur cet appareil : la plupart des effets restent fixes.' : 'Sur cet appareil seulement.'}
-      </p>
-      <div role="group" aria-label="Préréglages" className="mt-4 mb-2 grid grid-cols-3 gap-1 rounded-lg bg-bg p-1">
-        {PRESETS.map((p) => (
-          <button key={p.label} type="button" aria-pressed={p.off.join() === off.join()} onClick={() => turnOff(p.off)}
-            className="min-h-11 rounded-md px-1 text-sm leading-tight font-semibold text-muted aria-pressed:bg-raised aria-pressed:text-accent">
-            {p.label}
-          </button>
-        ))}
-      </div>
-      <ul>
-        {EFFECTS.map((e) => (
-          <li key={e.id} className="border-t border-line">
-            <label className="effect grid cursor-pointer grid-cols-[2.875rem_minmax(0,1fr)_4.875rem] items-center gap-3.5 py-3">
-              <span aria-hidden="true" className={`demo demo-${e.id}`}>
-                {Array.from({ length: PIECES[e.id] }, (_, i) => <i key={i} style={{ '--i': i } as CSSProperties} />)}
-              </span>
-              <span className="leading-snug">
-                <span className="block font-semibold">{e.label}</span>
-                <span id={`effet-${e.id}`} className="block text-sm text-muted">{e.hint}</span>
-              </span>
-              <input type="checkbox" role="switch" aria-label={e.label} aria-describedby={`effet-${e.id}`} checked={isOn(e.id)} className="saber"
-                onChange={(event) => turnOff(event.target.checked ? off.filter((id) => id !== e.id) : [...off, e.id])} />
-            </label>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
