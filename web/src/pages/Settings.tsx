@@ -1,22 +1,28 @@
-import type { CSSProperties } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { Cockpit, Plans } from '../components/Cockpit';
 import { EffectsPanel } from '../components/EffectsPanel';
 import { TmdbLogo } from '../components/icons';
+import { Journey } from '../components/Journey';
 import { Sietch } from '../components/Sietch';
 import { Transfer } from '../components/Transfer';
 import { PageTitle } from '../components/ui';
+import { isLively, type LivelyTheme } from '../effects';
 import { setTheme, type Theme, THEMES, useTheme } from '../theme';
+
+/** Choix du thème propre aux thèmes animés. */
+const PICKERS: Record<LivelyTheme, ComponentType> = { galaxie: Cockpit, dune: Sietch, terre: Journey };
 
 export function Settings() {
   const me = useQuery({ queryKey: ['me'], queryFn: api.me });
   const theme = useTheme();
+  const Picker = isLively(theme) ? PICKERS[theme] : undefined;
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-5">
       <PageTitle>Réglages</PageTitle>
-      {theme === 'galaxie' && <><Cockpit /><EffectsPanel theme="galaxie" /></>}
-      {theme === 'dune' && <><Sietch /><EffectsPanel theme="dune" /></>}
+      {Picker && <Picker />}
+      {isLively(theme) && <EffectsPanel theme={theme} />}
       {me.data?.email && (
         <p className="flex flex-wrap items-center justify-between gap-x-4 rounded-2xl bg-surface px-5 py-3 text-muted">
           Connecté avec {me.data.email}
@@ -30,7 +36,7 @@ export function Settings() {
           )}
         </p>
       )}
-      {theme !== 'galaxie' && theme !== 'dune' && <ThemePicker />}
+      {!Picker && <ThemePicker />}
       <Transfer picture={theme === 'galaxie' && <Plans />} />
       <section className="flex flex-col gap-3 rounded-2xl bg-surface p-5">
         <h2 className="font-display text-lg font-bold">À propos</h2>

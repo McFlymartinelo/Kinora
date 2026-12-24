@@ -18,9 +18,10 @@ interface MapProps {
 const MAPS = {
   galaxie: { Map: Worlds, note: 'Plus la planète est grosse, plus tu as de films.' },
   dune: { Map: Dunes, note: 'Plus la dune est haute, plus tu as de films.' },
+  terre: { Map: Tree, note: 'Plus le feuillage est large, plus tu as de films.' },
 };
 
-/** Les genres en paysage : planètes ou dunes, selon le thème. */
+/** Les genres en paysage : planètes, dunes ou arbre, selon le thème. */
 export function GenreMap({ theme, genres, films }: { theme: LivelyTheme; genres: Genre[]; films: number }) {
   const shown = genres.slice(0, 8);
   const [picked, setPicked] = useState(shown[0]!.id);
@@ -112,6 +113,59 @@ function Dunes({ genres, at, pick }: MapProps) {
       {dunes.flat().map(({ g, rank, x, top }) => (
         <button key={g.id} {...button(g, rank === at, pick)} className="dune" style={{ left: `${x / 3.52}%`, top: `${(top / frame) * 100}%` }}>
           <span className="dune-name">{g.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Feuillages dans un cadre de 332 × 420, et la branche qui porte chacun : ni feuilles ni noms ne se touchent. */
+const BOUGHS = [
+  { x: 166, y: 46, leaf: '#5f8a4e', wood: 'M166 200V60', width: 13 },
+  { x: 58, y: 100, leaf: '#7d9a4a', wood: 'M165 262C150 190 106 160 58 104', width: 9 },
+  { x: 274, y: 100, leaf: '#4f7f58', wood: 'M167 262C184 190 226 160 274 104', width: 9 },
+  { x: 166, y: 160, leaf: '#8aa354', wood: 'M166 220V170', width: 13 },
+  { x: 58, y: 214, leaf: '#6b9150', wood: 'M165 336C150 280 104 252 58 218', width: 8 },
+  { x: 274, y: 214, leaf: '#a59a45', wood: 'M167 336C184 280 230 252 274 218', width: 8 },
+  { x: 104, y: 324, leaf: '#547a4c', wood: 'M165 386C156 350 130 338 104 326', width: 6 },
+  { x: 228, y: 324, leaf: '#b98f3c', wood: 'M167 386C178 350 204 338 228 326', width: 6 },
+] as const;
+
+function Tree({ genres, at, pick }: MapProps) {
+  const largest = Math.max(...genres.map((g) => g.count));
+  const size = (g: Genre) => 10 + 26 * Math.sqrt(g.count / largest);
+  return (
+    <div className="@container relative mx-auto mt-3 aspect-332/420 max-w-96">
+      <svg viewBox="0 0 332 420" aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
+        <g fill="none" stroke="#6b5234" strokeLinecap="round">
+          <path d="M166 418C160 350 170 290 166 210" strokeWidth="17" />
+          <path d="M160 404C140 408 128 413 112 415M172 404C192 408 206 413 220 415" strokeWidth="9" />
+          {genres.map((g, i) => <path key={g.id} d={BOUGHS[i]!.wood} strokeWidth={BOUGHS[i]!.width} />)}
+        </g>
+        {genres.map((g, i) => {
+          const { x, y, leaf } = BOUGHS[i]!;
+          const r = size(g);
+          return (
+            <g key={g.id} className="crown" fill={leaf} style={{ '--rang': i } as CSSProperties}>
+              <circle cx={x} cy={y} r={r * 0.7} />
+              {Array.from({ length: 7 }, (_, k) => {
+                const [dx, dy] = [Math.cos(k * 0.898 + i) * r, Math.sin(k * 0.898 + i) * r];
+                return (
+                  <g key={k}>
+                    <circle cx={x + dx * 0.48} cy={y + dy * 0.48} r={r * (k % 2 ? 0.46 : 0.52)} />
+                    <circle cx={x + dx * 0.43 - r * 0.1} cy={y + dy * 0.43 - r * 0.14} r={r * 0.23} fill="#fff" opacity=".13" />
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })}
+        <circle cx={BOUGHS[at]!.x} cy={BOUGHS[at]!.y} r={size(genres[at]!) + 5} fill="none" stroke="#ecbf55" strokeWidth="3" />
+      </svg>
+      {genres.map((g, i) => (
+        <button key={g.id} {...button(g, i === at, pick)} className="bough"
+          style={{ left: `${BOUGHS[i]!.x / 3.32}%`, top: `${BOUGHS[i]!.y / 4.2}%`, '--rayon': `${size(g) / 3.32}cqw` } as CSSProperties}>
+          <span className="bough-name">{g.label}</span>
         </button>
       ))}
     </div>

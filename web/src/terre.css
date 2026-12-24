@@ -1,0 +1,407 @@
+/* Mouvement, réglages et statistiques du thème Terre du Milieu ; ses couleurs et son décor sont dans univers.css. */
+@keyframes vacille {
+  to { opacity: 0.78; }
+}
+@keyframes deroule {
+  from { clip-path: inset(48% -20px); }
+  to { clip-path: inset(-20px); }
+}
+@keyframes encre {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes brume {
+  to { mask-position: 100% 0; }
+}
+@keyframes chemin {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes brise {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+@keyframes fleche {
+  from { clip-path: inset(-4px 100% -4px 0); transform: translateX(-14px); }
+  to { clip-path: inset(-4px 0); }
+}
+
+@layer components {
+  @scope ([data-theme='terre']) to ([data-theme]) {
+    /* Feux d'alarme sur les cimes ; `--feux` va de 0 à 1 selon le défilement (Middle.tsx), le premier brûle toujours. */
+    .page-head {
+      position: relative;
+      isolation: isolate;
+      padding-bottom: 7rem;
+    }
+    :scope:not([data-sans~='feux']) :is(.page-head:not(.page-head *), .film-scene)::after {
+      --largeur: max(100vw, 48rem);
+      --allumes: calc(1 + var(--feux, 0) * 3);
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: url('./decors/feu.svg') left calc(50% - var(--largeur) * 0.108) bottom 1.7rem / calc(clamp(0, var(--allumes), 1) * 4rem),
+        url('./decors/feu.svg') left calc(50% + var(--largeur) * 0.075) bottom 1.5rem / calc(clamp(0, var(--allumes) - 1, 1) * 4rem),
+        url('./decors/feu.svg') left calc(50% - var(--largeur) * 0.2) bottom 3rem / calc(clamp(0, var(--allumes) - 2, 1) * 4rem),
+        url('./decors/feu.svg') left calc(50% + var(--largeur) * 0.215) bottom 2.4rem / calc(clamp(0, var(--allumes) - 3, 1) * 4rem);
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+    .gold-ring {
+      position: absolute;
+      width: 3.375rem;
+      height: 3.375rem;
+      margin: -1.6875rem;
+      border: 5px solid #e8b13c;
+      border-radius: 50%;
+      box-shadow: 0 0 14px 2px #ff8a2a, inset 0 0 8px 1px #ff8a2a;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -3px;
+        border: 1.5px dashed #fff0b8;
+        border-radius: 50%;
+      }
+    }
+
+    /* Reliures : le filet se trace ; prêté, le film a passé l'anneau et s'efface. */
+    .cover:has(> .fillet) {
+      &::after {
+        content: none;
+      }
+      &[data-loan] > :first-child {
+        opacity: 0.5;
+        filter: grayscale(1) contrast(1.2) brightness(1.3);
+        mask: linear-gradient(105deg, #0000 0, #000 18%, #0006 34%, #000 50%, #0004 66%, #000 82%, #0000 100%) 0 0 / 300% 100%;
+      }
+      &[data-loan] > .fillet {
+        filter: drop-shadow(0 0 5px #ffb03a);
+      }
+    }
+    .fillet {
+      overflow: visible;
+      fill: none;
+      stroke: var(--color-accent);
+      stroke-dasharray: 1;
+      rect + rect {
+        opacity: 0.65;
+      }
+      [data-filet='attend'] > & {
+        stroke-dashoffset: 1;
+      }
+    }
+
+    /* Porte de pierre et page tournée. */
+    .gate {
+      position: absolute;
+      inset: 0;
+      perspective: 1100px;
+    }
+    .leaf {
+      position: absolute;
+      inset: 0 50% 0 0;
+      overflow: hidden;
+      background: #222d2e;
+      transform-origin: 0 50%;
+      backface-visibility: hidden;
+      svg {
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 200%;
+        height: 100%;
+      }
+      & + .leaf {
+        inset: 0 0 0 50%;
+        transform-origin: 100% 50%;
+        svg {
+          left: -100%;
+        }
+      }
+    }
+    .moonline {
+      fill: none;
+      stroke: #cfe3ea;
+      stroke-dasharray: 1;
+      filter: drop-shadow(0 0 4px #9fd4e6);
+    }
+    .star {
+      fill: #e4f1f5;
+      filter: drop-shadow(0 0 5px #9fd4e6);
+    }
+    .passage:has(> .page-turn) {
+      perspective: max(1700px, 130vw);
+    }
+    .page-turn {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--color-bg);
+      transform-origin: 0 50%;
+      backface-visibility: hidden;
+    }
+    .page-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #000c, #0000 70%);
+    }
+
+    /* Le Conte. */
+    .tale {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      padding: calc(5.25rem + env(safe-area-inset-top)) 1.5rem calc(2rem + env(safe-area-inset-bottom));
+      background: #0c1210ee;
+      color: var(--color-text);
+      &[open] {
+        display: flex;
+        align-items: center;
+      }
+    }
+    .parchment {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 36rem;
+      max-height: 100%;
+      margin: auto;
+    }
+    .rod {
+      position: relative;
+      z-index: 1;
+      flex: none;
+      height: 1.25rem;
+      margin: -3px -0.5625rem;
+      border-radius: 1rem;
+      background: linear-gradient(#5b3a1c, #a9743c 40%, #4a2d13);
+    }
+    .sheet {
+      min-height: 0;
+      overflow: hidden auto;
+      padding: 2.125rem 1.75rem 2.5rem;
+      background: radial-gradient(ellipse, #ecdcb0 40%, #d3b87c);
+      color: #2b1c0a;
+      font-size: clamp(1.25rem, 1rem + 1.2vw, 1.5rem);
+      line-height: 1.42;
+      overflow-wrap: anywhere;
+      h2 {
+        margin-bottom: 0.875rem;
+        color: #7a1f16;
+        font-size: 1.5rem;
+        line-height: 1.2;
+      }
+      p + p {
+        clear: both;
+        padding-top: 0.875rem;
+      }
+    }
+    .word {
+      display: inline-block;
+      scroll-margin-block: 3rem;
+    }
+    .initial {
+      float: left;
+      display: grid;
+      place-items: center;
+      min-width: 4rem;
+      height: 4rem;
+      margin: 0.3rem 0.625rem 0.125rem 0;
+      border: 1px solid #7a5718;
+      outline: 2px solid #b98a2a;
+      outline-offset: -5px;
+      background: #1f4a3a;
+      color: #ffe9a8;
+      font: 2.75rem / 1 var(--font-display);
+    }
+    .quill {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 2.75rem;
+      height: 3.75rem;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Réglages : une vieille carte. */
+    .old-map {
+      background: radial-gradient(ellipse, #ead9ab 45%, #cdb074);
+      color: #2b1c0a;
+      clip-path: polygon(0 1%, 9% 0, 24% 1.2%, 43% 0, 61% 1%, 80% 0, 100% 1.3%, 99% 22%, 100% 47%, 98.8% 70%, 100% 99%, 82% 100%, 60% 98.9%, 37% 100%, 16% 98.8%, 0 100%, 1% 74%, 0 52%, 1.2% 26%);
+    }
+    .place {
+      position: absolute;
+      width: 26%;
+      translate: -50% -50%;
+      text-align: center;
+      font-size: clamp(0.8125rem, 4.3cqw, 0.9375rem);
+      font-weight: 500;
+      line-height: 1.1;
+      cursor: pointer;
+      > svg {
+        display: block;
+        width: 3.875rem;
+        height: 3.375rem;
+        margin: 0 auto 1px;
+        overflow: visible;
+        fill: none;
+        stroke: #3a2611;
+        stroke-width: 1.7;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .f { fill: #c9a45c; }
+      .w { fill: #f6ecd0; }
+      .here {
+        stroke: #a3271a;
+        stroke-width: 2.6;
+        opacity: 0;
+      }
+      &:has(:checked) {
+        color: #7a1f16;
+        font-weight: 600;
+        .here {
+          opacity: 1;
+        }
+      }
+      &:has(:focus-visible) {
+        outline: 2px solid #7a1f16;
+        outline-offset: 1px;
+      }
+    }
+    .route {
+      fill: none;
+      stroke: #a3271a;
+      stroke-width: 2.5;
+      stroke-dasharray: 2 7;
+      stroke-linecap: round;
+    }
+    .route-reveal {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 9;
+      stroke-dasharray: 1;
+    }
+    /* Interrupteur : une lanterne, allumée avec l'effet. */
+    .effect-switch {
+      appearance: none;
+      width: 2.75rem;
+      height: 3.375rem;
+      background: url('./decors/lanterne.svg') center / contain no-repeat;
+      cursor: pointer;
+      &:checked {
+        background-image: url('./decors/lanterne-allumee.svg');
+        filter: drop-shadow(0 0 7px #ff9a2e);
+      }
+    }
+
+    /* Statistiques : l'arbre des genres et les flèches. */
+    .crown {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+    }
+    .bough {
+      position: absolute;
+      width: max(2.75rem, 2 * var(--rayon));
+      aspect-ratio: 1;
+      translate: -50% -50%;
+      cursor: pointer;
+    }
+    .bough-name {
+      position: absolute;
+      top: calc(50% + var(--rayon) + 7px);
+      left: 50%;
+      max-width: 34cqw;
+      overflow: hidden;
+      translate: -50%;
+      padding-inline: 0.1875rem;
+      border-radius: 3px;
+      background: #1b2420cc;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.25;
+      [aria-pressed='true'] > & {
+        color: var(--color-accent);
+        font-weight: 600;
+      }
+    }
+    .stat-arrow {
+      position: relative;
+      width: calc(2.875rem + (100% - 2.875rem) * var(--part));
+      height: 0.875rem;
+      background: linear-gradient(#b08a4a, #b08a4a) 4px 50% / calc(100% - 14px) 2px no-repeat;
+      &::before,
+      &::after {
+        content: '';
+        position: absolute;
+        top: 1px;
+        height: 0.75rem;
+      }
+      &::before {
+        left: 0;
+        width: 1.625rem;
+        background: repeating-linear-gradient(115deg, var(--color-accent) 0 4px, #8a6420 4px 5px);
+        clip-path: polygon(0 0, 74% 0, 100% 50%, 74% 100%, 0 100%, 22% 50%);
+      }
+      &::after {
+        right: 0;
+        width: 0.8125rem;
+        background: #dfe7e2;
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :scope:not([data-sans~='feux']) :is(.page-head:not(.page-head *), .film-scene)::after {
+        animation: vacille 0.45s ease-in-out infinite alternate;
+      }
+      .cover:has(> .fillet) > :first-child {
+        transition: opacity 0.9s, filter 0.9s;
+      }
+      .cover[data-loan]:has(> .fillet) > :first-child {
+        animation: brume 9s linear infinite alternate;
+      }
+      .fillet rect {
+        transition: stroke-dashoffset 1.2s cubic-bezier(0.5, 0, 0.2, 1);
+      }
+      [data-filet='vient'] > .fillet rect {
+        transition-delay: calc(var(--rang) * 90ms);
+        & + rect {
+          transition-delay: calc(var(--rang) * 90ms + 0.25s);
+        }
+      }
+      .film-cover[data-filet='vient'] > .fillet rect {
+        transition-delay: 0.6s;
+        & + rect {
+          transition-delay: 0.85s;
+        }
+      }
+      .parchment {
+        animation: deroule 1.1s cubic-bezier(0.5, 0, 0.2, 1) both;
+      }
+      .word {
+        animation: encre 0.3s linear calc(0.6s + var(--rang) * 0.19s) backwards;
+      }
+      .quill {
+        transition: transform 0.22s ease-out, opacity 0.6s;
+      }
+      .route-reveal {
+        animation: chemin 1s ease-in-out;
+      }
+      .effect-switch {
+        transition: filter 0.4s;
+      }
+      .crown {
+        animation: brise 6s ease-in-out calc(var(--rang) * -0.9s) infinite alternate;
+      }
+      .stat-arrow {
+        animation: fleche 0.8s cubic-bezier(0.15, 0.8, 0.3, 1) calc(var(--rang) * 90ms) backwards;
+      }
+    }
+  }
+}

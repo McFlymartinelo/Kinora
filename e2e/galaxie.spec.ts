@@ -120,7 +120,7 @@ test('Galaxie : le cockpit mène à un autre thème', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'terre');
   await expect(page.getByRole('heading', { level: 1, name: 'Réglages' })).toBeFocused();
   await expect(page.getByRole('radio', { name: 'Terre du Milieu' })).toBeChecked();
-  await expect(page.getByRole('heading', { name: 'Effets' })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Saut en hyperespace' })).toHaveCount(0);
 });
 
 test('Galaxie : chaque effet se coupe, et le choix reste', async ({ page }) => {

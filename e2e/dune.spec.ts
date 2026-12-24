@@ -24,7 +24,7 @@ const watchPassages = (page: Page) =>
         for (const node of addedNodes) {
           const { classList } = node as Element;
           // Le ver se déclare juste après l'ajout du voile, avant cet appel.
-          if (classList?.contains('passage')) seen.push(classList.contains('swallow') ? 'sable' : 'rafale');
+          if (classList?.contains('passage')) seen.push(classList.contains('overall') ? 'sable' : 'rafale');
         }
     }).observe(document.body, { childList: true });
   });
@@ -151,7 +151,7 @@ test('Dune : chaque effet se coupe, le choix reste, et Galaxie garde les siens',
   await page.getByRole('button', { name: 'Calme plat' }).click();
   await page.reload();
   await expect(effect('Ondes')).not.toBeChecked();
-  await expect(page.locator('.wind, .ripples')).toHaveCount(0);
+  await expect(page.locator('.wind, .taps')).toHaveCount(0);
   await audit(page);
 
   await watchPassages(page);

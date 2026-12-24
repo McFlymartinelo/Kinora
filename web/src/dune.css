@@ -245,10 +245,10 @@
       rotate: 5deg;
       scale: 0.9;
     }
-    &[data-sable='enfoui'] > :first-child {
+    &[data-sable='attend'] > :first-child {
       translate: 0 100%;
     }
-    &[data-sable='enfoui'] > .tag {
+    &[data-sable='attend'] > .tag {
       translate: 0 12rem;
     }
     @media (prefers-reduced-motion: no-preference) {
@@ -256,10 +256,10 @@
         transition: 0.8s cubic-bezier(0.2, 0.8, 0.25, 1);
         transition-property: translate, rotate, scale;
       }
-      &[data-sable='sort'] > * {
+      &[data-sable='vient'] > * {
         transition-delay: calc(var(--rang) * 70ms);
       }
-      &.film-cover[data-sable='sort'] > * {
+      &.film-cover[data-sable='vient'] > * {
         transition-delay: 0.45s;
       }
     }

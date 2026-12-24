@@ -146,8 +146,8 @@
     z-index: 5;
     overflow: hidden;
   }
-  /* Le sable de Dune couvre aussi la navigation. */
-  .swallow {
+  /* Le sable de Dune et la porte de Terre du Milieu couvrent aussi la navigation. */
+  .overall {
     z-index: 20;
   }
   @scope ([data-theme='galaxie']) to ([data-theme]) {
@@ -268,7 +268,7 @@
       .hologram::before {
         animation: balayage 4.2s steps(1) infinite;
       }
-      :root:not([data-sans~='ciel']) .fleet {
+      :scope:not([data-sans~='ciel']) .fleet {
         animation: vaisseaux 24s linear 4s infinite;
       }
     }

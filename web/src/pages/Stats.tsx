@@ -5,6 +5,7 @@ import { api } from '../api';
 import { FORMAT_COLORS } from '../components/CopyTile';
 import { GenreMap } from '../components/GenreMap';
 import { ErrorMessage, Loading, PageTitle, primaryButton, secondaryButton } from '../components/ui';
+import { isLively, type LivelyTheme } from '../effects';
 import { FORMAT_LABELS } from '../labels';
 import { useTheme } from '../theme';
 
@@ -46,7 +47,7 @@ export function StatsPage() {
           </dl>
           <div className="gap-10 lg:columns-2">
           <Bars title="Formats" unit="exemplaire" rows={data.formats.map((f) => ({ label: FORMAT_LABELS[f.format], count: f.count, format: f.format, color: FORMAT_COLORS[f.format], to: `/?filtre=${FORMAT_FILTERS[f.format]}` }))} />
-          {(theme === 'galaxie' || theme === 'dune') && data.genres.length > 0
+          {isLively(theme) && data.genres.length > 0
             ? <GenreMap theme={theme} genres={data.genres} films={data.films} />
             : <Bars title="Genres" note="Un film peut en avoir plusieurs." unit="film" rows={data.genres.map((g) => ({ ...g, to: `/?genre=${g.id}` }))} />}
           <Bars title="Décennies" unit="film" rows={data.decades} />
@@ -65,13 +66,15 @@ const Tile = ({ label, children }: { label: string; children: ReactNode }) => (
   </div>
 );
 
+/** Forme des barres dans les thèmes animés : sabres, canaux ou flèches. */
+const DRAWN: Record<LivelyTheme, string> = { galaxie: 'stat-blade', dune: 'stat-canal', terre: 'stat-arrow' };
+
 /** Une couleur neutre, sauf pour les formats, qui gardent celle de leur bandeau ; chaque barre porte son nom et sa valeur en toutes lettres. */
 function Bars({ title, note, unit, rows }: {
   title: string; note?: string; unit: string; rows: { label: string; count: number; to?: string; color?: string; format?: string }[];
 }) {
   const theme = useTheme();
-  // Un sabre dans Galaxie, un canal dans Dune ; ailleurs, une barre.
-  const drawn = theme === 'galaxie' ? 'stat-blade' : theme === 'dune' ? 'stat-canal' : null;
+  const drawn = isLively(theme) ? DRAWN[theme] : null;
   if (rows.length === 0) return null;
   const max = Math.max(...rows.map((r) => r.count));
   return (

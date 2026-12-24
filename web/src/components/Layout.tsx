@@ -5,6 +5,7 @@ import { type Theme, useTheme } from '../theme';
 import { Desert, dunePassage } from './Dune';
 import { GalaxySky, galaxyPassage } from './Galaxy';
 import { ChartIcon, GridIcon, HeartIcon, LoanIcon, PlusIcon, SettingsIcon, ShelfIcon } from './icons';
+import { middlePassage, Realm } from './Middle';
 import { Passage, type Scene } from './Passage';
 
 /** Onglet en bas du téléphone, en haut de l'écran sur ordinateur. */
@@ -55,6 +56,7 @@ function useScrollMemory() {
 const MOTION: Partial<Record<Theme, { Decor: ComponentType; scene: Scene }>> = {
   galaxie: { Decor: GalaxySky, scene: galaxyPassage },
   dune: { Decor: Desert, scene: dunePassage },
+  terre: { Decor: Realm, scene: middlePassage },
 };
 const ROOTS = ['/', '/etageres', '/etageres/3d', '/envies', '/prets', '/statistiques', '/reglages'];
 
