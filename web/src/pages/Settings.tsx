@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { TmdbLogo } from '../components/icons';
@@ -67,18 +68,21 @@ function ThemePicker() {
 }
 
 const COVERS = ['#f0744a', '#2f7f98', '#5b3aa0', '#d8a52e', '#b5304a', '#2f6b52'];
+const FORMATS = ['bluray', 'uhd4k', 'dvd'];
 
 /** Petit écran dessiné avec les vraies couleurs du thème. */
 function Preview({ theme }: { theme: Theme }) {
   const covers = theme === 'salle' ? COVERS.slice(0, 3) : COVERS;
   return (
-    <span data-theme={theme} aria-hidden="true" className="flex aspect-2/3 flex-col overflow-hidden rounded-md bg-bg ring-1 ring-black/15">
+    // Le décor de `--band` se réduit à la taille de l'aperçu.
+    <span data-theme={theme} aria-hidden="true" style={{ '--relief': '1rem', '--astre': '0.75rem', '--garde': '0.5rem' } as CSSProperties}
+      className="flex aspect-2/3 flex-col overflow-hidden rounded-md bg-bg ring-1 ring-black/15">
       <span className="h-[15%] shrink-0" style={{ background: 'var(--band)' }} />
       {theme === 'salle' && <span className="-mt-[22%] flex-1 bg-linear-to-b from-[#f0744a] to-black" />}
       <span className="grid grid-cols-3 gap-x-1.5 gap-y-2 p-2">
-        {covers.map((color) => (
+        {covers.map((color, i) => (
           <span key={color} className={theme === 'bibliotheque' ? '-mx-1 border-b-4 border-[#c98b50] px-1' : ''}>
-            <span className={`block aspect-2/3 ${theme === 'videoclub' ? 'rounded-md' : 'rounded-xs'}`} style={{ background: color }} />
+            <span data-format={FORMATS[i % 3]} className={`cover relative block aspect-2/3 ${theme === 'videoclub' ? 'rounded-md' : 'rounded-xs'}`} style={{ background: color }} />
           </span>
         ))}
       </span>

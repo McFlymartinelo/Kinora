@@ -138,9 +138,13 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
       {theme === 'videoclub' && (
         <div aria-hidden="true" className="absolute -top-[calc(1.25rem+env(safe-area-inset-top))] -z-10 h-[calc(14rem+env(safe-area-inset-top))] inset-x-[calc(50%-50vw)] rounded-b-[2rem] bg-(--band) lg:-top-10 lg:h-64" />
       )}
+      {(theme === 'noel' || theme === 'dune' || theme === 'terre') && (
+        <div aria-hidden="true" className="film-scene absolute inset-x-[calc(50%-50vw)] -top-[calc(1.25rem+env(safe-area-inset-top))] -z-10 lg:-top-10" />
+      )}
       {tools}
       <div className="flex flex-col galerie:sm:flex-row galerie:sm:items-end galerie:sm:gap-10">
-        <div className="relative mx-auto -mt-8 w-44 shrink-0 videoclub:-rotate-3 galerie:sm:mx-0 galerie:sm:mt-5 sm:w-52">
+        <div data-format={only?.format} data-loan={only?.loan ? '' : undefined}
+          className="cover film-cover relative mx-auto -mt-8 w-44 shrink-0 terre:mt-2 terre:mb-3 terre:w-40 videoclub:-rotate-3 galerie:sm:mx-0 galerie:sm:mt-5 sm:w-52">
           <Poster title={film.title} path={film.posterPath} size="w500" decorative
             className="w-full galerie:shadow-xl bibliotheque:shadow-xl bibliotheque:shadow-black/50" />
           {theme === 'videoclub' && only && <Sticker format={only.format} className="-right-4 -bottom-4 size-16 text-xl" />}
@@ -150,7 +154,7 @@ function Head({ film, only }: { film: FilmDetail; only?: Copy }) {
             {place && <span aria-hidden="true" className="max-w-[80%] truncate rounded-xs brass px-3 text-sm leading-6 font-semibold">{place.shelf}, rangée {place.row}</span>}
           </div>
         )}
-        <div className={`mt-7 flex min-w-0 flex-col gap-1.5 text-muted videoclub:items-center videoclub:text-center ${theme === 'bibliotheque' ? 'rounded-2xl bg-surface p-5' : ''}`}>
+        <div className={`film-title mt-7 flex min-w-0 flex-col gap-1.5 text-muted videoclub:items-center videoclub:text-center ${theme === 'bibliotheque' ? 'rounded-2xl bg-surface p-5' : ''}`}>
           <PageTitle size="text-3xl sm:text-4xl">{film.title}</PageTitle>
           <Facts film={film} />
         </div>

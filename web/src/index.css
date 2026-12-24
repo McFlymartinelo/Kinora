@@ -5,11 +5,13 @@
 @import '@fontsource-variable/hanken-grotesk';
 @import '@fontsource-variable/bitter';
 @import '@fontsource/lilita-one';
+@import './univers.css';
 
 @custom-variant salle ([data-theme='salle'] &);
 @custom-variant videoclub ([data-theme='videoclub'] &);
 @custom-variant galerie ([data-theme='galerie'] &);
 @custom-variant bibliotheque ([data-theme='bibliotheque'] &);
+@custom-variant terre ([data-theme='terre'] &);
 
 /* Noms des couleurs, avec les valeurs du thème de départ. */
 @theme {

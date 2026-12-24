@@ -203,6 +203,8 @@ function Cases({ slots, hidden, onSelect }: { slots: Slot[]; hidden: number | nu
 const LIGHT = ['#c3c9d4', '#adb4c1', '#e2e6ec'] as const;
 const WOOD = {
   salle: ['#4a5364', '#3a4250', '#1c222c'], videoclub: LIGHT, galerie: LIGHT, bibliotheque: ['#b0733f', '#8a5528', '#3d210e'],
+  galaxie: ['#3b4258', '#2b3145', '#10131d'], noel: ['#8c2230', '#6e1824', '#123d30'],
+  dune: ['#c07a3c', '#945323', '#6b3614'], terre: ['#5a4a2c', '#43371f', '#1d2620'],
 } as const;
 
 function Furniture({ width, height, planks }: Pick<Layout, 'width' | 'height' | 'planks'>) {
@@ -222,7 +224,10 @@ function Furniture({ width, height, planks }: Pick<Layout, 'width' | 'height' | 
   );
 }
 
-const SIGN_TEXT = { salle: '#ffffff', videoclub: '#14181f', galerie: '#14181f', bibliotheque: '#ffffff' } as const;
+const SIGN_TEXT = {
+  salle: '#ffffff', videoclub: '#14181f', galerie: '#14181f', bibliotheque: '#ffffff',
+  galaxie: '#ffe81f', noel: '#ffffff', dune: '#ffffff', terre: '#ecbf55',
+} as const;
 
 /** Enseigne au nom de l'étagère, au-dessus de son meuble. */
 function Sign({ label, width, height, y }: { label: string; width: number; height: number; y: number }) {
